@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.6.0 · 2026-12-14 · Tu perfil
+
+- **Página «Tu perfil»** (`#perfil`), como en Megalodon: tarjeta con tu avatar (tus iniciales), tu rol y el nivel que tienes abierto, siete cifras (XP, racha, user flags, root flags, insignias, unidades del Anexo dominadas y expresiones vistas), quince semanas de actividad con intensidad según la meta diaria y tus últimas insignias.
+- Desde la misma página se **editan el nombre y el rol**. Cambiar solo el rol se guarda al momento; cambiar el nombre recarga la página para rehacer los ejercicios y vuelve al perfil. **Vaciar perfil** pide confirmación y borra solo el nombre y el rol: labs, flags, XP e insignias se quedan.
+- El botón del lateral y la entrada «Tu perfil» de «Más» llevan ahora a esta página. La bienvenida de la primera visita no cambia.
+- **Centro de ayuda**: nueva pestaña **Perfil** (qué se guarda, para qué sirve el nombre y el rol, qué hace vaciarlo y la privacidad). La guía explica también el Anexo y los ejercicios de audio.
+- **Acerca de**, alineado con el resto de herramientas del autor: enlaces a GitHub, LinkedIn, portafolio y Hack The Box; privacidad; licencias (GPLv2, Lucide, AnimateIcons y las fuentes); y el ecosistema separado en **laboratorios** (Megalodon, Blue-Jr, WhiteFox, RiskManager-Jr, Atlas GRC y Astrolabio, que faltaban) y **herramientas GRC y de seguridad**.
+- Pruebas: 3 nuevas del motor (42 en total), 15 comprobaciones e2e nuevas (147 en total) y axe-core sin infracciones en 130 estados (perfil, perfil con nombre, confirmación de vaciado y la nueva pestaña de ayuda, en claro, oscuro, escritorio y móvil).
+
 ## 0.5.0 · 2026-12-14 · Escuchar más
 
 - **Dictado**: escuchas una frase de ejemplo y la escribes. Se perdonan las mayúsculas, la puntuación y las contracciones (*I'm* o *I am*, *don't* o *do not*), pero no una palabra mal escrita. Si fallas, la hoja marca solo las palabras que faltan o están mal, aunque sobre o falte alguna.

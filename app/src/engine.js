@@ -315,11 +315,34 @@ function build(LEVELS, ANNEX = { units: [] }) {
     return words.map((w, i) => ({ w, ok: toks.every((k, y) => k.i !== i || hit.has(y)) }));
   }
   const xpFor = (combo) => XP_OK + (combo >= 3 ? XP_COMBO : 0);
+  /** Actividad para el perfil: `weeks` semanas completas (de lunes a domingo) que acaban en la de hoy.
+      Cada día lleva su XP y una intensidad 0–4 medida contra la meta diaria; los días futuros de esta semana van aparte. */
+  function activity(S, today, weeks = 15) {
+    const t = new Date(today + 'T00:00:00Z'), dow = (t.getUTCDay() + 6) % 7; // lunes = 0
+    const start = addDays(today, -dow - (weeks - 1) * 7);
+    const lvl = (xp) => (!xp ? 0 : xp < DAILY_GOAL / 2 ? 1 : xp < DAILY_GOAL ? 2 : xp < DAILY_GOAL * 2 ? 3 : 4);
+    const days = Array.from({ length: weeks * 7 }, (_, i) => { const day = addDays(start, i), xp = day > today ? 0 : S.history[day] || 0; return { day, xp, lvl: lvl(xp), future: day > today }; });
+    const past = days.filter((d) => !d.future);
+    let best = 0, run = 0;
+    for (const d of past) { run = d.xp ? run + 1 : 0; best = Math.max(best, run); }
+    return { days, weeks, active: past.filter((d) => d.xp).length, total: past.reduce((n, d) => n + d.xp, 0), goalDays: past.filter((d) => d.xp >= DAILY_GOAL).length, best };
+  }
+  /** Resumen del perfil: lo conseguido en todo el curso, en números. */
+  function summary(S, today) {
+    const st = UNITS.map((u) => unitState(S, u.id)), open = maxOpenLevel(S);
+    return {
+      xp: S.xp, streak: liveStreak(S, today), level: LEVELS[open].id, levelName: LEVELS[open].name,
+      users: st.filter((x) => x.user).length, roots: st.filter((x) => x.root).length, units: UNITS.length,
+      badges: Object.keys(S.badges).length, badgesTotal: BADGES.length,
+      annexDone: ANNEX_UNITS.filter((u) => annexState(S, u.id).best >= 100).length, annexTotal: ANNEX_UNITS.length,
+      seen: ITEMS.length - boxCounts(S)[0], items: ITEMS.length,
+    };
+  }
 
   return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, AUDIO_TYPES, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
-    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor };
+    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary };
 }
 
 /* ── Perfil: nombre y rol de quien usa la app. Se guarda solo en su navegador y nunca se sincroniza. ── */
@@ -337,6 +360,8 @@ function cleanProfile(raw) {
   if (!raw || typeof raw !== 'object') return null;
   return { name: cleanName(raw.name), role: Object.prototype.hasOwnProperty.call(ROLES, raw.role) ? raw.role : '' };
 }
+/** Iniciales para el avatar: la primera letra de las dos primeras palabras del nombre. */
+const initials = (name) => cleanName(name).split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => Array.from(w.replace(/^'+/, ''))[0] || '').join('').toUpperCase();
 /** Sustituye {name} en todo el contenido (textos de niveles y del Anexo) por el nombre de quien estudia. */
 function personalize(content, name) {
   const n = cleanName(name) || DEFAULT_NAME;
@@ -344,7 +369,7 @@ function personalize(content, name) {
   return fill(content);
 }
 
-const API = { build, personalize, cleanName, cleanProfile, ROLES, DEFAULT_NAME };
+const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

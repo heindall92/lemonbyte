@@ -11,16 +11,26 @@
 - [x] Dictado: escuchar la frase y escribirla.
 - [x] «Ordena lo que oyes» y velocidad lenta en todos los ejercicios de audio.
 
-## 0.6.0 · Lecturas y escucha larga
+## 0.6.0 · Tu perfil ✔
+- [x] Página de perfil con avatar, cifras, actividad e insignias; editar o vaciar el perfil sin tocar el progreso.
+- [x] Ayuda del perfil y «Acerca de» con el ecosistema completo del autor.
+
+## 0.7.0 · Interfaz pulida
+- [ ] Evaluación heurística (Nielsen) de toda la app y arreglos.
+- [ ] Componentes de Pin UI: interruptor de tema, búsqueda, tarjetas de tarea y pestañas líquidas.
+
+## 0.8.0 · Inglés para todos
+- [ ] Contenido general en todos los niveles para estudiantes y otros roles; inglés de IT y ciberseguridad para quien trabaja o busca trabajo en IT.
+
+## 0.9.0 · Lecturas y escucha larga
 - [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.
-- [ ] Ejercicio de escucha de frase completa (dictado).
 - [ ] Jefes finales con un caso narrado: una llamada con el cliente o una reunión con el comité.
 
-## 0.7.0 · Hablar
+## 0.10.0 · Hablar
 - [ ] Modo «shadowing»: escuchar, repetir en voz alta y autoevaluarse.
 - [ ] Simulacro de entrevista de pentester con preguntas y respuestas modelo.
 
-## 0.8.0 · Interfaz y ecosistema
+## 0.11.0 · Interfaz y ecosistema
 - [ ] Interfaz también en inglés para quien ya va por B2.
 - [ ] Exportar e importar el progreso en JSON (formato `yrd-ecosistema`).
 - [ ] Laboratorios de vocabulario enlazados desde las demás herramientas (por ejemplo, el glosario de Rosetta).

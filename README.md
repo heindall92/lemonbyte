@@ -47,6 +47,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Voz** | Cada palabra y frase se escucha, también despacio, con las voces en inglés del dispositivo. |
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
 | **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios): chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
+| **Tu perfil** | Página con tu avatar, tu nivel, tus cifras, quince semanas de actividad y tus últimas insignias. Desde ahí cambias el nombre y el rol o vacías el perfil sin tocar el progreso. |
 | **Para cualquiera** | Una bienvenida pide tu nombre y tu rol (estudiante, trabajo en IT, busco trabajo, por mi cuenta), te recomienda por dónde empezar y los ejercicios usan tu nombre. Se guarda solo en tu navegador. |
 | **Centro de ayuda** | Guía, método (generado desde las constantes del código), laboratorios, atajos, glosario y acerca de con el ecosistema. |
 
@@ -111,7 +112,7 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (39), `tests/e2e_app.py` (132 comprobaciones), `tests/a11y_app.py` (de 109 a 113 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (42), `tests/e2e_app.py` (147 comprobaciones), `tests/a11y_app.py` (unos 130 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 
