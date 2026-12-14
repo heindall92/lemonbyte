@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.8.0 · 2026-12-14 · Inglés para todos: dos itinerarios
+
+- **Itinerario general por defecto**. Quien estudia o aprende por su cuenta (o no ha elegido rol) sigue el inglés general. Los roles «Trabajo en IT o ciberseguridad» y «Busco trabajo en IT» siguen el inglés de IT. Cada itinerario tiene sus 100 labs.
+- **B1 general**: 7 labs nuevos con frases propias (Contar un problema, Estudiar y exámenes, Medio ambiente, Cine, series y música, Viajar por tu cuenta, Compartir piso y Planes de futuro). Sustituyen a los 7 labs de IT del B1 en el mismo sitio, con la misma fase y el mismo tipo. El nivel se llama «Defenderse en inglés».
+- **Cambiar de rol no borra nada**: el progreso, el repaso y las insignias de los labs del otro itinerario se guardan, aunque no cuenten mientras sigues este. Si el rol nuevo cambia de itinerario, la página se recarga; si no, se guarda al momento.
+- «Tu perfil» dice qué itinerario sigues y la ayuda lo explica.
+- «Pentester bilingüe» solo existe en el itinerario de IT, y los contadores de insignias cuentan solo las de tu itinerario.
+- El enlace «Código abierto» del pie ya no arranca su fundido a destiempo al cambiar de tema (una comprobación e2e fallaba a veces por esto).
+- Pruebas: 4 pruebas de motor nuevas (47) y 4 comprobaciones e2e nuevas (183).
+
 ## 0.7.3 · 2026-12-14 · Prueba del móvil estable
 
 - La prueba del color de la pestaña activa del móvil medía el color a mitad de su transición de 0,2 s y fallaba en la CI de `main`. Ahora espera a que la transición termine. La app no cambia.

@@ -32,7 +32,9 @@ const DICTATION_MAX = 8;  // palabras como mucho para el dictado
 /** Contracciones: en el dictado da igual escribir «I'm» o «I am». */
 const CONTRACTIONS = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would']];
 
-function build(LEVELS, ANNEX = { units: [] }) {
+/** `ALL` son los niveles con los dos itinerarios: sanitize() conserva el progreso de los labs del otro
+ *  itinerario aunque no se jueguen ahora, para que cambiar de rol no borre nada. */
+function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
   const UNITS = [];
   LEVELS.forEach((L, li) => {
@@ -55,6 +57,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
   const contentOf = (li) => UNITS.filter((u) => u.li === li && !u.boss);
   const bossOf = (li) => UNITS.find((u) => u.li === li && u.boss);
 
+  const PENTEST = ['b2-1', 'b2-2', 'b2-17'];
   const BADGES = [
     { id: 'first-flag', icon: 'flag', t: 'Primera flag', d: 'Consigue tu primera user flag.' },
     { id: 'perfect', icon: 'target', t: 'Sin fallos', d: 'Termina un lab sin fallar ninguna.' },
@@ -78,9 +81,13 @@ function build(LEVELS, ANNEX = { units: [] }) {
     { id: 'vocab-50', icon: 'book-open', t: '50 expresiones dominadas', d: 'Lleva 50 expresiones a la caja 4 del repaso.' },
     { id: 'review', icon: 'refresh-cw', t: 'Repaso al día', d: 'Completa una sesión de repaso.' },
     { id: 'placement', icon: 'gauge', t: 'Nivel medido', d: 'Haz la prueba de nivel.' },
-    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».' },
+    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».', needs: PENTEST },
     ...LEVELS.map((L) => ({ id: 'level-' + L.id, icon: 'graduation-cap', t: 'Nivel ' + L.id + ' superado', d: 'Derrota al jefe final de «' + L.name + '».' })),
-  ];
+  ].filter((b) => !b.needs || b.needs.every((id) => UNIT_BY_ID[id])); // una insignia de labs que no están en tu itinerario no se puede ganar
+  const BADGE_IDS = new Set(BADGES.map((b) => b.id));
+  const KEEP_UNITS = new Set(ALL.flatMap((L) => [...L.units.map((u) => u.id), `${L.id.toLowerCase()}-jefe`]));
+  const KEEP_ITEMS = new Set(ALL.flatMap((L) => L.units.flatMap((u) => u.items.map((_, k) => `${u.id}:${k}`))));
+  const KEEP_BADGES = new Set([...BADGE_IDS, 'pentester']);
 
   /* ── Fechas (día local, AAAA-MM-DD) ── */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -100,10 +107,10 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (raw.streak && isDay(raw.streak.last)) s.streak = { count: num(raw.streak.count, 100000), last: raw.streak.last };
     const days = Object.keys(raw.history && typeof raw.history === 'object' ? raw.history : {}).filter(isDay).sort().slice(-HISTORY_DAYS);
     for (const d of days) s.history[d] = num(raw.history[d], 100000);
-    for (const [k, v] of Object.entries(raw.items || {})) if (ITEM_BY_KEY[k] && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
-    for (const u of UNITS) { const v = raw.units && raw.units[u.id]; if (v && typeof v === 'object') s.units[u.id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
+    for (const [k, v] of Object.entries(raw.items || {})) if ((ITEM_BY_KEY[k] || KEEP_ITEMS.has(k)) && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
+    for (const id of KEEP_UNITS) { const v = raw.units && raw.units[id]; if (v && typeof v === 'object') s.units[id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
     for (const u of ANNEX_UNITS) { const v = raw.annex && raw.annex[u.id]; if (v && typeof v === 'object') s.annex[u.id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000) }; }
-    for (const b of BADGES) { const v = raw.badges && raw.badges[b.id]; if (isDay(v)) s.badges[b.id] = v; }
+    for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
     return s;
@@ -207,7 +214,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (S.stats.build >= 25) give('builder');
     if (S.stats.type >= 25) give('typist');
     if (Object.values(S.items).filter((i) => i.box >= 4).length >= 50) give('vocab-50');
-    if (['b2-1', 'b2-2', 'b2-17'].every((id) => unitState(S, id).root)) give('pentester');
+    if (BADGE_IDS.has('pentester') && PENTEST.every((id) => unitState(S, id).root)) give('pentester');
     LEVELS.forEach((L, li) => {
       if (levelDone(S, li)) give('level-' + L.id);
       if (unitsOf(li).every((u) => unitState(S, u.id).root)) give('root-level');
@@ -345,7 +352,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     return {
       xp: S.xp, streak: liveStreak(S, today), level: LEVELS[open].id, levelName: LEVELS[open].name,
       users: st.filter((x) => x.user).length, roots: st.filter((x) => x.root).length, units: UNITS.length,
-      badges: Object.keys(S.badges).length, badgesTotal: BADGES.length,
+      badges: BADGES.filter((b) => S.badges[b.id]).length, badgesTotal: BADGES.length,
       annexDone: ANNEX_UNITS.filter((u) => annexState(S, u.id).best >= 100).length, annexTotal: ANNEX_UNITS.length,
       seen: ITEMS.length - boxCounts(S)[0], items: ITEMS.length,
     };
@@ -381,7 +388,20 @@ function personalize(content, name) {
   return fill(content);
 }
 
-const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME };
+/* ── Itinerarios (0.8.0, «Inglés para todos»): el contenido es general por defecto y pasa a inglés de IT
+ *    con los roles de IT. Un lab con `track` solo sale en su itinerario; sin `track`, en los dos. Cada
+ *    itinerario tiene sus 100 labs y el progreso se guarda por lab, así que cambiar de rol no borra nada. ── */
+const TRACKS = {
+  general: { t: 'Inglés general', d: 'Estudios, viajes, casa, ocio y el día a día' },
+  it: { t: 'Inglés de IT', d: 'Del B1 en adelante: incidencias, redes, ciberseguridad, GRC y el cliente' },
+};
+const trackOf = (role) => (role === 'it' || role === 'empleo' ? 'it' : 'general');
+function forTrack(levels, track) {
+  const t = Object.prototype.hasOwnProperty.call(TRACKS, track) ? track : 'general';
+  return levels.map((L) => ({ ...L, name: t === 'general' && L.nameGeneral ? L.nameGeneral : L.name, units: L.units.filter((u) => !u.track || u.track === t) }));
+}
+
+const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

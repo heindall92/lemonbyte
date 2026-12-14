@@ -37,6 +37,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | | |
 |---|---|
 | **6 niveles del MCER, 100 laboratorios** | A0 Primeros pasos (14) · A1 Rutina y trabajo (16) · A2 Pasado y planes (18) · B1 Tecnología y equipo (18) · B2 Pentest y cliente (18) · C1 Dirección y matices (16). |
+| **Dos itinerarios** | **Inglés general** por defecto (estudios, viajes, casa, ocio y el día a día) e **inglés de IT** con los roles de IT o de búsqueda de empleo en IT. Cada uno tiene sus 100 labs; cambiar de rol no borra el progreso de ningún lab. En la 0.8.0 el B1 ya tiene su versión general; el B2 y el C1 llegan en las siguientes. |
 | **752 expresiones** | Cada una con su traducción y una frase de ejemplo. Desde *nice to meet you* hasta *lateral movement*, *rules of engagement*, *risk appetite* o *out of an abundance of caution*. |
 | **Fases por dificultad** | En cada nivel: Fácil, Media y Difícil, y al final un **jefe Insane** con doce retos de todo el nivel. Vencerlo abre el nivel siguiente. |
 | **Cuatro tipos de laboratorio** | Mixto, Oído (sobre todo escuchar), Frases (ordenar) y Escritura (escribir). Ocho tipos de ejercicio en total, con **dictado** y **ordena lo que oyes**; lo fallado se repite al final. |
@@ -112,7 +113,7 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (43), `tests/e2e_app.py` (179 comprobaciones), `tests/a11y_app.py` (unos 134 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (47), `tests/e2e_app.py` (183 comprobaciones), `tests/a11y_app.py` (unos 134 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 

@@ -81,6 +81,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);le
    cambien antes que otras, y la barra de cristal sigue viva (sin capturas). El botón sigue rebotando al soltarlo
    (escala .97) y la bola del interruptor se desliza con su muelle. Con movimiento reducido el cambio es instantáneo. */
 .theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .32s var(--ease-out),color .32s var(--ease-out),border-color .32s var(--ease-out),outline-color .32s var(--ease-out),box-shadow .32s var(--ease-out),fill .32s var(--ease-out),stroke .32s var(--ease-out),transform .16s var(--ease-out),opacity .2s var(--ease-out)!important}
+/* El enlace del pie hereda el color (a{color:inherit}): sin transición propia sigue al pie fotograma a fotograma; con ella, Chrome la reinicia a destiempo. */
+.theme-anim .foot a{transition:none!important}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
@@ -976,7 +978,8 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
               <small class="wl-d" id="pf-in-name-d">Sale en los ejercicios («My name is…») y forma tu avatar. En blanco, usamos «Alex». Si lo cambias, la página se recarga para rehacer los ejercicios; tu progreso no se toca.</small>
               <fieldset class="wl-roles">
                 <legend class="wl-label">Rol</legend>
-                <div class="wl-grid" id="pf-roles"></div>
+                <div class="wl-grid" id="pf-roles" aria-describedby="pf-track"></div>
+                <small class="wl-d" id="pf-track"></small>
               </fieldset>
               <div class="pf-actions">
                 <button class="btn press" type="button" id="pf-clear"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg>Vaciar perfil</button>
@@ -1024,7 +1027,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
           </div>
         </div>
       </section>
-      <p class="foot">LemonByte v0.7.3 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
+      <p class="foot">LemonByte v0.8.0 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
     </main>
   </div>
 
@@ -1112,7 +1115,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
   <div class="dlg help" role="dialog" aria-modal="true" aria-labelledby="help-h">
     <div class="help-head">
       <img class="logo-img" src="data:image/webp;base64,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" alt="" width="42" height="42">
-      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.7.3</small></div>
+      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.8.0</small></div>
       <button class="icon-btn press" type="button" data-close aria-label="Cerrar la ayuda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <svg class="sr-defs" aria-hidden="true" width="0" height="0"><defs><filter id="lt-goo-f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs></svg>
@@ -1200,7 +1203,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
           </div>
         </div>
         <h3>Sobre LemonByte</h3>
-        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.7.3</b>, licencia GPLv2.</p>
+        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.8.0</b>, licencia GPLv2.</p>
         <p><button class="btn sm press" type="button" id="replay-intro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>Ver la intro</button></p>
         <p class="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Proyecto independiente. No está afiliado ni respaldado por el Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box. Las flags y las máquinas son un guiño a las plataformas de pentesting.</p>
         <h3>Privacidad</h3>
@@ -1714,13 +1717,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LEVEL;
 else (root.LEMONBYTE_LEVELS = root.LEMONBYTE_LEVELS || []).push(LEVEL);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-/* LemonByte · nivel B1 · Tecnología y equipo
+/* LemonByte · nivel B1 · Tecnología y equipo (itinerario IT) / Defenderse en inglés (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
-  { id: 'b1-1', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
+const LEVEL = { id: 'B1', name: 'Tecnología y equipo', nameGeneral: 'Defenderse en inglés', diff: 3, units: [
+  { id: 'b1-1', track: 'it', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
     ['issue', 'incidencia', 'We found an issue in the server.', 'Encontramos una incidencia en el servidor.'],
     ['it seems that', 'parece que', 'It seems that the service is down.', 'Parece que el servicio está caído.'],
     ['down', 'caído', 'The website is down.', 'La web está caída.'],
@@ -1729,6 +1733,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['fix', 'arreglar', 'We need to fix this today.', 'Tenemos que arreglar esto hoy.'],
     ['workaround', 'solución temporal', 'This is only a workaround.', 'Esto es solo una solución temporal.'],
     ['root cause', 'causa raíz', 'We still need the root cause.', 'Aún necesitamos la causa raíz.'],
+  ] },
+  { id: 'b1-g1', track: 'general', es: 'Contar un problema', en: 'Explaining a problem', items: [
+    ['out of order', 'averiado', 'The lift is out of order today.', 'El ascensor está averiado hoy.'],
+    ['broken', 'roto', 'The washing machine is broken again.', 'La lavadora está rota otra vez.'],
+    ['I\'ve lost', 'he perdido', 'I\'ve lost my keys somewhere.', 'He perdido las llaves en algún sitio.'],
+    ['the problem is that', 'el problema es que', 'The problem is that nobody answers the phone.', 'El problema es que nadie contesta el teléfono.'],
+    ['as soon as possible', 'lo antes posible', 'Can you fix it as soon as possible?', '¿Puedes arreglarlo lo antes posible?'],
+    ['stuck', 'atascado', 'The door is stuck and I can\'t open it.', 'La puerta está atascada y no puedo abrirla.'],
+    ['repair', 'reparar', 'How long will it take to repair it?', '¿Cuánto tardarán en repararlo?'],
+    ['it keeps', 'no para de', 'It keeps making a strange noise.', 'No para de hacer un ruido raro.'],
   ] },
   { id: 'b1-2', es: 'Reuniones y opiniones', en: 'Meetings and opinions', items: [
     ['in my opinion', 'en mi opinión', 'In my opinion, it is too risky.', 'En mi opinión, es demasiado arriesgado.'],
@@ -1740,7 +1754,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['next steps', 'próximos pasos', "Let's agree on the next steps.", 'Acordemos los próximos pasos.'],
     ['on the same page', 'en la misma línea', 'Are we on the same page?', '¿Estamos en la misma línea?'],
   ] },
-  { id: 'b1-3', es: 'Seguridad básica', en: 'Security basics', items: [
+  { id: 'b1-3', track: 'it', es: 'Seguridad básica', en: 'Security basics', items: [
     ['threat', 'amenaza', 'Phishing is a common threat.', 'El phishing es una amenaza común.'],
     ['vulnerability', 'vulnerabilidad', 'We found a critical vulnerability.', 'Encontramos una vulnerabilidad crítica.'],
     ['patch', 'parche', 'Install the patch this week.', 'Instala el parche esta semana.'],
@@ -1749,6 +1763,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['breach', 'brecha de datos', 'The breach affected client data.', 'La brecha afectó a datos de clientes.'],
     ['awareness', 'concienciación', 'Security awareness training is mandatory.', 'La formación de concienciación es obligatoria.'],
     ['least privilege', 'mínimo privilegio', 'Apply the principle of least privilege.', 'Aplica el principio de mínimo privilegio.'],
+  ] },
+  { id: 'b1-g3', track: 'general', es: 'Estudiar y exámenes', en: 'Studying and exams', items: [
+    ['pass an exam', 'aprobar un examen', 'I need to pass an exam in June.', 'Tengo que aprobar un examen en junio.'],
+    ['fail', 'suspender', 'If I fail, I can take it again in September.', 'Si suspendo, puedo repetirlo en septiembre.'],
+    ['revise', 'repasar para un examen', 'I revise every evening after dinner.', 'Repaso todas las noches después de cenar.'],
+    ['homework', 'deberes', 'We have a lot of homework this week.', 'Tenemos muchos deberes esta semana.'],
+    ['marks', 'notas', 'My marks are better this term.', 'Mis notas son mejores este trimestre.'],
+    ['hand in', 'entregar', 'We have to hand in the essay on Friday.', 'Tenemos que entregar la redacción el viernes.'],
+    ['take notes', 'tomar apuntes', 'I always take notes in class.', 'Siempre tomo apuntes en clase.'],
+    ['get a scholarship', 'conseguir una beca', 'She wants to get a scholarship to study abroad.', 'Quiere conseguir una beca para estudiar fuera.'],
   ] },
   { id: 'b1-4', es: 'Entrevista de trabajo', en: 'Job interview', items: [
     ['experience', 'experiencia', 'I have four years of experience in IT.', 'Tengo cuatro años de experiencia en informática.'],
@@ -1760,7 +1784,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['available', 'disponible', 'I am available from next month.', 'Estoy disponible desde el mes que viene.'],
     ['salary', 'salario', 'What is the salary range?', '¿Cuál es la banda salarial?'],
   ] },
-  { id: 'b1-5', es: 'Redes', en: 'Networking', items: [
+  { id: 'b1-5', track: 'it', es: 'Redes', en: 'Networking', items: [
     ['network', 'red', 'The network is slow today.', 'Hoy la red va lenta.'],
     ['router', 'router', 'Reboot the router.', 'Reinicia el router.'],
     ['IP address', 'dirección IP', 'What is your IP address?', '¿Cuál es tu dirección IP?'],
@@ -1770,7 +1794,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['Wi-Fi', 'wifi', 'The Wi-Fi password is on the wall.', 'La contraseña del wifi está en la pared.'],
     ['cable', 'cable', 'This cable is broken.', 'Este cable está roto.'],
   ] },
-  { id: 'b1-6', es: 'Sistemas', en: 'Systems', items: [
+  { id: 'b1-g5', track: 'general', es: 'Medio ambiente', en: 'The environment', items: [
+    ['recycle', 'reciclar', 'We recycle plastic and paper at home.', 'En casa reciclamos plástico y papel.'],
+    ['waste', 'desperdiciar', 'Don\'t waste water when you brush your teeth.', 'No desperdicies agua al lavarte los dientes.'],
+    ['climate change', 'cambio climático', 'Everyone talks about climate change.', 'Todo el mundo habla del cambio climático.'],
+    ['pollution', 'contaminación', 'There is too much pollution in big cities.', 'Hay demasiada contaminación en las grandes ciudades.'],
+    ['save energy', 'ahorrar energía', 'Turn off the lights to save energy.', 'Apaga las luces para ahorrar energía.'],
+    ['public transport', 'transporte público', 'I use public transport to get to school.', 'Uso el transporte público para ir a clase.'],
+    ['plastic bag', 'bolsa de plástico', 'I don\'t need a plastic bag, thanks.', 'No necesito bolsa de plástico, gracias.'],
+    ['the planet', 'el planeta', 'We have to look after the planet.', 'Tenemos que cuidar el planeta.'],
+  ] },
+  { id: 'b1-6', track: 'it', es: 'Sistemas', en: 'Systems', items: [
     ['server', 'servidor', 'The server is in the data centre.', 'El servidor está en el centro de datos.'],
     ['operating system', 'sistema operativo', 'Which operating system do you use?', '¿Qué sistema operativo usas?'],
     ['user account', 'cuenta de usuario', 'Create a user account for her.', 'Crea una cuenta de usuario para ella.'],
@@ -1780,7 +1814,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['log', 'registro (log)', 'Check the system log.', 'Revisa el registro del sistema.'],
     ['admin rights', 'permisos de administrador', 'You need admin rights for that.', 'Para eso necesitas permisos de administrador.'],
   ] },
-  { id: 'b1-7', es: 'La nube', en: 'The cloud', items: [
+  { id: 'b1-g6', track: 'general', es: 'Cine, series y música', en: 'Films, series and music', items: [
+    ['a series', 'una serie', 'I\'m watching a series about doctors.', 'Estoy viendo una serie sobre médicos.'],
+    ['episode', 'capítulo', 'The last episode was amazing.', 'El último capítulo fue increíble.'],
+    ['spoiler', 'destripe', 'Don\'t tell me the ending, that\'s a spoiler!', 'No me cuentes el final, ¡eso es un destripe!'],
+    ['based on', 'basada en', 'The film is based on a true story.', 'La película está basada en una historia real.'],
+    ['the soundtrack', 'la banda sonora', 'I love the soundtrack of this film.', 'Me encanta la banda sonora de esta película.'],
+    ['a concert', 'un concierto', 'We\'re going to a concert on Saturday.', 'Vamos a un concierto el sábado.'],
+    ['recommend', 'recomendar', 'Can you recommend a good film?', '¿Me recomiendas una buena película?'],
+    ['subtitles', 'subtítulos', 'I watch films in English with subtitles.', 'Veo las películas en inglés con subtítulos.'],
+  ] },
+  { id: 'b1-7', track: 'it', es: 'La nube', en: 'The cloud', items: [
     ['cloud', 'nube', 'Our files are in the cloud.', 'Nuestros archivos están en la nube.'],
     ['storage', 'almacenamiento', 'We pay for extra storage.', 'Pagamos almacenamiento extra.'],
     ['upload', 'subir', 'Upload the file before noon.', 'Sube el archivo antes de mediodía.'],
@@ -1789,6 +1833,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['outage', 'caída del servicio', 'The provider had an outage.', 'El proveedor tuvo una caída del servicio.'],
     ['shared folder', 'carpeta compartida', 'Save it in the shared folder.', 'Guárdalo en la carpeta compartida.'],
     ['provider', 'proveedor', 'Which cloud provider do you use?', '¿Qué proveedor de nube usáis?'],
+  ] },
+  { id: 'b1-g7', track: 'general', es: 'Viajar por tu cuenta', en: 'Travelling on your own', items: [
+    ['book', 'reservar', 'I want to book a room for two nights.', 'Quiero reservar una habitación para dos noches.'],
+    ['a hostel', 'un albergue', 'We stayed in a hostel near the station.', 'Nos quedamos en un albergue cerca de la estación.'],
+    ['check in', 'registrarse', 'You can check in after two o\'clock.', 'Puedes registrarte a partir de las dos.'],
+    ['a return ticket', 'un billete de ida y vuelta', 'I\'d like a return ticket to Madrid.', 'Quería un billete de ida y vuelta a Madrid.'],
+    ['luggage', 'equipaje', 'Where can I leave my luggage?', '¿Dónde puedo dejar el equipaje?'],
+    ['sightseeing', 'hacer turismo', 'We went sightseeing all morning.', 'Hicimos turismo toda la mañana.'],
+    ['get lost', 'perderse', 'It\'s easy to get lost in the old town.', 'Es fácil perderse en el casco antiguo.'],
+    ['the local food', 'la comida típica', 'You have to try the local food.', 'Tienes que probar la comida típica.'],
   ] },
   { id: 'b1-8', es: 'Teletrabajo', en: 'Remote work', items: [
     ['remote work', 'teletrabajo', 'Remote work saves time.', 'El teletrabajo ahorra tiempo.'],
@@ -1800,7 +1854,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['time zone', 'zona horaria', 'What time zone are you in?', '¿En qué zona horaria estás?'],
     ['work-life balance', 'conciliación', 'Working from home helps my work-life balance.', 'Trabajar desde casa me ayuda a conciliar.'],
   ] },
-  { id: 'b1-9', es: 'Soporte al usuario', en: 'User support', items: [
+  { id: 'b1-9', track: 'it', es: 'Soporte al usuario', en: 'User support', items: [
     ['ticket', 'ticket de soporte', 'Open a ticket with IT.', 'Abre un ticket con informática.'],
     ['reset', 'restablecer', 'I can reset your password.', 'Puedo restablecer tu contraseña.'],
     ['step by step', 'paso a paso', 'Let me guide you step by step.', 'Te guío paso a paso.'],
@@ -1809,6 +1863,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['error message', 'mensaje de error', 'What does the error message say?', '¿Qué dice el mensaje de error?'],
     ['remote access', 'acceso remoto', 'I need remote access to your PC.', 'Necesito acceso remoto a tu PC.'],
     ['urgent', 'urgente', 'Is it urgent?', '¿Es urgente?'],
+  ] },
+  { id: 'b1-g9', track: 'general', es: 'Compartir piso', en: 'Sharing a flat', items: [
+    ['flatmate', 'compañero de piso', 'My flatmate is from Italy.', 'Mi compañero de piso es de Italia.'],
+    ['the rent', 'el alquiler', 'The rent is due on the first of the month.', 'El alquiler se paga el día uno de cada mes.'],
+    ['the bills', 'las facturas', 'We split the bills equally.', 'Pagamos las facturas a partes iguales.'],
+    ['do the washing-up', 'fregar los platos', 'It\'s your turn to do the washing-up.', 'Te toca fregar los platos.'],
+    ['tidy', 'ordenado', 'Please keep the kitchen tidy.', 'Por favor, mantén la cocina ordenada.'],
+    ['the landlord', 'el casero', 'I called the landlord about the heating.', 'Llamé al casero por la calefacción.'],
+    ['noisy', 'ruidoso', 'Our neighbours are very noisy at night.', 'Nuestros vecinos son muy ruidosos por la noche.'],
+    ['move in', 'mudarse a un piso', 'We move in next Monday.', 'Nos mudamos el lunes que viene.'],
   ] },
   { id: 'b1-10', es: 'Proyectos y tareas', en: 'Projects and tasks', items: [
     ['task', 'tarea', 'Each task has an owner.', 'Cada tarea tiene un responsable.'],
@@ -1870,7 +1934,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['networking', 'hacer contactos', 'Networking is part of the job.', 'Hacer contactos es parte del trabajo.'],
     ['badge', 'acreditación', 'Pick up your badge at the entrance.', 'Recoge tu acreditación en la entrada.'],
   ] },
-  { id: 'b1-16', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
+  { id: 'b1-16', track: 'it', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
     ['course', 'curso', 'I am taking an online course.', 'Estoy haciendo un curso en línea.'],
     ['pass', 'aprobar', 'I want to pass the exam in June.', 'Quiero aprobar el examen en junio.'],
     ['fail', 'suspender', 'Do not worry if you fail.', 'No te preocupes si suspendes.'],
@@ -1879,6 +1943,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['skills', 'habilidades', 'I want to improve my skills.', 'Quiero mejorar mis habilidades.'],
     ['degree', 'título universitario', 'She has a degree in IT.', 'Tiene un título en informática.'],
     ['learn', 'aprender', 'I learn something new every day.', 'Aprendo algo nuevo cada día.'],
+  ] },
+  { id: 'b1-g16', track: 'general', es: 'Planes de futuro', en: 'Future plans', items: [
+    ['I\'d like to be', 'me gustaría ser', 'I\'d like to be a nurse one day.', 'Algún día me gustaría ser enfermera.'],
+    ['study abroad', 'estudiar en el extranjero', 'I\'m planning to study abroad next year.', 'Pienso estudiar en el extranjero el año que viene.'],
+    ['a degree', 'una carrera universitaria', 'She\'s doing a degree in biology.', 'Está haciendo una carrera de biología.'],
+    ['work experience', 'prácticas', 'I need some work experience this summer.', 'Necesito hacer prácticas este verano.'],
+    ['a gap year', 'un año sabático', 'He took a gap year before university.', 'Se tomó un año sabático antes de la universidad.'],
+    ['improve', 'mejorar', 'I want to improve my English before I travel.', 'Quiero mejorar mi inglés antes de viajar.'],
+    ['good at', 'dársele bien', 'My sister is very good at drawing.', 'A mi hermana se le da muy bien dibujar.'],
+    ['make a decision', 'tomar una decisión', 'I have to make a decision soon.', 'Tengo que tomar una decisión pronto.'],
   ] },
   { id: 'b1-17', es: 'Voz pasiva', en: 'The passive voice', items: [
     ['is made', 'se fabrica', 'This laptop is made in Taiwan.', 'Este portátil se fabrica en Taiwán.'],
@@ -2631,7 +2705,9 @@ const DICTATION_MAX = 8;  // palabras como mucho para el dictado
 /** Contracciones: en el dictado da igual escribir «I'm» o «I am». */
 const CONTRACTIONS = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would']];
 
-function build(LEVELS, ANNEX = { units: [] }) {
+/** `ALL` son los niveles con los dos itinerarios: sanitize() conserva el progreso de los labs del otro
+ *  itinerario aunque no se jueguen ahora, para que cambiar de rol no borre nada. */
+function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
   const UNITS = [];
   LEVELS.forEach((L, li) => {
@@ -2654,6 +2730,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
   const contentOf = (li) => UNITS.filter((u) => u.li === li && !u.boss);
   const bossOf = (li) => UNITS.find((u) => u.li === li && u.boss);
 
+  const PENTEST = ['b2-1', 'b2-2', 'b2-17'];
   const BADGES = [
     { id: 'first-flag', icon: 'flag', t: 'Primera flag', d: 'Consigue tu primera user flag.' },
     { id: 'perfect', icon: 'target', t: 'Sin fallos', d: 'Termina un lab sin fallar ninguna.' },
@@ -2677,9 +2754,13 @@ function build(LEVELS, ANNEX = { units: [] }) {
     { id: 'vocab-50', icon: 'book-open', t: '50 expresiones dominadas', d: 'Lleva 50 expresiones a la caja 4 del repaso.' },
     { id: 'review', icon: 'refresh-cw', t: 'Repaso al día', d: 'Completa una sesión de repaso.' },
     { id: 'placement', icon: 'gauge', t: 'Nivel medido', d: 'Haz la prueba de nivel.' },
-    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».' },
+    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».', needs: PENTEST },
     ...LEVELS.map((L) => ({ id: 'level-' + L.id, icon: 'graduation-cap', t: 'Nivel ' + L.id + ' superado', d: 'Derrota al jefe final de «' + L.name + '».' })),
-  ];
+  ].filter((b) => !b.needs || b.needs.every((id) => UNIT_BY_ID[id])); // una insignia de labs que no están en tu itinerario no se puede ganar
+  const BADGE_IDS = new Set(BADGES.map((b) => b.id));
+  const KEEP_UNITS = new Set(ALL.flatMap((L) => [...L.units.map((u) => u.id), `${L.id.toLowerCase()}-jefe`]));
+  const KEEP_ITEMS = new Set(ALL.flatMap((L) => L.units.flatMap((u) => u.items.map((_, k) => `${u.id}:${k}`))));
+  const KEEP_BADGES = new Set([...BADGE_IDS, 'pentester']);
 
   /* ── Fechas (día local, AAAA-MM-DD) ── */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2699,10 +2780,10 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (raw.streak && isDay(raw.streak.last)) s.streak = { count: num(raw.streak.count, 100000), last: raw.streak.last };
     const days = Object.keys(raw.history && typeof raw.history === 'object' ? raw.history : {}).filter(isDay).sort().slice(-HISTORY_DAYS);
     for (const d of days) s.history[d] = num(raw.history[d], 100000);
-    for (const [k, v] of Object.entries(raw.items || {})) if (ITEM_BY_KEY[k] && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
-    for (const u of UNITS) { const v = raw.units && raw.units[u.id]; if (v && typeof v === 'object') s.units[u.id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
+    for (const [k, v] of Object.entries(raw.items || {})) if ((ITEM_BY_KEY[k] || KEEP_ITEMS.has(k)) && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
+    for (const id of KEEP_UNITS) { const v = raw.units && raw.units[id]; if (v && typeof v === 'object') s.units[id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
     for (const u of ANNEX_UNITS) { const v = raw.annex && raw.annex[u.id]; if (v && typeof v === 'object') s.annex[u.id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000) }; }
-    for (const b of BADGES) { const v = raw.badges && raw.badges[b.id]; if (isDay(v)) s.badges[b.id] = v; }
+    for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
     return s;
@@ -2806,7 +2887,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (S.stats.build >= 25) give('builder');
     if (S.stats.type >= 25) give('typist');
     if (Object.values(S.items).filter((i) => i.box >= 4).length >= 50) give('vocab-50');
-    if (['b2-1', 'b2-2', 'b2-17'].every((id) => unitState(S, id).root)) give('pentester');
+    if (BADGE_IDS.has('pentester') && PENTEST.every((id) => unitState(S, id).root)) give('pentester');
     LEVELS.forEach((L, li) => {
       if (levelDone(S, li)) give('level-' + L.id);
       if (unitsOf(li).every((u) => unitState(S, u.id).root)) give('root-level');
@@ -2944,7 +3025,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     return {
       xp: S.xp, streak: liveStreak(S, today), level: LEVELS[open].id, levelName: LEVELS[open].name,
       users: st.filter((x) => x.user).length, roots: st.filter((x) => x.root).length, units: UNITS.length,
-      badges: Object.keys(S.badges).length, badgesTotal: BADGES.length,
+      badges: BADGES.filter((b) => S.badges[b.id]).length, badgesTotal: BADGES.length,
       annexDone: ANNEX_UNITS.filter((u) => annexState(S, u.id).best >= 100).length, annexTotal: ANNEX_UNITS.length,
       seen: ITEMS.length - boxCounts(S)[0], items: ITEMS.length,
     };
@@ -2980,7 +3061,20 @@ function personalize(content, name) {
   return fill(content);
 }
 
-const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME };
+/* ── Itinerarios (0.8.0, «Inglés para todos»): el contenido es general por defecto y pasa a inglés de IT
+ *    con los roles de IT. Un lab con `track` solo sale en su itinerario; sin `track`, en los dos. Cada
+ *    itinerario tiene sus 100 labs y el progreso se guarda por lab, así que cambiar de rol no borra nada. ── */
+const TRACKS = {
+  general: { t: 'Inglés general', d: 'Estudios, viajes, casa, ocio y el día a día' },
+  it: { t: 'Inglés de IT', d: 'Del B1 en adelante: incidencias, redes, ciberseguridad, GRC y el cliente' },
+};
+const trackOf = (role) => (role === 'it' || role === 'empleo' ? 'it' : 'general');
+function forTrack(levels, track) {
+  const t = Object.prototype.hasOwnProperty.call(TRACKS, track) ? track : 'general';
+  return levels.map((L) => ({ ...L, name: t === 'general' && L.nameGeneral ? L.nameGeneral : L.name, units: L.units.filter((u) => !u.track || u.track === t) }));
+}
+
+const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -2995,7 +3089,10 @@ const PROFILE_KEY = 'lemonbyte-profile';
 let PROFILE = null;
 try { PROFILE = ENG.cleanProfile(JSON.parse(localStorage.getItem(PROFILE_KEY))); } catch { /* sin almacenamiento o corrupto */ }
 const NAME = (PROFILE && PROFILE.name) || ENG.DEFAULT_NAME;
-const E = ENG.build(ENG.personalize(window.LEMONBYTE_LEVELS, NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME));
+/* Itinerario (0.8.0): inglés general por defecto; inglés de IT con los roles de IT. Cambiarlo recarga la página. */
+const TRACK = ENG.trackOf(PROFILE && PROFILE.role);
+document.documentElement.dataset.track = TRACK;
+const E = ENG.build(ENG.personalize(ENG.forTrack(window.LEMONBYTE_LEVELS, TRACK), NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME), window.LEMONBYTE_LEVELS);
 const { LEVELS, UNITS, BADGES, TIERS, KINDS } = E;
 const ICON = window.LEMONBYTE_ICONS;
 const I = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
@@ -3187,7 +3284,7 @@ function renderChrome() {
   $('n-labs').textContent = UNITS.filter((u) => E.unitState(S, u.id).user).length + '/100';
   const due = E.dueItems(S, today()).length;
   $('n-due').hidden = !due; $('n-due').textContent = due;
-  $('n-badges').textContent = Object.keys(S.badges).length;
+  $('n-badges').textContent = E.BADGES.filter((b) => S.badges[b.id]).length;
   $('n-annex').textContent = E.ANNEX_UNITS.filter((u) => E.annexState(S, u.id).runs).length + '/' + E.ANNEX_UNITS.length;
 }
 function matrixHtml(interactive) {
@@ -3329,7 +3426,7 @@ function renderProgress() {
 
 /* ═══ Insignias ═══ */
 function renderBadges() {
-  const got = Object.keys(S.badges).length;
+  const got = BADGES.filter((b) => S.badges[b.id]).length;
   $('b-p').textContent = `${got} de ${BADGES.length} conseguidas. Algunas son evidentes; otras, sorpresa.`;
   $('badge-list').innerHTML = BADGES.map((bd) => {
     const when = S.badges[bd.id], hide = SECRET.has(bd.id) && !when;
@@ -3343,6 +3440,8 @@ const avatarHtml = (cls = '') => { const ini = ENG.initials(PROFILE && PROFILE.n
 function renderProfile() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role], sm = E.summary(S, today());
   $('h-profile').textContent = n ? `Hola, ${n}` : 'Tu perfil';
+  const tr = ENG.TRACKS[TRACK];
+  $('pf-track').textContent = `Itinerario: ${tr.t} (${tr.d.charAt(0).toLowerCase() + tr.d.slice(1)}). Los roles de IT llevan al inglés de IT; el resto, al general. Si cambias de itinerario, la página se recarga y tu progreso de cada lab se guarda.`;
   $('pf-hero').innerHTML = `${avatarHtml('xl')}<div class="pf-who"><p class="pf-name">${n ? esc(n) : '<span class="muted">Sin nombre todavía</span>'}</p><p class="pf-line">${r ? esc(r.t) : '<span class="muted">Elige tu rol abajo</span>'}</p><p class="pf-lv">${I('graduation-cap')}Nivel ${esc(sm.level)} · ${esc(sm.levelName)}</p></div>`;
   $('pf-stats').innerHTML = [
     ['XP', sm.xp], ['Racha', `${sm.streak}<small> ${sm.streak === 1 ? 'día' : 'días'}</small>`], ['User flags', `${sm.users}<small>/${sm.units}</small>`], ['Root flags', `${sm.roots}<small>/${sm.units}</small>`],
@@ -3810,7 +3909,7 @@ function fillHelp() {
     <div class="tier-list">${Object.entries(KINDS).map(([k, v]) => `<div>${kindTag(k)}<span>${v.d}</span></div>`).join('')}</div>
     <h3>Los seis niveles</h3>
     <div class="formula">${LEVELS.map((Lv, li) => `<div><span>${Lv.id} · ${esc(Lv.name)}</span><b>${E.unitsOf(li).length} labs</b></div>`).join('')}</div>
-    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. Desde el B1, inglés de IT, ciberseguridad y GRC.</p>`;
+    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. ${TRACK === 'it' ? 'Desde el B1, inglés de IT, ciberseguridad y GRC.' : 'Itinerario general: estudios, viajes, casa, ocio y el día a día. Con un rol de IT, del B1 en adelante pasa a inglés de IT.'}</p>`;
   const eco = ([n, d, app, code, self]) => `<div class="eco-item${self ? ' self' : ''}"${self ? ' aria-current="page"' : ''}><div><b>${n}</b><small>${self ? 'Estás aquí · ' : ''}${d}</small></div>${app ? `<a href="${app}" target="_blank" rel="noopener noreferrer">Abrir<span class="sr"> ${n} (se abre en otra pestaña)</span></a>` : ''}<a href="${code}" target="_blank" rel="noopener noreferrer">Código<span class="sr"> de ${n} (se abre en otra pestaña)</span></a></div>`;
   $('eco-labs').innerHTML = ECO_LABS.map(eco).join('');
   $('eco').innerHTML = ECO.map(eco).join('');
@@ -3902,7 +4001,8 @@ function saveProfile(p) {
   PROFILE = ENG.cleanProfile(p);
   pref.set(PROFILE_KEY, JSON.stringify(PROFILE));
   profileUI();
-  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before;
+  // Hay que recargar si cambia el nombre (está dentro de los ejercicios) o el itinerario (cambian los labs)
+  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before || ENG.trackOf(PROFILE && PROFILE.role) !== TRACK;
 }
 $('welcome-form').addEventListener('submit', (e) => {
   e.preventDefault();
