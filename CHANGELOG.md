@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.8.3 · 2026-12-14 · Los 110 verbos irregulares
+
+- **Cinco unidades nuevas en el Anexo (10 a 14)** con los 110 verbos irregulares de tu lista, agrupados por cómo cambian sus tres formas:
+  - tres iguales (put, put, put) y las que vuelven a la forma base (come, came, come);
+  - pasado igual al participio en -ought, -aught y -t (bought, taught, slept, sent);
+  - pasado igual al participio, el resto (said, made, won), con cuándo usar pasado simple y cuándo presente perfecto;
+  - participio en -en (taken, written, broken);
+  - i → a → u (sing, sang, sung), -ew y -own (knew, known), -orn y los rebeldes (be, do, go, see).
+- Cada unidad trae dos puntos de gramática en español, tablas «base · pasado · participio» que la voz lee enteras, frases útiles y un lab de 10 ejercicios con frases propias. Lo que practiques entra en tu repaso y en la búsqueda (Ctrl K).
+- Pruebas: una prueba de motor nueva (48) comprueba que están los 110 verbos, sin repetir y con sus tres formas. Hay 3 comprobaciones e2e nuevas (186) y un estado más para axe.
+
 ## 0.8.2 · 2026-12-14 · C1 general: el itinerario general, completo
 
 - **C1 general: «Matices y cultura»**. Son 5 labs nuevos con frases propias en el sitio de Presentar a dirección, Phrasal verbs técnicos, Regulación europea, Gobierno de la IA y Redactar políticas: Argumentar por escrito, Phrasal verbs del día a día, Sociedad y política, Ciencia y ética, y Expresiones idiomáticas.
