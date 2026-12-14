@@ -64,13 +64,14 @@ def states(page, mobile):
     page.click("#d-home")
     page.click('.lab[data-unit="a0-2"]')
     solve(page, right=False); yield "hoja/fallo"
-    page.click("#quit")
+    page.click("#quit"); page.wait_for_selector("#confirm-dlg:not([hidden])"); yield "salir/confirmar"
+    page.click("#cf-ok")
     page.click('.lab[data-unit="a0-6"]')  # lab de oído: dictado
     while page.evaluate("window.__LEMONBYTE__.current().type") != "dictation":
         solve(page); page.click("#s-next")
     yield "ejercicio/dictation"
     page.fill("#typein", "zzz"); page.click("#check"); yield "hoja/dictado fallado"
-    page.click("#quit")
+    page.click("#quit"); page.click("#cf-ok")
     nav("progress"); yield "progreso"
     if mobile:
         page.click("#more-btn"); yield "menú más"

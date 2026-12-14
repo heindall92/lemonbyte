@@ -395,6 +395,8 @@ function setProgress() {
   const v = Math.min(1, L.ok / L.total);
   $('l-bar').style.setProperty('--v', v);
   $('l-prog').setAttribute('aria-valuenow', Math.round(v * 100));
+  $('l-prog').setAttribute('aria-valuetext', `${Math.min(L.ok, L.total)} de ${L.total} ejercicios`);
+  $('l-count').textContent = `${Math.min(L.ok, L.total)}/${L.total}`;
   $('combo').textContent = L.combo >= 3 ? `×${L.combo}` : '';
 }
 const KIND_TXT = { meaning: '¿Qué significa?', reverse: '¿Cómo se dice en inglés?', listen: 'Escucha y elige lo que oyes', gap: 'Completa la frase', build: 'Traduce ordenando las palabras', type: 'Escríbelo en inglés', dictation: 'Dictado: escribe la frase que oyes', listenbuild: 'Ordena lo que oyes' };
@@ -732,12 +734,19 @@ $('pf-form').addEventListener('submit', (e) => {
   if (saveProfile({ name: $('pf-in-name').value, role })) { pref.set('lemonbyte-after-welcome', 'saved'); location.reload(); return; }
   renderProfile(); toast(`${I('check')}Perfil guardado en este navegador`);
 });
-$('pf-clear').addEventListener('click', () => openDialog('confirm-dlg'));
-$('cf-ok').addEventListener('click', () => {
-  closeDialog('confirm-dlg');
+/** Confirmación para lo que no se puede deshacer: el botón de confirmar es el peligroso y el foco empieza en «Cancelar». */
+let onConfirm = null;
+function confirmDo({ title, text, ok, icon }, fn) {
+  $('cf-h').textContent = title; $('cf-p').textContent = text;
+  $('cf-ok').innerHTML = `${I(icon)}${esc(ok)}`;
+  onConfirm = fn;
+  openDialog('confirm-dlg');
+}
+$('cf-ok').addEventListener('click', () => { const fn = onConfirm; onConfirm = null; closeDialog('confirm-dlg'); if (fn) fn(); });
+$('pf-clear').addEventListener('click', () => confirmDo({ title: '¿Vaciar tu perfil?', text: 'Se borran tu nombre y tu rol de este navegador. Tus labs, flags, XP e insignias se mantienen. Los ejercicios volverán a usar «Alex».', ok: 'Sí, vaciar', icon: 'eraser' }, () => {
   if (saveProfile({ name: '', role: '' })) { pref.set('lemonbyte-after-welcome', 'cleared'); location.reload(); return; }
   renderProfile(); toast(`${I('eraser')}Perfil vaciado. Tu progreso sigue intacto.`);
-});
+}));
 function profileUI() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role];
   $('pf-name').textContent = n ? `Hola, ${n}` : 'Tu perfil';
@@ -874,15 +883,21 @@ $('open-search').addEventListener('click', openSearch);
 $('open-help').addEventListener('click', () => openHelp());
 $('s-next').addEventListener('click', next);
 const leave = () => go(L && L.mode === 'annex' ? 'annex' : 'labs');
-$('quit').addEventListener('click', () => { hush(); leave(); });
+/** Salir a mitad de un lab pierde el intento: si ya has respondido algo, se pide confirmación (heurística 5 de Nielsen). */
+function askQuit() {
+  if (!L || !(L.i > 0 || L.answered)) { hush(); leave(); return; }
+  const what = L.mode === 'review' ? 'este repaso' : L.mode === 'placement' ? 'la prueba de nivel' : L.mode === 'annex' ? 'esta práctica' : 'este laboratorio';
+  confirmDo({ title: `¿Salir de ${what}?`, text: `Llevas ${L.ok} de ${L.total} ejercicios. Si sales ahora, pierdes este intento: no suma XP ni flags. Lo que ya está en tu repaso se queda.`, ok: 'Salir', icon: 'x' }, () => { hush(); leave(); });
+}
+$('quit').addEventListener('click', askQuit);
 $('d-home').addEventListener('click', () => { if (L && L.unit) viewLevel = L.unit.li; leave(); });
 $('kbd-k').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
 document.addEventListener('keydown', (e) => {
   if (closeIntro) { if (e.key === 'Escape') { e.preventDefault(); closeIntro(); } else if (e.key === 'Tab') { e.preventDefault(); $('intro-skip').focus(); } return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('search-dlg').hidden) openSearch(); else closeDialog('search-dlg'); return; }
-  if (!$('search-dlg').hidden || !$('help-dlg').hidden || !$('welcome-dlg').hidden) return;
-  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') { hush(); leave(); } return; }
+  if (!$('search-dlg').hidden || !$('help-dlg').hidden || !$('welcome-dlg').hidden || !$('confirm-dlg').hidden) return; // con un diálogo abierto, las teclas son suyas
+  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') askQuit(); return; }
   if (view === 'lesson' && L) {
     if ($('sheet').classList.contains('show')) { if (e.key === 'Enter' && document.activeElement !== $('s-next')) { e.preventDefault(); next(); } return; }
     if (/^[1-4]$/.test(e.key) && !typing) { const b = $('ex').querySelectorAll('.opt')[+e.key - 1]; if (b && !b.disabled) b.click(); }
