@@ -1,11 +1,12 @@
 /* LemonByte · interfaz. La lógica de progreso vive en engine.js; aquí se pinta, se escucha y se suena. */
 (function () {
 'use strict';
-const E = window.LemonByteEngine.build(window.LEMONBYTE_LEVELS);
+const E = window.LemonByteEngine.build(window.LEMONBYTE_LEVELS, window.LEMONBYTE_ANNEX);
 const { LEVELS, UNITS, BADGES, TIERS, KINDS } = E;
 const ICON = window.LEMONBYTE_ICONS;
 const I = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
 const $ = (id) => document.getElementById(id);
+const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>'); // *así* → negrita, siempre después de escapar
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const today = () => E.dayOf(new Date());
@@ -138,9 +139,9 @@ function playTabIcon(el) {
 })();
 
 /* ═══ Navegación ═══ */
-const VIEWS = ['home', 'labs', 'progress', 'badges', 'lesson', 'done'];
-const HASH = { home: 'inicio', labs: 'labs', progress: 'progreso', badges: 'insignias' };
-const TITLE = { home: 'Inicio', labs: 'Laboratorios', progress: 'Progreso', badges: 'Insignias', lesson: 'Laboratorio', done: 'Resultado' };
+const VIEWS = ['home', 'labs', 'progress', 'badges', 'annex', 'lesson', 'done'];
+const HASH = { home: 'inicio', labs: 'labs', progress: 'progreso', badges: 'insignias', annex: 'anexo' };
+const TITLE = { home: 'Inicio', labs: 'Laboratorios', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', lesson: 'Laboratorio', done: 'Resultado' };
 let view = 'home', viewLevel = null;
 function show(v, { focus = true } = {}) {
   view = v;
@@ -173,6 +174,7 @@ function render(v = view) {
   if (v === 'labs') renderLabs();
   if (v === 'progress') renderProgress();
   if (v === 'badges') renderBadges();
+  if (v === 'annex') renderAnnex();
 }
 
 /* ═══ Elementos comunes ═══ */
@@ -191,6 +193,7 @@ function renderChrome() {
   const due = E.dueItems(S, today()).length;
   $('n-due').hidden = !due; $('n-due').textContent = due;
   $('n-badges').textContent = Object.keys(S.badges).length;
+  $('n-annex').textContent = E.ANNEX_UNITS.filter((u) => E.annexState(S, u.id).runs).length + '/' + E.ANNEX_UNITS.length;
 }
 function matrixHtml(interactive) {
   const open = E.maxOpenLevel(S);
@@ -293,6 +296,45 @@ function renderBadges() {
   }).join('');
 }
 
+/* ═══ Anexo ═══ */
+let axSel = Math.max(0, E.ANNEX_UNITS.findIndex((u) => u.id === pref.get('lemonbyte-annex', '')));
+function renderAnnex() {
+  const u = E.ANNEX_UNITS[axSel];
+  $('ax-route').innerHTML = E.ANNEX_UNITS.map((x, i) => {
+    const st = E.annexState(S, x.id), on = i === axSel;
+    return `<button type="button" role="tab" class="st press ${st.best >= E.USER_FLAG ? 'done' : 'open'}" data-ax="${i}"${on ? ' id="ax-tab"' : ''} aria-selected="${on}" tabindex="${on ? 0 : -1}" aria-controls="ax-body" aria-label="Unidad ${i + 1}, ${esc(x.es)}${st.runs ? `: mejor acierto ${st.best} %` : ''}">
+      <span class="st-id">U${i + 1}${st.best >= E.USER_FLAG ? I('check') : ''}</span><span class="st-n">${esc(x.es)}</span><span class="st-bar"><i style="--v:${(st.best / 100).toFixed(3)}"></i></span></button>`;
+  }).join('');
+  const st = E.annexState(S, u.id);
+  const sp = (t) => (canSpeak() ? `<button class="speak press sm-sp" type="button" data-say="${esc(t)}" aria-label="Escuchar «${esc(t)}»">${I('volume-2')}</button>` : '');
+  const words = (list) => list.map(([en, es]) => `<li><span class="ax-en" lang="en">${esc(en)}</span><span class="ax-es">${esc(es)}</span>${sp(en.replace(/ → .*/, ''))}</li>`).join('');
+  $('ax-body').innerHTML = `
+    <article class="card ax-hero">
+      <div><div class="nc-k">Unidad ${axSel + 1} · <span lang="en">${esc(u.en)}</span></div><h2>${esc(u.es)}</h2><p>${esc(u.sum)}</p></div>
+      <div class="ax-go"><button class="btn primary press" type="button" data-annex="${u.id}">${I('play')}Practicar la unidad</button>
+        <small>${st.runs ? `Mejor acierto: <b>${st.best} %</b> · ${st.runs} ${st.runs === 1 ? 'práctica' : 'prácticas'}` : `${u.items.length} expresiones · 10 ejercicios`}</small></div>
+    </article>
+    <h2 class="ax-h">${I('book-a')}Gramática</h2>
+    ${u.grammar.map((g) => `<article class="card ax-gram">
+      <h3>${esc(g.t)}</h3>
+      <ul class="ax-when">${g.when.map((w) => `<li>${rich(w)}</li>`).join('')}</ul>
+      <div class="formula ax-form">${g.form.map(([k, v]) => `<div><span>${esc(k)}</span><b>${rich(v)}</b></div>`).join('')}</div>
+      <ul class="ax-ex">${g.ex.map(([en, es]) => `<li><span><span lang="en">${rich(en)}</span><small>${esc(es)}</small></span>${sp(en.replace(/\*/g, '').replace(/ \(.*$/, ''))}</li>`).join('')}</ul>
+      <p class="note">${I('info')}<span>${rich(g.tip)}</span></p>
+    </article>`).join('')}
+    <h2 class="ax-h">${I('book-open')}Vocabulario</h2>
+    <div class="ax-vocab">${u.vocab.map((v) => `<article class="card"><h3>${esc(v.t)}</h3><ul class="ax-words">${words(v.words)}</ul></article>`).join('')}</div>
+    <h2 class="ax-h">${I('sparkles')}Frases útiles</h2>
+    <article class="card"><ul class="ax-words">${words(u.phrases)}</ul></article>`;
+  $('ax-body').querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => say(b.dataset.say, !!b.dataset.slow)));
+}
+function annexTab(i, focus) {
+  axSel = (i + E.ANNEX_UNITS.length) % E.ANNEX_UNITS.length;
+  pref.set('lemonbyte-annex', E.ANNEX_UNITS[axSel].id);
+  renderAnnex();
+  if (focus) $('ax-tab').focus();
+}
+
 /* ═══ Lección ═══ */
 let L = null;
 function startUnit(unitId) {
@@ -300,14 +342,18 @@ function startUnit(unitId) {
   if (!u || !E.canPlay(S, u)) return;
   beginSession({ mode: 'unit', unit: u, queue: E.lessonPlan(unitId, { canSpeak: canSpeak() }) });
 }
+function startAnnex(id) {
+  const u = E.ANNEX_BY_ID[id];
+  if (u) beginSession({ mode: 'annex', annex: u, queue: E.annexPlan(id, { canSpeak: canSpeak() }) });
+}
 function startReview() { const d = E.dueItems(S, today()); if (!d.length) { toast(`${I('check')}Nada que repasar hoy`); return; } beginSession({ mode: 'review', queue: E.reviewPlan(d, { canSpeak: canSpeak() }) }); }
 function startPlacement() { beginSession({ mode: 'placement', queue: E.placementPlan() }); }
 function beginSession(o) {
   hush(); closeDialogs();
   L = { results: [], ...o, i: 0, total: o.queue.length, ok: 0, firstWrong: new Set(), xp: 0, combo: 0, best: 0, start: Date.now(), answered: false };
   const tier = o.unit ? o.unit.tier : o.mode === 'review' ? 'media' : 'facil';
-  $('l-tier').outerHTML = `<span class="tier-tag" id="l-tier" data-t="${tier}">${o.unit ? TIERS[tier].t : o.mode === 'review' ? 'Repaso' : 'Prueba'}</span>`;
-  $('l-name').textContent = o.unit ? o.unit.es : o.mode === 'review' ? 'Repaso espaciado' : 'Prueba de nivel';
+  $('l-tier').outerHTML = `<span class="tier-tag" id="l-tier" data-t="${tier}">${o.unit ? TIERS[tier].t : o.mode === 'review' ? 'Repaso' : o.mode === 'annex' ? 'Anexo' : 'Prueba'}</span>`;
+  $('l-name').textContent = o.unit ? o.unit.es : o.mode === 'review' ? 'Repaso espaciado' : o.mode === 'annex' ? o.annex.es : 'Prueba de nivel';
   show('lesson', { focus: false });
   renderEx();
 }
@@ -426,6 +472,8 @@ function finish() {
   const acc = Math.round((firstTry / L.total) * 100);
   let res = { newUser: false, newRoot: false, bonus: 0 };
   if (L.mode === 'unit') res = E.scoreUnit(S, L.unit.id, acc);
+  let ax = null;
+  if (L.mode === 'annex') { ax = E.scoreAnnex(S, L.annex.id, acc); res.bonus = ax.bonus; }
   L.xp += res.bonus;
   E.grantXp(S, L.xp, t);
   E.touchStreak(S, t);
@@ -447,6 +495,13 @@ function finish() {
     $('d-p').textContent = won ? `«${L.unit.es}» · ${L.unit.en}${acc < 100 ? `. Hazlo sin fallos para la root flag (+${boss ? E.XP_ROOT_BOSS : E.XP_ROOT} XP).` : ''}` : `Necesitas un ${E.USER_FLAG} % de acierto a la primera para la user flag.`;
     $('d-flags').innerHTML = flagHtml(st, true);
     if (res.newRoot) Sound.root(); else if (res.newUser) Sound.flag();
+  } else if (L.mode === 'annex') {
+    trophy.className = 'trophy' + (acc >= E.USER_FLAG ? '' : ' meh');
+    trophy.innerHTML = I(acc >= E.USER_FLAG ? 'book-open' : 'refresh-cw');
+    $('d-h').textContent = acc === 100 ? 'Unidad dominada' : acc >= E.USER_FLAG ? 'Unidad practicada' : 'Casi: repasa la chuleta y vuelve';
+    $('d-p').textContent = `Anexo · «${L.annex.es}». ${ax.record ? `Nuevo récord: ${acc} %.` : `Tu mejor acierto: ${E.annexState(S, L.annex.id).best} %.`}${ax.bonus ? ` +${ax.bonus} XP por hacerla sin fallos.` : ''}`;
+    $('d-flags').innerHTML = '';
+    if (acc >= E.USER_FLAG) Sound.flag();
   } else {
     trophy.className = 'trophy'; trophy.innerHTML = I('refresh-cw');
     $('d-h').textContent = 'Repaso completado';
@@ -459,6 +514,7 @@ function finish() {
   const nu = E.nextUnit(S);
   $('d-next').hidden = L.mode !== 'unit';
   $('d-next').onclick = () => startUnit(nu.id);
+  $('d-home').innerHTML = L.mode === 'annex' ? `${I('book-open')}Volver al Anexo` : `${I('flask-conical')}Ver laboratorios`;
   renderChrome();
   show('done');
 }
@@ -515,11 +571,12 @@ function renderSearch() {
   sList = [];
   let html = '';
   if (q.trim().length < 2) {
-    const quick = [['home', 'house', 'Inicio'], ['labs', 'flask-conical', 'Laboratorios'], ['review', 'refresh-cw', 'Repaso'], ['progress', 'chart-column', 'Progreso'], ['badges', 'award', 'Insignias'], ['placement', 'gauge', 'Prueba de nivel']];
+    const quick = [['home', 'house', 'Inicio'], ['labs', 'flask-conical', 'Laboratorios'], ['review', 'refresh-cw', 'Repaso'], ['progress', 'chart-column', 'Progreso'], ['badges', 'award', 'Insignias'], ['placement', 'gauge', 'Prueba de nivel'], ['annex', 'book-open', 'Anexo']];
     html += '<div class="s-group">Ir a</div>' + quick.map(([g, ic, t]) => { sList.push({ go: g }); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I(ic)}<span><b>${t}</b></span></button>`; }).join('');
   } else {
     if (r.units.length) html += '<div class="s-group">Laboratorios</div>' + r.units.map((u) => { sList.push({ unit: u.id }); const ok = E.canPlay(S, u); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I(u.boss ? 'skull' : 'flask-conical')}<span><b>${esc(u.es)}</b><small>${u.level} · ${TIERS[u.tier].t} · ${ok ? esc(u.en) : 'bloqueado'}</small></span></button>`; }).join('');
-    if (r.items.length) html += '<div class="s-group">Expresiones</div>' + r.items.map((it) => { sList.push({ unit: it.unit, item: it }); const u = E.UNIT_BY_ID[it.unit]; return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b lang="en">${esc(it.en)}</b><small>${esc(it.es)} · ${u.level} · ${esc(u.es)}</small></span></button>`; }).join('');
+    if (r.annex.length) html += '<div class="s-group">Anexo</div>' + r.annex.map((u) => { sList.push({ annex: u.id }); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b>${esc(u.es)}</b><small>Anexo · Unidad ${u.ai + 1} · ${esc(u.en)}</small></span></button>`; }).join('');
+    if (r.items.length) html += '<div class="s-group">Expresiones</div>' + r.items.map((it) => { if (it.annex) { sList.push({ annex: it.unit, item: it }); const u = E.ANNEX_BY_ID[it.unit]; return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b lang="en">${esc(it.en)}</b><small>${esc(it.es)} · Anexo · ${esc(u.es)}</small></span></button>`; } sList.push({ unit: it.unit, item: it }); const u = E.UNIT_BY_ID[it.unit]; return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b lang="en">${esc(it.en)}</b><small>${esc(it.es)} · ${u.level} · ${esc(u.es)}</small></span></button>`; }).join('');
     if (!sList.length) html = `<div class="s-empty">Nada para «${esc(q)}». Prueba en inglés o en español.</div>`;
   }
   $('s-results').innerHTML = html;
@@ -535,8 +592,9 @@ function pickSearch(i) {
   const r = sList[i]; if (!r) return;
   closeDialog('search-dlg');
   if (r.go) return go(r.go);
-  const u = E.UNIT_BY_ID[r.unit];
   if (r.item) say(r.item.en);
+  if (r.annex) { axSel = E.ANNEX_BY_ID[r.annex].ai; pref.set('lemonbyte-annex', r.annex); go('annex'); return; }
+  const u = E.UNIT_BY_ID[r.unit];
   viewLevel = u.li; go('labs');
   setTimeout(() => { const b = document.querySelector(`.lab[data-unit="${u.id}"]`); if (b) { b.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' }); b.focus({ preventScroll: true }); } }, 60);
 }
@@ -678,6 +736,10 @@ document.addEventListener('click', (e) => {
   if (g) { e.preventDefault(); go(g.dataset.go); return; }
   const h = e.target.closest('[data-help]');
   if (h) { closeMore(); openHelp(h.dataset.help); return; }
+  const ax = e.target.closest('[data-annex]');
+  if (ax) { startAnnex(ax.dataset.annex); return; }
+  const at = e.target.closest('#ax-route .st');
+  if (at) { annexTab(+at.dataset.ax, true); return; }
   const u = e.target.closest('[data-unit]');
   if (u && !u.disabled) { startUnit(u.dataset.unit); return; }
   const st = e.target.closest('#route .st');
@@ -690,20 +752,27 @@ $('route').addEventListener('keydown', (e) => {
   viewLevel = (viewLevel + d + LEVELS.length) % LEVELS.length; renderLabs();
   document.querySelector(`#route .st[data-level="${viewLevel}"]`).focus();
 });
+$('ax-route').addEventListener('keydown', (e) => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!d) return;
+  e.preventDefault();
+  annexTab(axSel + d, true);
+});
 $('continue').addEventListener('click', () => startUnit(E.nextUnit(S).id));
 $('review').addEventListener('click', startReview);
 $('open-search').addEventListener('click', openSearch);
 $('open-help').addEventListener('click', () => openHelp());
 $('s-next').addEventListener('click', next);
-$('quit').addEventListener('click', () => { hush(); go('labs'); });
-$('d-home').addEventListener('click', () => { if (L && L.unit) viewLevel = L.unit.li; go('labs'); });
+const leave = () => go(L && L.mode === 'annex' ? 'annex' : 'labs');
+$('quit').addEventListener('click', () => { hush(); leave(); });
+$('d-home').addEventListener('click', () => { if (L && L.unit) viewLevel = L.unit.li; leave(); });
 $('kbd-k').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
 document.addEventListener('keydown', (e) => {
   if (closeIntro) { if (e.key === 'Escape') { e.preventDefault(); closeIntro(); } else if (e.key === 'Tab') { e.preventDefault(); $('intro-skip').focus(); } return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('search-dlg').hidden) openSearch(); else closeDialog('search-dlg'); return; }
   if (!$('search-dlg').hidden || !$('help-dlg').hidden) return;
-  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') { hush(); go('labs'); } return; }
+  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') { hush(); leave(); } return; }
   if (view === 'lesson' && L) {
     if ($('sheet').classList.contains('show')) { if (e.key === 'Enter' && document.activeElement !== $('s-next')) { e.preventDefault(); next(); } return; }
     if (/^[1-4]$/.test(e.key) && !typing) { const b = $('ex').querySelectorAll('.opt')[+e.key - 1]; if (b && !b.disabled) b.click(); }

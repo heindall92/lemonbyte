@@ -30,6 +30,7 @@
       <a href="#progreso" data-go="progress" class="press">{{i:chart-column}}<span>Progreso</span></a>
       <a href="#insignias" data-go="badges" class="press">{{i:award}}<span>Insignias</span><em class="count" id="n-badges"></em></a>
       <a href="#prueba" data-go="placement" class="press">{{i:gauge}}<span>Prueba de nivel</span></a>
+      <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
     </nav>
     <div class="side-foot">
       <div class="accents" role="group" aria-label="Color de acento">
@@ -141,6 +142,17 @@
         <div class="badge-list" id="badge-list"></div>
       </section>
 
+      <!-- ANEXO -->
+      <section class="view" id="v-annex" hidden aria-labelledby="h-annex">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:book-open}}<span>Anexo · Inglés general</span></div>
+          <h1 id="h-annex">Anexo</h1>
+          <p class="lede">Gramática y vocabulario de inglés general en nueve unidades: la chuleta, las palabras con su voz y un lab para practicar. Las expresiones que practiques entran en tu repaso.</p>
+        </div></div>
+        <div class="route ax-route" id="ax-route" role="tablist" aria-label="Unidades del Anexo"></div>
+        <div id="ax-body" role="tabpanel" aria-labelledby="ax-tab"></div>
+      </section>
+
       <!-- LECCIÓN -->
       <section class="view lesson-view" id="v-lesson" hidden aria-labelledby="l-name">
         <div class="lesson">
@@ -186,6 +198,7 @@
     <div class="more-pop" id="more-pop" hidden>
       <button type="button" class="press" data-go="badges">{{i:award}}Insignias</button>
       <button type="button" class="press" data-go="placement">{{i:gauge}}Prueba de nivel</button>
+      <button type="button" class="press" data-go="annex">{{i:book-open}}Anexo</button>
       <button type="button" class="press" data-help="guia">{{i:circle-question-mark}}Ayuda</button>
       <div class="more-acc" role="group" aria-labelledby="acc-k-m">
         <span class="acc-k" id="acc-k-m">{{i:palette}}<span>Acento</span></span>

@@ -46,6 +46,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Sonido** | Efectos de acierto, fallo, flag y root, sintetizados al momento con Web Audio (sin ficheros). Se apagan con un botón. |
 | **Voz** | Cada palabra y frase se escucha, también despacio, con las voces en inglés del dispositivo. |
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
+| **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios): chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
 | **Centro de ayuda** | Guía, método (generado desde las constantes del código), laboratorios, atajos, glosario y acerca de con el ecosistema. |
 
 <p align="center">
@@ -104,12 +105,13 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Parte | Fichero |
 |---|---|
 | Contenido (un fichero por nivel) | `app/src/content/a0.js` … `c1.js` |
+| Anexo (gramática, vocabulario y práctica) | `app/src/content/anexo.js` |
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (27), `tests/e2e_app.py` (91 comprobaciones), `tests/a11y_app.py` (de 86 a 90 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (33), `tests/e2e_app.py` (108 comprobaciones), `tests/a11y_app.py` (de 94 a 98 estados, según los ejercicios que salgan) |
 
-Las pruebas del contenido comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
+Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 
 ## Ecosistema
 
