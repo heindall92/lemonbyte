@@ -39,7 +39,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **6 niveles del MCER, 100 laboratorios** | A0 Primeros pasos (14) · A1 Rutina y trabajo (16) · A2 Pasado y planes (18) · B1 Tecnología y equipo (18) · B2 Pentest y cliente (18) · C1 Dirección y matices (16). |
 | **752 expresiones** | Cada una con su traducción y una frase de ejemplo. Desde *nice to meet you* hasta *lateral movement*, *rules of engagement*, *risk appetite* o *out of an abundance of caution*. |
 | **Fases por dificultad** | En cada nivel: Fácil, Media y Difícil, y al final un **jefe Insane** con doce retos de todo el nivel. Vencerlo abre el nivel siguiente. |
-| **Cuatro tipos de laboratorio** | Mixto, Oído (sobre todo escuchar), Frases (ordenar) y Escritura (escribir). Seis tipos de ejercicio en total; lo fallado se repite al final. |
+| **Cuatro tipos de laboratorio** | Mixto, Oído (sobre todo escuchar), Frases (ordenar) y Escritura (escribir). Ocho tipos de ejercicio en total, con **dictado** y **ordena lo que oyes**; lo fallado se repite al final. |
 | **User flag y root flag** | La user flag llega con un 70 % de acierto a la primera; la root flag, sin ningún fallo (+20 XP, o +50 en un jefe). |
 | **Juego** | XP, combos, racha de días, meta diaria y 29 insignias, cuatro de ellas secretas. |
 | **Repaso espaciado** | Cinco cajas al estilo Leitner: cada expresión vuelve a 1, 3, 7, 14 y 30 días. |
@@ -111,7 +111,7 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (36), `tests/e2e_app.py` (124 comprobaciones), `tests/a11y_app.py` (de 96 a 100 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (39), `tests/e2e_app.py` (132 comprobaciones), `tests/a11y_app.py` (de 109 a 113 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 

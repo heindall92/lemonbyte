@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.5.0 · 2026-12-14 · Escuchar más
+
+- **Dictado**: escuchas una frase de ejemplo y la escribes. Se perdonan las mayúsculas, la puntuación y las contracciones (*I'm* o *I am*, *don't* o *do not*), pero no una palabra mal escrita. Si fallas, la hoja marca solo las palabras que faltan o están mal, aunque sobre o falte alguna.
+- **Ordena lo que oyes**: escuchas la frase y la montas con las fichas, sin traducción delante.
+- Los dos se pueden oír las veces que quieras y **despacio** con la tortuga, como la escucha de siempre. Solo se dictan frases de hasta ocho palabras; las más largas se ordenan.
+- Los labs de **Oído** traen ahora dos dictados y dos «ordena lo que oyes» (siete de diez ejercicios son de escucha). Los **Mixtos** y la práctica del Anexo, un «ordena lo que oyes». El repaso también los usa.
+- Sin voz en el dispositivo, los dos ejercicios pasan a «ordena leyendo», como ya hacía la escucha.
+- Cuentan para las insignias «Oído fino», «Constructor de frases» y «Teclado bilingüe».
+- Audio: se mantiene la voz del propio dispositivo, sin ficheros. Así la app sigue siendo un HTML único, funciona sin red y no hay que licenciar ninguna voz.
+- Pruebas: 3 nuevas del motor (39 en total), 8 comprobaciones e2e nuevas (132 en total) y axe-core sin infracciones en 113 estados (dictado y su hoja de fallo incluidos).
+
 ## 0.4.0 · 2026-12-14 · Para cualquiera
 
 - **Bienvenida** en la primera visita (después de la intro): pide el nombre (opcional) y qué te trae por aquí: estudiante, trabajo en IT o ciberseguridad, busco trabajo en IT o aprendo por mi cuenta. Según el rol recomienda por dónde empezar: el Anexo, la prueba de nivel o los laboratorios. «Ahora no» o Escape la cierran y no vuelve a preguntar.

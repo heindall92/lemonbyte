@@ -58,7 +58,8 @@ test('variedad: los cuatro tipos de lab aparecen en cada nivel y cada tipo cambi
   const count = (id, t) => E.lessonPlan(id, { rng: seeded() }).filter((x) => x.type === t).length;
   const oido = E.contentOf(0).find((u) => u.kind === 'oido').id;
   const frases = E.contentOf(0).find((u) => u.kind === 'frases').id;
-  assert.ok(count(oido, 'listen') >= 4, 'el lab de oído es sobre todo escucha');
+  assert.ok(E.lessonPlan(oido, { rng: seeded() }).filter((x) => E.AUDIO_TYPES.includes(x.type)).length >= 6, 'el lab de oído es sobre todo escucha');
+  assert.ok(count(oido, 'dictation') >= 1 && count(oido, 'listenbuild') >= 1, 'y trae dictado y «ordena lo que oyes»');
   assert.ok(count(frases, 'build') >= 4, 'el lab de frases es sobre todo ordenar');
 });
 
@@ -76,14 +77,15 @@ test('norm: mayúsculas, apóstrofos tipográficos y puntuación no penalizan', 
 test('cada ejercicio de las 752 expresiones tiene exactamente una respuesta correcta entre sus opciones o fichas', () => {
   const rng = seeded();
   for (const it of E.ITEMS) {
-    for (const t of ['meaning', 'reverse', 'listen', 'gap', 'build', 'type']) {
+    for (const t of ['meaning', 'reverse', 'listen', 'gap', 'build', 'type', 'dictation', 'listenbuild']) {
       const ex = E.makeEx(it, t);
       const opts = E.optionsFor(ex, rng);
       if (opts) {
         assert.equal(opts.length, 4, `${it.key} ${ex.type}`);
         assert.equal(opts.filter((o) => E.isCorrect(ex, o)).length, 1, `${it.key} ${ex.type}`);
       }
-      if (ex.type === 'build') { const tiles = E.tilesFor(ex, rng); for (const w of it.exEn.split(' ')) assert.ok(tiles.includes(w), `${it.key}: falta «${w}»`); }
+      if (ex.type === 'dictation') assert.ok(E.isCorrect(ex, it.exEn) && it.exEn.split(' ').length <= 8, `${it.key}: dictado corto y resoluble`);
+      if (ex.type === 'build' || ex.type === 'listenbuild') { const tiles = E.tilesFor(ex, rng); for (const w of it.exEn.split(' ')) assert.ok(tiles.includes(w), `${it.key}: falta «${w}»`); }
     }
   }
 });
@@ -399,4 +401,38 @@ test('personalización: {name} se cambia por el nombre en todo el contenido y na
   for (const w of ex.correct.split(' ')) assert.ok(tiles.includes(w), w);
   assert.equal(P.gapOf(it).word, 'name');
   assert.equal(LEVELS[0].units[1].items[0][2], 'My name is {name}.', 'personalize no modifica el original');
+});
+
+/* ── Audio: dictado y «ordena lo que oyes» ── */
+test('audio: sin voz en el dispositivo, el dictado y «ordena lo que oyes» pasan a ordenar leyendo', () => {
+  const it = E.ITEMS.find((x) => x.exEn.split(' ').length <= 8);
+  assert.equal(E.makeEx(it, 'dictation').type, 'dictation');
+  assert.equal(E.makeEx(it, 'dictation', false).type, 'build');
+  assert.equal(E.makeEx(it, 'listenbuild', false).type, 'build');
+  assert.equal(E.makeEx(it, 'dictation').correct, it.exEn);
+  const mid = E.ITEMS.find((x) => { const n = x.exEn.split(' ').length; return n > 8 && n <= 9; });
+  if (mid) assert.equal(E.makeEx(mid, 'dictation').type, 'listenbuild', 'frase de 9 palabras: se ordena en vez de dictarse');
+  const long = E.ITEMS.find((x) => x.exEn.split(' ').length > 9);
+  assert.equal(E.makeEx(long, 'dictation').type, 'listen');
+  assert.ok(E.lessonPlan(E.contentOf(0).find((u) => u.kind === 'oido').id, { canSpeak: false }).every((x) => !E.AUDIO_TYPES.includes(x.type)), 'sin voz, ningún ejercicio de audio');
+});
+
+test('audio: el dictado perdona mayúsculas, puntuación y contracciones, pero no una palabra mal', () => {
+  const ex = { type: 'dictation', correct: "Sorry, I don't understand." };
+  assert.ok(E.isCorrect(ex, "sorry i don't understand"));
+  assert.ok(E.isCorrect(ex, 'Sorry I do not understand!'));
+  assert.ok(E.isCorrect(ex, '  SORRY,   I DON’T UNDERSTAND. '));
+  assert.ok(!E.isCorrect(ex, 'Sorry I dont understand'));
+  assert.ok(!E.isCorrect(ex, 'Sorry I understand'));
+  assert.ok(E.isCorrect({ type: 'dictation', correct: "I can't come." }, 'I cannot come'));
+  assert.ok(E.isCorrect({ type: 'dictation', correct: "We'll see." }, 'we will see'));
+  assert.ok(!E.isCorrect({ type: 'type', correct: "don't" }, 'do not'), 'fuera del dictado no cambia nada');
+});
+
+test('audio: wordDiff marca solo las palabras que faltan o están mal, aunque sobre o falte alguna', () => {
+  const marks = (v, c) => E.wordDiff(v, c).filter((d) => !d.ok).map((d) => d.w);
+  assert.deepEqual(marks("sorry i do not understan", "Sorry, I don't understand."), ['understand.']);
+  assert.deepEqual(marks('I really like the plot', 'I like the plot.'), []);
+  assert.deepEqual(marks('I the plot', 'I like the plot.'), ['like']);
+  assert.deepEqual(marks('', 'Hi there.'), ['Hi', 'there.']);
 });
