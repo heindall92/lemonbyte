@@ -1,10 +1,11 @@
-/* LemonByte · nivel B1 · Tecnología y equipo
+/* LemonByte · nivel B1 · Tecnología y equipo (itinerario IT) / Defenderse en inglés (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
-  { id: 'b1-1', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
+const LEVEL = { id: 'B1', name: 'Tecnología y equipo', nameGeneral: 'Defenderse en inglés', diff: 3, units: [
+  { id: 'b1-1', track: 'it', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
     ['issue', 'incidencia', 'We found an issue in the server.', 'Encontramos una incidencia en el servidor.'],
     ['it seems that', 'parece que', 'It seems that the service is down.', 'Parece que el servicio está caído.'],
     ['down', 'caído', 'The website is down.', 'La web está caída.'],
@@ -13,6 +14,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['fix', 'arreglar', 'We need to fix this today.', 'Tenemos que arreglar esto hoy.'],
     ['workaround', 'solución temporal', 'This is only a workaround.', 'Esto es solo una solución temporal.'],
     ['root cause', 'causa raíz', 'We still need the root cause.', 'Aún necesitamos la causa raíz.'],
+  ] },
+  { id: 'b1-g1', track: 'general', es: 'Contar un problema', en: 'Explaining a problem', items: [
+    ['out of order', 'averiado', 'The lift is out of order today.', 'El ascensor está averiado hoy.'],
+    ['broken', 'roto', 'The washing machine is broken again.', 'La lavadora está rota otra vez.'],
+    ['I\'ve lost', 'he perdido', 'I\'ve lost my keys somewhere.', 'He perdido las llaves en algún sitio.'],
+    ['the problem is that', 'el problema es que', 'The problem is that nobody answers the phone.', 'El problema es que nadie contesta el teléfono.'],
+    ['as soon as possible', 'lo antes posible', 'Can you fix it as soon as possible?', '¿Puedes arreglarlo lo antes posible?'],
+    ['stuck', 'atascado', 'The door is stuck and I can\'t open it.', 'La puerta está atascada y no puedo abrirla.'],
+    ['repair', 'reparar', 'How long will it take to repair it?', '¿Cuánto tardarán en repararlo?'],
+    ['it keeps', 'no para de', 'It keeps making a strange noise.', 'No para de hacer un ruido raro.'],
   ] },
   { id: 'b1-2', es: 'Reuniones y opiniones', en: 'Meetings and opinions', items: [
     ['in my opinion', 'en mi opinión', 'In my opinion, it is too risky.', 'En mi opinión, es demasiado arriesgado.'],
@@ -24,7 +35,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['next steps', 'próximos pasos', "Let's agree on the next steps.", 'Acordemos los próximos pasos.'],
     ['on the same page', 'en la misma línea', 'Are we on the same page?', '¿Estamos en la misma línea?'],
   ] },
-  { id: 'b1-3', es: 'Seguridad básica', en: 'Security basics', items: [
+  { id: 'b1-3', track: 'it', es: 'Seguridad básica', en: 'Security basics', items: [
     ['threat', 'amenaza', 'Phishing is a common threat.', 'El phishing es una amenaza común.'],
     ['vulnerability', 'vulnerabilidad', 'We found a critical vulnerability.', 'Encontramos una vulnerabilidad crítica.'],
     ['patch', 'parche', 'Install the patch this week.', 'Instala el parche esta semana.'],
@@ -33,6 +44,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['breach', 'brecha de datos', 'The breach affected client data.', 'La brecha afectó a datos de clientes.'],
     ['awareness', 'concienciación', 'Security awareness training is mandatory.', 'La formación de concienciación es obligatoria.'],
     ['least privilege', 'mínimo privilegio', 'Apply the principle of least privilege.', 'Aplica el principio de mínimo privilegio.'],
+  ] },
+  { id: 'b1-g3', track: 'general', es: 'Estudiar y exámenes', en: 'Studying and exams', items: [
+    ['pass an exam', 'aprobar un examen', 'I need to pass an exam in June.', 'Tengo que aprobar un examen en junio.'],
+    ['fail', 'suspender', 'If I fail, I can take it again in September.', 'Si suspendo, puedo repetirlo en septiembre.'],
+    ['revise', 'repasar para un examen', 'I revise every evening after dinner.', 'Repaso todas las noches después de cenar.'],
+    ['homework', 'deberes', 'We have a lot of homework this week.', 'Tenemos muchos deberes esta semana.'],
+    ['marks', 'notas', 'My marks are better this term.', 'Mis notas son mejores este trimestre.'],
+    ['hand in', 'entregar', 'We have to hand in the essay on Friday.', 'Tenemos que entregar la redacción el viernes.'],
+    ['take notes', 'tomar apuntes', 'I always take notes in class.', 'Siempre tomo apuntes en clase.'],
+    ['get a scholarship', 'conseguir una beca', 'She wants to get a scholarship to study abroad.', 'Quiere conseguir una beca para estudiar fuera.'],
   ] },
   { id: 'b1-4', es: 'Entrevista de trabajo', en: 'Job interview', items: [
     ['experience', 'experiencia', 'I have four years of experience in IT.', 'Tengo cuatro años de experiencia en informática.'],
@@ -44,7 +65,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['available', 'disponible', 'I am available from next month.', 'Estoy disponible desde el mes que viene.'],
     ['salary', 'salario', 'What is the salary range?', '¿Cuál es la banda salarial?'],
   ] },
-  { id: 'b1-5', es: 'Redes', en: 'Networking', items: [
+  { id: 'b1-5', track: 'it', es: 'Redes', en: 'Networking', items: [
     ['network', 'red', 'The network is slow today.', 'Hoy la red va lenta.'],
     ['router', 'router', 'Reboot the router.', 'Reinicia el router.'],
     ['IP address', 'dirección IP', 'What is your IP address?', '¿Cuál es tu dirección IP?'],
@@ -54,7 +75,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['Wi-Fi', 'wifi', 'The Wi-Fi password is on the wall.', 'La contraseña del wifi está en la pared.'],
     ['cable', 'cable', 'This cable is broken.', 'Este cable está roto.'],
   ] },
-  { id: 'b1-6', es: 'Sistemas', en: 'Systems', items: [
+  { id: 'b1-g5', track: 'general', es: 'Medio ambiente', en: 'The environment', items: [
+    ['recycle', 'reciclar', 'We recycle plastic and paper at home.', 'En casa reciclamos plástico y papel.'],
+    ['waste', 'desperdiciar', 'Don\'t waste water when you brush your teeth.', 'No desperdicies agua al lavarte los dientes.'],
+    ['climate change', 'cambio climático', 'Everyone talks about climate change.', 'Todo el mundo habla del cambio climático.'],
+    ['pollution', 'contaminación', 'There is too much pollution in big cities.', 'Hay demasiada contaminación en las grandes ciudades.'],
+    ['save energy', 'ahorrar energía', 'Turn off the lights to save energy.', 'Apaga las luces para ahorrar energía.'],
+    ['public transport', 'transporte público', 'I use public transport to get to school.', 'Uso el transporte público para ir a clase.'],
+    ['plastic bag', 'bolsa de plástico', 'I don\'t need a plastic bag, thanks.', 'No necesito bolsa de plástico, gracias.'],
+    ['the planet', 'el planeta', 'We have to look after the planet.', 'Tenemos que cuidar el planeta.'],
+  ] },
+  { id: 'b1-6', track: 'it', es: 'Sistemas', en: 'Systems', items: [
     ['server', 'servidor', 'The server is in the data centre.', 'El servidor está en el centro de datos.'],
     ['operating system', 'sistema operativo', 'Which operating system do you use?', '¿Qué sistema operativo usas?'],
     ['user account', 'cuenta de usuario', 'Create a user account for her.', 'Crea una cuenta de usuario para ella.'],
@@ -64,7 +95,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['log', 'registro (log)', 'Check the system log.', 'Revisa el registro del sistema.'],
     ['admin rights', 'permisos de administrador', 'You need admin rights for that.', 'Para eso necesitas permisos de administrador.'],
   ] },
-  { id: 'b1-7', es: 'La nube', en: 'The cloud', items: [
+  { id: 'b1-g6', track: 'general', es: 'Cine, series y música', en: 'Films, series and music', items: [
+    ['a series', 'una serie', 'I\'m watching a series about doctors.', 'Estoy viendo una serie sobre médicos.'],
+    ['episode', 'capítulo', 'The last episode was amazing.', 'El último capítulo fue increíble.'],
+    ['spoiler', 'destripe', 'Don\'t tell me the ending, that\'s a spoiler!', 'No me cuentes el final, ¡eso es un destripe!'],
+    ['based on', 'basada en', 'The film is based on a true story.', 'La película está basada en una historia real.'],
+    ['the soundtrack', 'la banda sonora', 'I love the soundtrack of this film.', 'Me encanta la banda sonora de esta película.'],
+    ['a concert', 'un concierto', 'We\'re going to a concert on Saturday.', 'Vamos a un concierto el sábado.'],
+    ['recommend', 'recomendar', 'Can you recommend a good film?', '¿Me recomiendas una buena película?'],
+    ['subtitles', 'subtítulos', 'I watch films in English with subtitles.', 'Veo las películas en inglés con subtítulos.'],
+  ] },
+  { id: 'b1-7', track: 'it', es: 'La nube', en: 'The cloud', items: [
     ['cloud', 'nube', 'Our files are in the cloud.', 'Nuestros archivos están en la nube.'],
     ['storage', 'almacenamiento', 'We pay for extra storage.', 'Pagamos almacenamiento extra.'],
     ['upload', 'subir', 'Upload the file before noon.', 'Sube el archivo antes de mediodía.'],
@@ -73,6 +114,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['outage', 'caída del servicio', 'The provider had an outage.', 'El proveedor tuvo una caída del servicio.'],
     ['shared folder', 'carpeta compartida', 'Save it in the shared folder.', 'Guárdalo en la carpeta compartida.'],
     ['provider', 'proveedor', 'Which cloud provider do you use?', '¿Qué proveedor de nube usáis?'],
+  ] },
+  { id: 'b1-g7', track: 'general', es: 'Viajar por tu cuenta', en: 'Travelling on your own', items: [
+    ['book', 'reservar', 'I want to book a room for two nights.', 'Quiero reservar una habitación para dos noches.'],
+    ['a hostel', 'un albergue', 'We stayed in a hostel near the station.', 'Nos quedamos en un albergue cerca de la estación.'],
+    ['check in', 'registrarse', 'You can check in after two o\'clock.', 'Puedes registrarte a partir de las dos.'],
+    ['a return ticket', 'un billete de ida y vuelta', 'I\'d like a return ticket to Madrid.', 'Quería un billete de ida y vuelta a Madrid.'],
+    ['luggage', 'equipaje', 'Where can I leave my luggage?', '¿Dónde puedo dejar el equipaje?'],
+    ['sightseeing', 'hacer turismo', 'We went sightseeing all morning.', 'Hicimos turismo toda la mañana.'],
+    ['get lost', 'perderse', 'It\'s easy to get lost in the old town.', 'Es fácil perderse en el casco antiguo.'],
+    ['the local food', 'la comida típica', 'You have to try the local food.', 'Tienes que probar la comida típica.'],
   ] },
   { id: 'b1-8', es: 'Teletrabajo', en: 'Remote work', items: [
     ['remote work', 'teletrabajo', 'Remote work saves time.', 'El teletrabajo ahorra tiempo.'],
@@ -84,7 +135,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['time zone', 'zona horaria', 'What time zone are you in?', '¿En qué zona horaria estás?'],
     ['work-life balance', 'conciliación', 'Working from home helps my work-life balance.', 'Trabajar desde casa me ayuda a conciliar.'],
   ] },
-  { id: 'b1-9', es: 'Soporte al usuario', en: 'User support', items: [
+  { id: 'b1-9', track: 'it', es: 'Soporte al usuario', en: 'User support', items: [
     ['ticket', 'ticket de soporte', 'Open a ticket with IT.', 'Abre un ticket con informática.'],
     ['reset', 'restablecer', 'I can reset your password.', 'Puedo restablecer tu contraseña.'],
     ['step by step', 'paso a paso', 'Let me guide you step by step.', 'Te guío paso a paso.'],
@@ -93,6 +144,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['error message', 'mensaje de error', 'What does the error message say?', '¿Qué dice el mensaje de error?'],
     ['remote access', 'acceso remoto', 'I need remote access to your PC.', 'Necesito acceso remoto a tu PC.'],
     ['urgent', 'urgente', 'Is it urgent?', '¿Es urgente?'],
+  ] },
+  { id: 'b1-g9', track: 'general', es: 'Compartir piso', en: 'Sharing a flat', items: [
+    ['flatmate', 'compañero de piso', 'My flatmate is from Italy.', 'Mi compañero de piso es de Italia.'],
+    ['the rent', 'el alquiler', 'The rent is due on the first of the month.', 'El alquiler se paga el día uno de cada mes.'],
+    ['the bills', 'las facturas', 'We split the bills equally.', 'Pagamos las facturas a partes iguales.'],
+    ['do the washing-up', 'fregar los platos', 'It\'s your turn to do the washing-up.', 'Te toca fregar los platos.'],
+    ['tidy', 'ordenado', 'Please keep the kitchen tidy.', 'Por favor, mantén la cocina ordenada.'],
+    ['the landlord', 'el casero', 'I called the landlord about the heating.', 'Llamé al casero por la calefacción.'],
+    ['noisy', 'ruidoso', 'Our neighbours are very noisy at night.', 'Nuestros vecinos son muy ruidosos por la noche.'],
+    ['move in', 'mudarse a un piso', 'We move in next Monday.', 'Nos mudamos el lunes que viene.'],
   ] },
   { id: 'b1-10', es: 'Proyectos y tareas', en: 'Projects and tasks', items: [
     ['task', 'tarea', 'Each task has an owner.', 'Cada tarea tiene un responsable.'],
@@ -154,7 +215,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['networking', 'hacer contactos', 'Networking is part of the job.', 'Hacer contactos es parte del trabajo.'],
     ['badge', 'acreditación', 'Pick up your badge at the entrance.', 'Recoge tu acreditación en la entrada.'],
   ] },
-  { id: 'b1-16', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
+  { id: 'b1-16', track: 'it', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
     ['course', 'curso', 'I am taking an online course.', 'Estoy haciendo un curso en línea.'],
     ['pass', 'aprobar', 'I want to pass the exam in June.', 'Quiero aprobar el examen en junio.'],
     ['fail', 'suspender', 'Do not worry if you fail.', 'No te preocupes si suspendes.'],
@@ -163,6 +224,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['skills', 'habilidades', 'I want to improve my skills.', 'Quiero mejorar mis habilidades.'],
     ['degree', 'título universitario', 'She has a degree in IT.', 'Tiene un título en informática.'],
     ['learn', 'aprender', 'I learn something new every day.', 'Aprendo algo nuevo cada día.'],
+  ] },
+  { id: 'b1-g16', track: 'general', es: 'Planes de futuro', en: 'Future plans', items: [
+    ['I\'d like to be', 'me gustaría ser', 'I\'d like to be a nurse one day.', 'Algún día me gustaría ser enfermera.'],
+    ['study abroad', 'estudiar en el extranjero', 'I\'m planning to study abroad next year.', 'Pienso estudiar en el extranjero el año que viene.'],
+    ['a degree', 'una carrera universitaria', 'She\'s doing a degree in biology.', 'Está haciendo una carrera de biología.'],
+    ['work experience', 'prácticas', 'I need some work experience this summer.', 'Necesito hacer prácticas este verano.'],
+    ['a gap year', 'un año sabático', 'He took a gap year before university.', 'Se tomó un año sabático antes de la universidad.'],
+    ['improve', 'mejorar', 'I want to improve my English before I travel.', 'Quiero mejorar mi inglés antes de viajar.'],
+    ['good at', 'dársele bien', 'My sister is very good at drawing.', 'A mi hermana se le da muy bien dibujar.'],
+    ['make a decision', 'tomar una decisión', 'I have to make a decision soon.', 'Tengo que tomar una decisión pronto.'],
   ] },
   { id: 'b1-17', es: 'Voz pasiva', en: 'The passive voice', items: [
     ['is made', 'se fabrica', 'This laptop is made in Taiwan.', 'Este portátil se fabrica en Taiwán.'],

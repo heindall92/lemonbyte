@@ -8,7 +8,10 @@ const PROFILE_KEY = 'lemonbyte-profile';
 let PROFILE = null;
 try { PROFILE = ENG.cleanProfile(JSON.parse(localStorage.getItem(PROFILE_KEY))); } catch { /* sin almacenamiento o corrupto */ }
 const NAME = (PROFILE && PROFILE.name) || ENG.DEFAULT_NAME;
-const E = ENG.build(ENG.personalize(window.LEMONBYTE_LEVELS, NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME));
+/* Itinerario (0.8.0): inglés general por defecto; inglés de IT con los roles de IT. Cambiarlo recarga la página. */
+const TRACK = ENG.trackOf(PROFILE && PROFILE.role);
+document.documentElement.dataset.track = TRACK;
+const E = ENG.build(ENG.personalize(ENG.forTrack(window.LEMONBYTE_LEVELS, TRACK), NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME), window.LEMONBYTE_LEVELS);
 const { LEVELS, UNITS, BADGES, TIERS, KINDS } = E;
 const ICON = window.LEMONBYTE_ICONS;
 const I = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
@@ -200,7 +203,7 @@ function renderChrome() {
   $('n-labs').textContent = UNITS.filter((u) => E.unitState(S, u.id).user).length + '/100';
   const due = E.dueItems(S, today()).length;
   $('n-due').hidden = !due; $('n-due').textContent = due;
-  $('n-badges').textContent = Object.keys(S.badges).length;
+  $('n-badges').textContent = E.BADGES.filter((b) => S.badges[b.id]).length;
   $('n-annex').textContent = E.ANNEX_UNITS.filter((u) => E.annexState(S, u.id).runs).length + '/' + E.ANNEX_UNITS.length;
 }
 function matrixHtml(interactive) {
@@ -342,7 +345,7 @@ function renderProgress() {
 
 /* ═══ Insignias ═══ */
 function renderBadges() {
-  const got = Object.keys(S.badges).length;
+  const got = BADGES.filter((b) => S.badges[b.id]).length;
   $('b-p').textContent = `${got} de ${BADGES.length} conseguidas. Algunas son evidentes; otras, sorpresa.`;
   $('badge-list').innerHTML = BADGES.map((bd) => {
     const when = S.badges[bd.id], hide = SECRET.has(bd.id) && !when;
@@ -356,6 +359,8 @@ const avatarHtml = (cls = '') => { const ini = ENG.initials(PROFILE && PROFILE.n
 function renderProfile() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role], sm = E.summary(S, today());
   $('h-profile').textContent = n ? `Hola, ${n}` : 'Tu perfil';
+  const tr = ENG.TRACKS[TRACK];
+  $('pf-track').textContent = `Itinerario: ${tr.t} (${tr.d.charAt(0).toLowerCase() + tr.d.slice(1)}). Los roles de IT llevan al inglés de IT; el resto, al general. Si cambias de itinerario, la página se recarga y tu progreso de cada lab se guarda.`;
   $('pf-hero').innerHTML = `${avatarHtml('xl')}<div class="pf-who"><p class="pf-name">${n ? esc(n) : '<span class="muted">Sin nombre todavía</span>'}</p><p class="pf-line">${r ? esc(r.t) : '<span class="muted">Elige tu rol abajo</span>'}</p><p class="pf-lv">${I('graduation-cap')}Nivel ${esc(sm.level)} · ${esc(sm.levelName)}</p></div>`;
   $('pf-stats').innerHTML = [
     ['XP', sm.xp], ['Racha', `${sm.streak}<small> ${sm.streak === 1 ? 'día' : 'días'}</small>`], ['User flags', `${sm.users}<small>/${sm.units}</small>`], ['Root flags', `${sm.roots}<small>/${sm.units}</small>`],
@@ -823,7 +828,7 @@ function fillHelp() {
     <div class="tier-list">${Object.entries(KINDS).map(([k, v]) => `<div>${kindTag(k)}<span>${v.d}</span></div>`).join('')}</div>
     <h3>Los seis niveles</h3>
     <div class="formula">${LEVELS.map((Lv, li) => `<div><span>${Lv.id} · ${esc(Lv.name)}</span><b>${E.unitsOf(li).length} labs</b></div>`).join('')}</div>
-    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. Desde el B1, inglés de IT, ciberseguridad y GRC.</p>`;
+    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. ${TRACK === 'it' ? 'Desde el B1, inglés de IT, ciberseguridad y GRC.' : 'Itinerario general: estudios, viajes, casa, ocio y el día a día. Con un rol de IT, del B1 en adelante pasa a inglés de IT.'}</p>`;
   const eco = ([n, d, app, code, self]) => `<div class="eco-item${self ? ' self' : ''}"${self ? ' aria-current="page"' : ''}><div><b>${n}</b><small>${self ? 'Estás aquí · ' : ''}${d}</small></div>${app ? `<a href="${app}" target="_blank" rel="noopener noreferrer">Abrir<span class="sr"> ${n} (se abre en otra pestaña)</span></a>` : ''}<a href="${code}" target="_blank" rel="noopener noreferrer">Código<span class="sr"> de ${n} (se abre en otra pestaña)</span></a></div>`;
   $('eco-labs').innerHTML = ECO_LABS.map(eco).join('');
   $('eco').innerHTML = ECO.map(eco).join('');
@@ -915,7 +920,8 @@ function saveProfile(p) {
   PROFILE = ENG.cleanProfile(p);
   pref.set(PROFILE_KEY, JSON.stringify(PROFILE));
   profileUI();
-  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before;
+  // Hay que recargar si cambia el nombre (está dentro de los ejercicios) o el itinerario (cambian los labs)
+  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before || ENG.trackOf(PROFILE && PROFILE.role) !== TRACK;
 }
 $('welcome-form').addEventListener('submit', (e) => {
   e.preventDefault();
