@@ -1,7 +1,14 @@
 /* LemonByte · interfaz. La lógica de progreso vive en engine.js; aquí se pinta, se escucha y se suena. */
 (function () {
 'use strict';
-const E = window.LemonByteEngine.build(window.LEMONBYTE_LEVELS, window.LEMONBYTE_ANNEX);
+const ENG = window.LemonByteEngine;
+/* Perfil (nombre y rol): solo en este navegador, nunca en la cuenta ni en la red. El nombre entra en el contenido
+   ({name}) antes de construir el motor; si cambia, la página se recarga para rehacer los ejercicios. */
+const PROFILE_KEY = 'lemonbyte-profile';
+let PROFILE = null;
+try { PROFILE = ENG.cleanProfile(JSON.parse(localStorage.getItem(PROFILE_KEY))); } catch { /* sin almacenamiento o corrupto */ }
+const NAME = (PROFILE && PROFILE.name) || ENG.DEFAULT_NAME;
+const E = ENG.build(ENG.personalize(window.LEMONBYTE_LEVELS, NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME));
 const { LEVELS, UNITS, BADGES, TIERS, KINDS } = E;
 const ICON = window.LEMONBYTE_ICONS;
 const I = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
@@ -210,7 +217,8 @@ function renderHome() {
   const users = UNITS.filter((u) => E.unitState(S, u.id).user).length, roots = UNITS.filter((u) => E.unitState(S, u.id).root).length;
   const nu = E.nextUnit(S);
   $('home-k').textContent = `Nivel ${L.id} · ${L.name}`;
-  $('h-home').textContent = users ? `Siguiente: ${nu.es}.` : 'Exprime tu inglés.';
+  const hi = PROFILE && PROFILE.name;
+  $('h-home').textContent = users ? `Siguiente: ${nu.es}.` : hi ? `${hi}, exprime tu inglés.` : 'Exprime tu inglés.';
   $('home-lede').textContent = users ? `${users} de 100 laboratorios con user flag y ${roots} con root flag. Sigue así.` : 'Cien laboratorios del A0 al C1. Cada uno tiene su user flag y su root flag.';
   $('continue-t').textContent = users ? 'Continuar' : 'Empezar';
   $('continue').setAttribute('aria-label', `${users ? 'Continuar' : 'Empezar'} con «${nu.es}»`);
@@ -550,7 +558,7 @@ function openDialog(id) {
   if (first) first.focus(); // en el mismo instante: una tecla pulsada justo al abrir no se pierde
 }
 function closeDialog(id) { const w = $(id); if (w.hidden) return; w.hidden = true; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
-function closeDialogs() { ['search-dlg', 'help-dlg'].forEach((id) => { $(id).hidden = true; }); }
+function closeDialogs() { ['search-dlg', 'help-dlg', 'welcome-dlg'].forEach((id) => { $(id).hidden = true; }); }
 document.querySelectorAll('.dlg-wrap').forEach((w) => {
   w.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeDialog(w.id); });
   w.addEventListener('keydown', (e) => {
@@ -671,6 +679,52 @@ $('copy-mail').addEventListener('click', async () => {
   toast(`${I(ok ? 'check' : 'mail')}${ok ? 'Correo copiado' : 'Correo seleccionado: pulsa Ctrl+C'}`);
 });
 
+/* ═══ Perfil y bienvenida ═══ */
+const ROLES = ENG.ROLES;
+$('wl-roles').innerHTML = Object.entries(ROLES).map(([id, r]) => `<label class="wl-role"><input type="radio" name="role" value="${id}"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></label>`).join('');
+function profileUI() {
+  const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role];
+  $('pf-name').textContent = n ? `Hola, ${n}` : 'Tu perfil';
+  $('pf-role').textContent = r ? r.t : 'Nombre y rol';
+  $('profile-btn').setAttribute('aria-label', `Tu perfil: ${n || 'sin nombre'}${r ? ', ' + r.t : ''}. Editar`);
+}
+function openWelcome() {
+  $('wl-name').value = (PROFILE && PROFILE.name) || '';
+  $('welcome-form').querySelectorAll('input[name=role]').forEach((i) => { i.checked = !!PROFILE && i.value === PROFILE.role; });
+  $('wl-h').textContent = PROFILE ? 'Tu perfil' : 'Te damos la bienvenida a LemonByte';
+  $('wl-skip').textContent = PROFILE ? 'Cancelar' : 'Ahora no';
+  openDialog('welcome-dlg');
+  $('wl-name').focus();
+}
+function saveProfile(p) {
+  const before = NAME;
+  PROFILE = ENG.cleanProfile(p);
+  pref.set(PROFILE_KEY, JSON.stringify(PROFILE));
+  profileUI();
+  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before;
+}
+$('welcome-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const role = ($('welcome-form').querySelector('input[name=role]:checked') || {}).value || '';
+  const first = !PROFILE;
+  const renamed = saveProfile({ name: $('wl-name').value, role });
+  closeDialog('welcome-dlg');
+  if (renamed) { pref.set('lemonbyte-after-welcome', first ? role || 'otro' : 'saved'); location.reload(); return; }
+  if (first) afterWelcome(role);
+  else { render(); toast(`${I('check')}Perfil guardado`); }
+});
+// «Ahora no», el fondo o Escape: no vuelve a preguntar (se puede rellenar luego desde «Tu perfil»)
+$('welcome-dlg').addEventListener('click', (e) => { if (e.target.closest('[data-close]') && !PROFILE) saveProfile({ name: '', role: '' }); }, true);
+$('welcome-dlg').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PROFILE) saveProfile({ name: '', role: '' }); }, true);
+/** Primera vez: lleva a cada rol a su mejor punto de partida y se lo explica. */
+function afterWelcome(role) {
+  const r = ROLES[role] || ROLES.otro;
+  const n = PROFILE && PROFILE.name;
+  toast(`${I('sparkles')}${n ? `${esc(n)}, ` : ''}${esc(r.tip)}`);
+  if (r.start === 'annex' || r.start === 'labs') go(r.start);
+  else render();
+}
+
 /* ═══ Lateral, tema, acento y sonido ═══ */
 const app = $('app');
 const narrow = () => matchMedia('(max-width:1100px)').matches;
@@ -734,6 +788,8 @@ document.addEventListener('pointerdown', (e) => { if (!morePop.hidden && !e.targ
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  const pf = e.target.closest('[data-profile]');
+  if (pf) { closeMore(); openWelcome(); return; }
   const h = e.target.closest('[data-help]');
   if (h) { closeMore(); openHelp(h.dataset.help); return; }
   const ax = e.target.closest('[data-annex]');
@@ -771,7 +827,7 @@ document.addEventListener('keydown', (e) => {
   if (closeIntro) { if (e.key === 'Escape') { e.preventDefault(); closeIntro(); } else if (e.key === 'Tab') { e.preventDefault(); $('intro-skip').focus(); } return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('search-dlg').hidden) openSearch(); else closeDialog('search-dlg'); return; }
-  if (!$('search-dlg').hidden || !$('help-dlg').hidden) return;
+  if (!$('search-dlg').hidden || !$('help-dlg').hidden || !$('welcome-dlg').hidden) return;
   if (e.key === 'Escape') { closeMore(); if (view === 'lesson') { hush(); leave(); } return; }
   if (view === 'lesson' && L) {
     if ($('sheet').classList.contains('show')) { if (e.key === 'Enter' && document.activeElement !== $('s-next')) { e.preventDefault(); next(); } return; }
@@ -820,6 +876,7 @@ function playIntro() {
     outside.forEach((el) => { el.inert = false; });
     document.documentElement.classList.remove('intro-on');
     if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true });
+    setTimeout(maybeWelcome, 540);
     setTimeout(() => { if (closeIntro) return; w.hidden = true; v.pause(); v.innerHTML = ''; v.load(); bar.style.setProperty('--p', 0); }, 520);
   };
   v.ontimeupdate = () => bar.style.setProperty('--p', v.duration ? v.currentTime / v.duration : 0);
@@ -849,6 +906,17 @@ sideState();
   if (location.hash === '#repaso' || location.hash === '#prueba') history.replaceState(null, '', '#inicio');
   render(start); show(start, { focus: false });
 }
-if (!$('intro').hidden) playIntro();
+/* La bienvenida sale una vez (tras la intro, si la hay); en las pruebas automáticas solo con ?welcome. */
+function maybeWelcome() {
+  const q = location.search;
+  if (PROFILE && !/[?&]welcome\b/.test(q)) return;
+  if (/[?&]test\b/.test(q) && !/[?&]welcome\b/.test(q)) return;
+  if (!$('welcome-dlg').hidden || view === 'lesson') return;
+  openWelcome();
+}
+profileUI();
+const welcomed = pref.get('lemonbyte-after-welcome', ''); // recarga tras guardar el nombre: se recomienda, no se vuelve a preguntar
+if (welcomed) { pref.set('lemonbyte-after-welcome', ''); if (welcomed === 'saved') toast(`${I('check')}Perfil guardado`); else afterWelcome(welcomed); }
+if (!$('intro').hidden) playIntro(); else if (!welcomed) maybeWelcome();
 connect();
 })();

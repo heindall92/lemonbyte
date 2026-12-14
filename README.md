@@ -47,6 +47,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Voz** | Cada palabra y frase se escucha, también despacio, con las voces en inglés del dispositivo. |
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
 | **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios): chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
+| **Para cualquiera** | Una bienvenida pide tu nombre y tu rol (estudiante, trabajo en IT, busco trabajo, por mi cuenta), te recomienda por dónde empezar y los ejercicios usan tu nombre. Se guarda solo en tu navegador. |
 | **Centro de ayuda** | Guía, método (generado desde las constantes del código), laboratorios, atajos, glosario y acerca de con el ecosistema. |
 
 <p align="center">
@@ -90,6 +91,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 
 - **Cero peticiones de red.** Fuentes (Mona Sans y JetBrains Mono, de Fontsource), iconos (Lucide) y logo van dentro del HTML. El audio usa la síntesis de voz y Web Audio del sistema.
 - **CSP por hashes** generada en el build: solo se ejecuta el código de `app/build.js`; `connect-src 'none'`. Lo único que se carga aparte son los vídeos de la intro, del mismo sitio (`media-src 'self'`) y solo la primera vez.
+- **Tu perfil, solo tuyo:** el nombre y el rol se guardan aparte del progreso, solo en tu navegador; nunca se sincronizan ni salen a la red.
 - **Progreso saneado al cargar:** un almacenamiento manipulado o corrupto se descarta campo a campo sin romper la app ni contaminar prototipos.
 
 Detalle en [SECURITY.md](SECURITY.md).
@@ -109,7 +111,7 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (33), `tests/e2e_app.py` (108 comprobaciones), `tests/a11y_app.py` (de 94 a 98 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (36), `tests/e2e_app.py` (124 comprobaciones), `tests/a11y_app.py` (de 96 a 100 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 

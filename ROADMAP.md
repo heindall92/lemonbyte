@@ -3,9 +3,9 @@
 ## 0.3.0 · Anexo ✔
 - [x] Inglés general en nueve unidades con gramática, vocabulario y práctica.
 
-## 0.4.0 · Para cualquiera
-- [ ] Bienvenida con nombre y rol (estudiante, empleado…), guardados solo en el navegador.
-- [ ] Ejercicios personalizados con ese nombre, sin datos del autor dentro del curso.
+## 0.4.0 · Para cualquiera ✔
+- [x] Bienvenida con nombre y rol (estudiante, empleado…), guardados solo en el navegador.
+- [x] Ejercicios personalizados con ese nombre, sin datos del autor dentro del curso.
 
 ## 0.5.0 · Escuchar más
 - [ ] Dictado: escuchar la frase y escribirla.

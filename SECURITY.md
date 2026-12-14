@@ -7,6 +7,7 @@ LemonByte guarda poco y no envía nada: el progreso de aprendizaje (XP, flags, i
 | Vector | Ejemplo | Defensa |
 |---|---|---|
 | `localStorage` manipulado | Otra pestaña del mismo origen escribe `"xp":"<img onerror=…>"` o unidades inventadas | `sanitize()` reconstruye el estado campo a campo: números finitos y acotados, fechas `AAAA-MM-DD`, solo unidades, expresiones e insignias que existen. Lo demás se descarta. |
+| Perfil manipulado | `{"name":"<img onerror=…>","role":"__proto__"}` en `lemonbyte-profile` | `cleanProfile()` deja en el nombre solo letras, espacios, guiones y apóstrofos (24 como mucho) y descarta un rol que no sea uno de los cuatro propios. El perfil nunca se sincroniza ni sale del navegador. |
 | Prototype pollution | Claves `__proto__` en el progreso guardado | El estado se reconstruye desde un objeto nuevo copiando solo claves conocidas; nunca se fusiona el JSON leído. |
 | XSS | Un texto del contenido o del progreso pintado como HTML | Todo texto pasa por `esc()` antes de entrar en el DOM; el contenido del curso no admite `<` ni `>` (lo comprueba `engine.test.js`). |
 | Ejecución de código inyectado | Un fallo de escapado | CSP por hashes generada en el build: solo se ejecutan los bloques de `app/build.js`, sin `'unsafe-inline'` ni `'unsafe-eval'` para código. |

@@ -33,6 +33,7 @@
       <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
     </nav>
     <div class="side-foot">
+      <button class="profile-btn press" id="profile-btn" type="button" data-profile>{{i:user-round}}<span><b id="pf-name">Tu perfil</b><small id="pf-role">Nombre y rol</small></span></button>
       <div class="accents" role="group" aria-label="Color de acento">
         <span class="acc-k">{{i:palette}}<span>Acento</span></span>
         <div class="acc-dots" id="acc-dots"></div>
@@ -199,6 +200,7 @@
       <button type="button" class="press" data-go="badges">{{i:award}}Insignias</button>
       <button type="button" class="press" data-go="placement">{{i:gauge}}Prueba de nivel</button>
       <button type="button" class="press" data-go="annex">{{i:book-open}}Anexo</button>
+      <button type="button" class="press" data-profile>{{i:user-round}}Tu perfil</button>
       <button type="button" class="press" data-help="guia">{{i:circle-question-mark}}Ayuda</button>
       <div class="more-acc" role="group" aria-labelledby="acc-k-m">
         <span class="acc-k" id="acc-k-m">{{i:palette}}<span>Acento</span></span>
@@ -214,6 +216,30 @@
     <div class="verdict" id="s-verdict"></div>
     <div class="detail" id="s-detail"></div>
     <button class="btn primary press" id="s-next" type="button">Continuar</button>
+  </div>
+</div>
+
+<!-- Bienvenida: nombre y rol, solo en este navegador -->
+<div class="dlg-wrap" id="welcome-dlg" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg welcome" role="dialog" aria-modal="true" aria-labelledby="wl-h" aria-describedby="wl-p">
+    <form id="welcome-form" novalidate>
+      <div class="wl-head">
+        <span class="wl-ico" aria-hidden="true">{{i:citrus}}</span>
+        <div><h2 id="wl-h">Te damos la bienvenida a LemonByte</h2><p id="wl-p">Dos datos para adaptar el curso a ti. Se quedan en este navegador: no se envían a ningún sitio.</p></div>
+      </div>
+      <label class="wl-label" for="wl-name">¿Cómo te llamas?</label>
+      <input class="type-in wl-name" id="wl-name" name="name" type="text" maxlength="24" autocomplete="given-name" spellcheck="false" placeholder="Tu nombre (opcional)" aria-describedby="wl-name-d">
+      <small class="wl-d" id="wl-name-d">Saldrá en los ejercicios, por ejemplo en «My name is…». Si lo dejas en blanco, usamos «Alex».</small>
+      <fieldset class="wl-roles">
+        <legend class="wl-label">¿Qué te trae por aquí?</legend>
+        <div class="wl-grid" id="wl-roles"></div>
+      </fieldset>
+      <div class="wl-actions">
+        <button class="btn press" type="button" data-close id="wl-skip">Ahora no</button>
+        <button class="btn primary press" type="submit" id="wl-ok">{{i:play}}Empezar</button>
+      </div>
+    </form>
   </div>
 </div>
 
