@@ -730,7 +730,6 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
     background:color-mix(in oklab,var(--surface) 94%,transparent);border:1px solid var(--line-2);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--shadow-lg)}
   .bottom>a,.bottom>button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border-radius:16px;border:0;background:transparent;text-decoration:none;color:var(--ink-2);font-size:11px;font-weight:600;cursor:pointer}
   .bottom .ico{font-size:21px}
-  /* Acento limón solo para la barra inferior (no toca --accent de la app) */
   .bottom{--tab-accent:var(--accent);--tab-accent-soft:var(--accent-soft);--tab-accent-line:color-mix(in oklab,var(--accent) 35%,transparent)} /* amarillo solo para lo que se gana (decisión de Yoandy, 0.7.2) */
   .bottom svg.ai{width:21px;height:21px;fill:none;overflow:visible}
   .bottom>a,.bottom>button{transition:color .2s,background-color .2s,box-shadow .2s}

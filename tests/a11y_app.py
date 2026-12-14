@@ -94,7 +94,9 @@ def states(page, mobile):
     page.wait_for_timeout(800); page.wait_for_selector("#v-profile:not([hidden])"); yield "perfil/con nombre"
     page.click("#pf-clear"); page.wait_for_selector("#confirm-dlg:not([hidden])"); yield "perfil/vaciar"
     page.keyboard.press("Escape")
-    page.wait_for_function("!document.querySelector('.toast')", timeout=8000)  # el aviso de «guardado» se desvanece: axe no mide colores a medio fundido
+    for _ in range(80):  # el aviso de «guardado» se desvanece: axe no mide colores a medio fundido (sin wait_for_function: la CSP bloquea su eval)
+        if page.evaluate("!document.querySelector('.toast')"): break
+        page.wait_for_timeout(100)
     page.click("#open-search"); page.fill("#s-input", "meeting"); yield "búsqueda"
     page.keyboard.press("Escape")
     page.click("#open-help")
