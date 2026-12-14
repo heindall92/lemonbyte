@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.4.0 · 2026-12-14 · Para cualquiera
+
+- **Bienvenida** en la primera visita (después de la intro): pide el nombre (opcional) y qué te trae por aquí: estudiante, trabajo en IT o ciberseguridad, busco trabajo en IT o aprendo por mi cuenta. Según el rol recomienda por dónde empezar: el Anexo, la prueba de nivel o los laboratorios. «Ahora no» o Escape la cierran y no vuelve a preguntar.
+- **Ejercicios con tu nombre**: el contenido ya no menciona al autor. Las frases con nombre (*My name is…*, *Kind regards, …*) usan el de quien estudia, o «Alex» si no lo da.
+- **Tu perfil** en el lateral (y en «Más» en el móvil) para cambiar el nombre o el rol en cualquier momento.
+- **Privacidad**: el perfil se guarda solo en este navegador, aparte del progreso, así que nunca se sincroniza con la cuenta ni sale a la red. Se sanea al cargar, como el progreso: un nombre solo admite letras, espacios, guiones y apóstrofos, y un rol inventado se descarta.
+- Pruebas: 3 nuevas del motor (36 en total), 16 comprobaciones e2e nuevas (124 en total) y axe-core sin infracciones en 100 estados (incluida la bienvenida).
+
 ## 0.3.0 · 2026-12-14 · Anexo
 
 - **Anexo en el lateral** (y en «Más» en el móvil): inglés general en nueve unidades que siguen el temario de un curso de secundaria: tecnología y rutinas, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios. Cada unidad tiene su chuleta de gramática en español (cuándo se usa, la forma, ejemplos con voz y el error típico), vocabulario por grupos con su voz, frases útiles y un lab de práctica de diez ejercicios.

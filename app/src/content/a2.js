@@ -39,7 +39,7 @@ const LEVEL = { id: 'A2', name: 'Pasado y planes', diff: 2, units: [
     ['attached', 'adjunto', 'Please find the report attached.', 'Le adjunto el informe.'],
     ['let me know', 'avísame', 'Let me know if you have questions.', 'Avísame si tienes preguntas.'],
     ['as soon as possible', 'lo antes posible', 'Please reply as soon as possible.', 'Por favor, responde lo antes posible.'],
-    ['kind regards', 'un saludo', 'Kind regards, Yoandy', 'Un saludo, Yoandy'],
+    ['kind regards', 'un saludo', 'Kind regards, {name}', 'Un saludo, {name}'],
     ['follow up', 'hacer seguimiento', 'I will follow up next week.', 'Haré seguimiento la semana que viene.'],
     ['confirm', 'confirmar', 'Can you confirm the date?', '¿Puedes confirmar la fecha?'],
     ['meeting invite', 'convocatoria', 'I sent you a meeting invite.', 'Te he enviado una convocatoria.'],

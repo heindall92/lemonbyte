@@ -43,6 +43,9 @@ def states(page, mobile):
     page.goto(APP + "&intro"); page.wait_for_timeout(400)
     yield "intro"
     page.keyboard.press("Escape"); page.wait_for_timeout(650)
+    page.goto(APP + "&welcome"); page.wait_for_selector("#welcome-dlg:not([hidden])")
+    yield "bienvenida"
+    page.click('.wl-role:has(input[value="otro"])'); page.click("#wl-skip"); page.wait_for_timeout(300)
     yield "inicio"
     nav("labs"); yield "laboratorios"
     page.click('#route .st[data-level="3"]'); yield "nivel bloqueado"

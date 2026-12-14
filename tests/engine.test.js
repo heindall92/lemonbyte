@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LEVELS, ANNEX } = require('../app/src/content/index.js');
-const { build } = require('../app/src/engine.js');
+const { build, personalize, cleanName, cleanProfile, ROLES, DEFAULT_NAME } = require('../app/src/engine.js');
 
 const E = build(LEVELS, ANNEX);
 const D = '2026-10-19';
@@ -357,4 +357,46 @@ test('anexo: sus expresiones entran en el repaso y en la búsqueda; el progreso 
   assert.deepEqual(T.items, { 'ax-3:0': { box: 2, due: D } });
   assert.deepEqual(T.annex, { 'ax-1': { best: 100, runs: 0 } });
   assert.deepEqual(E.sanitize({}).annex, {});
+});
+
+/* ── Perfil y personalización ── */
+test('perfil: el nombre se limpia (solo letras, espacios, guiones y apóstrofos; 24 caracteres)', () => {
+  assert.equal(cleanName('  Ana   María '), 'Ana María');
+  assert.equal(cleanName("Seán O'Neil-Ruiz"), "Seán O'Neil-Ruiz");
+  assert.equal(cleanName('<img src=x onerror=alert(1)>'), 'img srcx onerroralert');
+  assert.equal(cleanName('{name}'), 'name', 'no puede volver a meter la marca');
+  assert.equal(cleanName('x'.repeat(40)).length, 24);
+  assert.equal(cleanName(null), '');
+  assert.equal(cleanName(42), '');
+});
+
+test('perfil: se sanea como el progreso; un rol inventado o heredado se descarta', () => {
+  assert.equal(cleanProfile(null), null);
+  assert.equal(cleanProfile('Ana'), null);
+  assert.deepEqual(cleanProfile({ name: 'Ana', role: 'estudiante', extra: 1 }), { name: 'Ana', role: 'estudiante' });
+  assert.deepEqual(cleanProfile({ name: 'Ana', role: '__proto__' }), { name: 'Ana', role: '' });
+  assert.deepEqual(cleanProfile({ name: 'Ana', role: 'toString' }), { name: 'Ana', role: '' });
+  assert.deepEqual(Object.keys(ROLES), ['estudiante', 'it', 'empleo', 'otro']);
+  for (const r of Object.values(ROLES)) assert.ok(r.t && r.d && r.tip && ['annex', 'placement', 'labs', 'home'].includes(r.start));
+});
+
+test('personalización: {name} se cambia por el nombre en todo el contenido y nada menciona al autor', () => {
+  const P = build(personalize(LEVELS, 'Ana María'), personalize(ANNEX, 'Ana María'));
+  const raw = JSON.stringify([LEVELS, ANNEX]);
+  assert.ok(raw.includes('{name}'), 'el contenido usa la marca {name}');
+  assert.doesNotMatch(raw, /Yoandy/, 'ningún ejercicio lleva el nombre del autor');
+  const all = JSON.stringify([P.ITEMS, P.ANNEX_ITEMS]);
+  assert.ok(!all.includes('{name}'));
+  const it = P.ITEMS.find((x) => x.en === 'name');
+  assert.equal(it.exEn, 'My name is Ana María.');
+  assert.equal(it.exEs, 'Me llamo Ana María.');
+  assert.equal(P.ITEMS.find((x) => x.en === 'kind regards').exEn, 'Kind regards, Ana María');
+  assert.equal(build(personalize(LEVELS, '')).ITEMS.find((x) => x.en === 'name').exEn, `My name is ${DEFAULT_NAME}.`);
+  assert.equal(build(personalize(LEVELS, '<b>')).ITEMS.find((x) => x.en === 'name').exEn, 'My name is b.');
+  // el ejercicio de ordenar sigue teniendo una sola solución con un nombre de dos palabras
+  const ex = P.makeEx(it, 'build');
+  const tiles = P.tilesFor(ex, seeded(5));
+  for (const w of ex.correct.split(' ')) assert.ok(tiles.includes(w), w);
+  assert.equal(P.gapOf(it).word, 'name');
+  assert.equal(LEVELS[0].units[1].items[0][2], 'My name is {name}.', 'personalize no modifica el original');
 });

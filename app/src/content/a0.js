@@ -15,7 +15,7 @@ const LEVEL = { id: 'A0', name: 'Primeros pasos', diff: 1, units: [
     ['see you', 'nos vemos', 'See you on Monday.', 'Nos vemos el lunes.'],
   ] },
   { id: 'a0-2', es: 'Presentarte', en: 'Introducing yourself', items: [
-    ['name', 'nombre', 'My name is Yoandy.', 'Me llamo Yoandy.'],
+    ['name', 'nombre', 'My name is {name}.', 'Me llamo {name}.'],
     ['I am from', 'soy de', 'I am from Spain.', 'Soy de España.'],
     ['I live in', 'vivo en', 'I live in Huelva.', 'Vivo en Huelva.'],
     ['job', 'trabajo', 'My job is in IT.', 'Mi trabajo es en informática.'],

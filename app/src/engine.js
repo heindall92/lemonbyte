@@ -297,6 +297,29 @@ function build(LEVELS, ANNEX = { units: [] }) {
     norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, xpFor };
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { build };
-else root.LemonByteEngine = { build };
+/* ── Perfil: nombre y rol de quien usa la app. Se guarda solo en su navegador y nunca se sincroniza. ── */
+const DEFAULT_NAME = 'Alex';
+const ROLES = {
+  estudiante: { t: 'Estudiante', d: 'Instituto, FP o universidad', start: 'annex', tip: 'Empieza por el Anexo: gramática y vocabulario de inglés general, unidad a unidad.' },
+  it: { t: 'Trabajo en IT o ciberseguridad', d: 'Sistemas, redes, desarrollo, pentest, GRC…', start: 'placement', tip: 'Haz la prueba de nivel: abre los niveles que ya dominas y vas directo al inglés de trabajo.' },
+  empleo: { t: 'Busco trabajo en IT', d: 'Preparo entrevistas y el día a día en inglés', start: 'labs', tip: 'Sigue los laboratorios en orden: del B1 en adelante es inglés de IT y del cliente.' },
+  otro: { t: 'Aprendo por mi cuenta', d: 'Por gusto, viajes o curiosidad', start: 'home', tip: 'Ve a tu ritmo: un lab al día y el repaso hacen el resto.' },
+};
+/** Nombre limpio: solo letras (con tildes), espacios, guiones y apóstrofos; como mucho 24 caracteres. */
+const cleanName = (v) => String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}\p{M}' -]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim();
+/** Perfil válido o null: lo desconocido se descarta, como en sanitize(). */
+function cleanProfile(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  return { name: cleanName(raw.name), role: Object.prototype.hasOwnProperty.call(ROLES, raw.role) ? raw.role : '' };
+}
+/** Sustituye {name} en todo el contenido (textos de niveles y del Anexo) por el nombre de quien estudia. */
+function personalize(content, name) {
+  const n = cleanName(name) || DEFAULT_NAME;
+  const fill = (v) => (typeof v === 'string' ? v.split('{name}').join(n) : Array.isArray(v) ? v.map(fill) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v);
+  return fill(content);
+}
+
+const API = { build, personalize, cleanName, cleanProfile, ROLES, DEFAULT_NAME };
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -457,6 +457,33 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   transition:opacity .22s var(--ease-out),transform .22s var(--ease-out)}
 @starting-style{.dlg{opacity:0;transform:scale(.96)} .scrim{opacity:0}}
 .dlg.search{width:min(640px,100%);align-self:start;margin-top:10vh}
+.dlg.welcome{width:min(560px,100%);overflow:auto}
+.welcome form{display:grid;gap:10px;padding:24px}
+.wl-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.wl-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--zest);color:var(--zest-ink);flex:none}
+.wl-ico .ico{font-size:26px}
+.wl-head h2{font-size:21px;letter-spacing:-.02em;margin:2px 0 6px}
+.wl-head p{margin:0;color:var(--ink-2);font-size:14.5px}
+.wl-label{font-weight:650;font-size:15px;padding:0;margin-top:6px}
+.wl-name{height:52px;font-size:18px}
+.wl-d{color:var(--ink-3);font-size:13px}
+.wl-roles{border:0;margin:0;padding:0;display:grid;gap:10px}
+.wl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wl-role{position:relative;display:grid;gap:2px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer}
+.wl-role input{position:absolute;opacity:0;pointer-events:none}
+.wl-role b{font-size:14.5px}
+.wl-role small{color:var(--ink-2);font-size:12.5px;line-height:1.3}
+.wl-role:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.wl-role:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.wl-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.profile-btn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:14px;border:0;background:var(--fill);color:var(--ink);cursor:pointer;text-align:left}
+.profile-btn:hover{background:var(--fill-2)}
+.profile-btn .ico{font-size:20px;color:var(--accent);flex:none}
+.profile-btn span{display:grid;min-width:0}
+.profile-btn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-btn small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.collapsed .profile-btn span{display:none}
+.app.collapsed .profile-btn{width:auto;justify-content:center}
 .s-field{display:flex;align-items:center;gap:10px;padding:0 16px;height:60px;border-bottom:1px solid var(--line-2)}
 .s-field .ico{font-size:20px;color:var(--ink-3)}
 .s-field input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:17px;outline:none}
@@ -525,6 +552,8 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
 .bottom{display:none}
 @media (max-width:1100px){.app:not(.expanded){--side-w:84px}}
 @media (max-width:1100px){
+  .app:not(.expanded) .profile-btn span{display:none}
+  .app:not(.expanded) .profile-btn{width:auto;justify-content:center}
   .app:not(.expanded) .brand-t,.app:not(.expanded) .lp-t,.app:not(.expanded) .level-pill>.ico,.app:not(.expanded) .nav a span,.app:not(.expanded) .count,.app:not(.expanded) .acc-k span,.app:not(.expanded) .sync span{display:none}
   .app:not(.expanded) .side{padding:16px 10px;align-items:center}
   .app:not(.expanded) .level-pill{width:auto;padding:4px;justify-content:center}
@@ -553,6 +582,8 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .ax-go{justify-items:start}
   .formula.ax-form div{grid-template-columns:1fr;gap:4px}
   .grid-2,.opts,.stats3{grid-template-columns:1fr}
+  .wl-grid{grid-template-columns:1fr}
+  .welcome form{padding:20px 18px}
   .stats3{grid-template-columns:repeat(3,1fr)}
   .stats3 b{font-size:19px}
   .ex{padding:22px 18px;min-height:0}
