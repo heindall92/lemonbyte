@@ -604,34 +604,70 @@ document.querySelectorAll('.dlg-wrap').forEach((w) => {
   });
 });
 
-/* Búsqueda */
-let sSel = 0, sList = [];
-function renderSearch() {
-  const q = $('s-input').value;
-  const r = E.search(q);
-  sList = [];
-  let html = '';
-  if (q.trim().length < 2) {
-    const quick = [['home', 'house', 'Inicio'], ['labs', 'flask-conical', 'Laboratorios'], ['review', 'refresh-cw', 'Repaso'], ['progress', 'chart-column', 'Progreso'], ['badges', 'award', 'Insignias'], ['placement', 'gauge', 'Prueba de nivel'], ['annex', 'book-open', 'Anexo']];
-    html += '<div class="s-group">Ir a</div>' + quick.map(([g, ic, t]) => { sList.push({ go: g }); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I(ic)}<span><b>${t}</b></span></button>`; }).join('');
-  } else {
-    if (r.units.length) html += '<div class="s-group">Laboratorios</div>' + r.units.map((u) => { sList.push({ unit: u.id }); const ok = E.canPlay(S, u); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I(u.boss ? 'skull' : 'flask-conical')}<span><b>${esc(u.es)}</b><small>${u.level} · ${TIERS[u.tier].t} · ${ok ? esc(u.en) : 'bloqueado'}</small></span></button>`; }).join('');
-    if (r.annex.length) html += '<div class="s-group">Anexo</div>' + r.annex.map((u) => { sList.push({ annex: u.id }); return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b>${esc(u.es)}</b><small>Anexo · Unidad ${u.ai + 1} · ${esc(u.en)}</small></span></button>`; }).join('');
-    if (r.items.length) html += '<div class="s-group">Expresiones</div>' + r.items.map((it) => { if (it.annex) { sList.push({ annex: it.unit, item: it }); const u = E.ANNEX_BY_ID[it.unit]; return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b lang="en">${esc(it.en)}</b><small>${esc(it.es)} · Anexo · ${esc(u.es)}</small></span></button>`; } sList.push({ unit: it.unit, item: it }); const u = E.UNIT_BY_ID[it.unit]; return `<button type="button" class="s-item" role="option" id="sr-${sList.length - 1}">${I('book-open')}<span><b lang="en">${esc(it.en)}</b><small>${esc(it.es)} · ${u.level} · ${esc(u.es)}</small></span></button>`; }).join('');
-    if (!sList.length) html = `<div class="s-empty">Nada para «${esc(q)}». Prueba en inglés o en español.</div>`;
+/* Búsqueda (Ctrl K). Adaptada de la Search Card de Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI), como en
+   Megalodon: la tarjeta nace de la píldora, los recientes llevan su baldosa, una lámina se desliza bajo la fila activa y
+   cada reciente se quita con Supr o con su papelera. Movimiento solo de transform, opacity y clip-path; con «reducir
+   movimiento», un fundido. */
+const RECENT_KEY = 'lemonbyte-recent', RECENT_MAX = 6;
+const recents = () => { try { const v = JSON.parse(pref.get(RECENT_KEY, '[]')); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch { return []; } };
+const setRecents = (a) => pref.set(RECENT_KEY, JSON.stringify(a.slice(0, RECENT_MAX)));
+const QUICK = { home: ['house', 'Inicio'], labs: ['flask-conical', 'Laboratorios'], review: ['refresh-cw', 'Repaso'], progress: ['chart-column', 'Progreso'], badges: ['award', 'Insignias'], placement: ['gauge', 'Prueba de nivel'], annex: ['book-open', 'Anexo'], profile: ['user-round', 'Tu perfil'] };
+/** Cada resultado es un objeto con su id estable (para los recientes), su baldosa y su destino. */
+function sEntry(id) {
+  const [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
+  if (k === 'g' && QUICK[v]) return { id, go: v, tile: 'nav', icon: QUICK[v][0], t: QUICK[v][1], d: 'Ir a', k: 'Página' };
+  if (k === 'u' && E.UNIT_BY_ID[v]) { const u = E.UNIT_BY_ID[v], ok = E.canPlay(S, u); return { id, unit: v, tile: 'lab', icon: u.boss ? 'skull' : 'flask-conical', t: u.es, d: `${u.level} · ${TIERS[u.tier].t} · ${ok ? u.en : 'bloqueado'}`, k: 'Lab', locked: !ok }; }
+  if (k === 'a' && E.ANNEX_BY_ID[v]) { const u = E.ANNEX_BY_ID[v]; return { id, annex: v, tile: 'ax', icon: 'book-open', t: u.es, d: `Anexo · Unidad ${u.ai + 1} · ${u.en}`, k: 'Anexo' }; }
+  if (k === 'i' && E.ITEM_BY_KEY[v]) {
+    const it = E.ITEM_BY_KEY[v];
+    if (it.annex) { const u = E.ANNEX_BY_ID[it.unit]; return { id, annex: it.unit, item: it, tile: 'ax', icon: 'volume-2', t: it.en, en: true, d: `${it.es} · Anexo · ${u.es}`, k: 'Expresión' }; }
+    const u = E.UNIT_BY_ID[it.unit]; return { id, unit: it.unit, item: it, tile: 'ex', icon: 'volume-2', t: it.en, en: true, d: `${it.es} · ${u.level} · ${u.es}`, k: 'Expresión' };
   }
-  $('s-results').innerHTML = html;
-  sSel = 0; markSel();
-  $('s-results').querySelectorAll('.s-item').forEach((b, i) => { b.addEventListener('click', () => pickSearch(i)); b.addEventListener('mousemove', () => { sSel = i; markSel(); }); });
+  return null;
 }
-function markSel() {
-  $('s-results').querySelectorAll('.s-item').forEach((b, i) => b.setAttribute('aria-selected', i === sSel ? 'true' : 'false'));
-  $('s-input').setAttribute('aria-activedescendant', sList.length ? 'sr-' + sSel : '');
-  const el = $('sr-' + sSel); if (el) el.scrollIntoView({ block: 'nearest' });
+let sSel = 0, sList = [], sMode = '', sCleared = null, sSheetOn = false, sRecN = 0;
+function renderSearch(stagger) {
+  const q = $('s-input').value;
+  let groups = [];
+  if (q.trim().length < 2) {
+    const rec = recents().map(sEntry).filter(Boolean);
+    sRecN = rec.length;
+    sMode = rec.length ? 'recent' : 'suggest';
+    if (rec.length) groups.push(['Recientes', rec]);
+    groups.push(['Ir a', Object.keys(QUICK).map((g) => sEntry('g:' + g))]);
+  } else {
+    sMode = 'results'; sRecN = 0;
+    const r = E.search(q);
+    // Lo que ya puedes practicar va antes que lo bloqueado (heurística 6: reconocer antes que recordar)
+    const units = r.units.map((u) => sEntry('u:' + u.id)).sort((a, b) => a.locked - b.locked);
+    groups = [['Laboratorios', units], ['Anexo', r.annex.map((u) => sEntry('a:' + u.id))], ['Expresiones', r.items.map((it) => sEntry('i:' + it.key))]].filter((g) => g[1].length);
+  }
+  sList = groups.flatMap((g) => g[1]);
+  const n = sList.length;
+  $('s-label').textContent = sMode === 'results' ? `${n} ${n === 1 ? 'resultado' : 'resultados'}` : '';
+  $('s-act').innerHTML = sMode === 'recent' ? `<button type="button" class="s-act press" id="s-clear">${I('trash-2')}Borrar recientes</button>` : sMode === 'suggest' && sCleared ? `<button type="button" class="s-act press" id="s-restore">${I('rotate-ccw')}Restaurar</button>` : '';
+  let i = 0;
+  const row = (x) => { const k = i++; return `<button type="button" class="s-item" role="option" id="sr-${k}" data-i="${k}"><span class="s-tile t-${x.tile}" aria-hidden="true">${I(x.icon)}</span><span class="s-t"><b${x.en ? ' lang="en"' : ''}>${esc(x.t)}</b><small>${esc(x.d)}</small></span><span class="s-k">${x.k}</span>${sMode === 'recent' && k < sRecN ? `<span class="s-rm" data-rm="${k}" title="Quitar de recientes" aria-hidden="true">${I('x')}</span>` : ''}</button>`; };
+  $('s-results').innerHTML = n ? groups.map(([g, list]) => `<div class="s-group" role="presentation">${g}</div>${list.map(row).join('')}`).join('') : `<div class="s-empty">Nada para «${esc(q)}». Prueba en inglés o en español: «meeting», «informe», «phrasal».</div>`;
+  sSel = 0; sSheetOn = false; markSel(false);
+  if (stagger && !reduce.matches) $('s-results').querySelectorAll('.s-item').forEach((b, k) => { if (k < 10) b.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 300, delay: 90 + k * 35, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); });
+}
+/** La lámina se desliza bajo la fila activa; la primera vez aparece en su sitio. */
+function markSel(scroll = true) {
+  const box = $('s-results'), sh = $('s-sheet');
+  box.querySelectorAll('.s-item').forEach((b, i) => b.setAttribute('aria-selected', i === sSel ? 'true' : 'false'));
+  const el = $('sr-' + sSel);
+  $('s-input').setAttribute('aria-activedescendant', el ? el.id : '');
+  if (!el) { sh.style.opacity = '0'; return; }
+  if (scroll) el.scrollIntoView({ block: 'nearest' });
+  if (!sSheetOn || reduce.matches) { sh.style.transition = 'none'; requestAnimationFrame(() => { sh.style.transition = ''; }); }
+  sh.style.transform = `translateY(${el.offsetTop - box.scrollTop}px)`; sh.style.height = el.offsetHeight + 'px'; sh.style.opacity = '1';
+  sSheetOn = true;
 }
 function pickSearch(i) {
   const r = sList[i]; if (!r) return;
-  closeDialog('search-dlg');
+  setRecents([r.id, ...recents().filter((x) => x !== r.id)]);
+  closeSearch();
   if (r.go) return go(r.go);
   if (r.item) say(r.item.en);
   if (r.annex) { axSel = E.ANNEX_BY_ID[r.annex].ai; pref.set('lemonbyte-annex', r.annex); go('annex'); return; }
@@ -639,13 +675,44 @@ function pickSearch(i) {
   viewLevel = u.li; go('labs');
   setTimeout(() => { const b = document.querySelector(`.lab[data-unit="${u.id}"]`); if (b) { b.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' }); b.focus({ preventScroll: true }); } }, 60);
 }
-$('s-input').addEventListener('input', renderSearch);
+function removeRecent(i) {
+  const r = sList[i]; if (!r) return;
+  setRecents(recents().filter((x) => x !== r.id));
+  renderSearch(); sSel = Math.max(0, Math.min(i, sList.length - 1)); markSel(); $('s-input').focus();
+}
+$('s-input').addEventListener('input', () => renderSearch());
 $('s-input').addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') { e.preventDefault(); sSel = Math.min(sList.length - 1, sSel + 1); markSel(); }
   if (e.key === 'ArrowUp') { e.preventDefault(); sSel = Math.max(0, sSel - 1); markSel(); }
   if (e.key === 'Enter') { e.preventDefault(); pickSearch(sSel); }
+  if (e.key === 'Delete' && sMode === 'recent' && sSel < sRecN) { e.preventDefault(); removeRecent(sSel); }
 });
-function openSearch() { $('s-input').value = ''; renderSearch(); openDialog('search-dlg'); }
+$('s-results').addEventListener('click', (e) => {
+  const rm = e.target.closest('[data-rm]'); if (rm) { e.stopPropagation(); removeRecent(+rm.dataset.rm); return; }
+  const b = e.target.closest('.s-item'); if (b) pickSearch(+b.dataset.i);
+});
+$('s-results').addEventListener('pointermove', (e) => { const b = e.target.closest('.s-item'); if (b && +b.dataset.i !== sSel) { sSel = +b.dataset.i; markSel(false); } });
+$('s-results').addEventListener('scroll', () => { const el = $('sr-' + sSel); if (el && sSheetOn) { const sh = $('s-sheet'); sh.style.transition = 'none'; sh.style.transform = `translateY(${el.offsetTop - $('s-results').scrollTop}px)`; requestAnimationFrame(() => { sh.style.transition = ''; }); } }, { passive: true });
+$('s-act').addEventListener('click', (e) => {
+  if (e.target.closest('#s-clear')) { sCleared = recents(); setRecents([]); renderSearch(); $('s-input').focus(); }
+  if (e.target.closest('#s-restore')) { setRecents(sCleared || []); sCleared = null; renderSearch(); $('s-input').focus(); }
+});
+$('s-x').addEventListener('click', () => { if ($('s-input').value) { $('s-input').value = ''; renderSearch(); $('s-input').focus(); } else closeSearch(); });
+/** La tarjeta nace de la píldora: recorte que crece desde ella (ease-in-out porque cambia de tamaño) y el contenido entra después. */
+function openSearch() {
+  $('s-input').value = ''; sCleared = null;
+  openDialog('search-dlg');
+  renderSearch(true);
+  const card = document.querySelector('#search-dlg .dlg'), pill = $('open-search').getBoundingClientRect();
+  const anchored = pill.width >= 60 && innerWidth >= 768;
+  card.classList.toggle('anchored', anchored);
+  if (anchored) { const cw = Math.min(640, innerWidth - 24); card.style.setProperty('--sc-l', Math.min(Math.max(pill.right + 6 - cw, 12), innerWidth - cw - 12) + 'px'); card.style.setProperty('--sc-t', Math.max(8, pill.top - 6) + 'px'); card.style.setProperty('--sc-w', cw + 'px'); }
+  if (reduce.matches || !anchored) { if (!reduce.matches) card.animate({ opacity: [0, 1], transform: ['scale(.98)', 'none'] }, { duration: 200, easing: 'cubic-bezier(.23,1,.32,1)' }); return; }
+  const cr = card.getBoundingClientRect();
+  const from = `inset(${Math.max(0, pill.top - cr.top)}px ${Math.max(0, cr.right - pill.right)}px ${Math.max(0, cr.bottom - pill.bottom)}px ${Math.max(0, pill.left - cr.left)}px round ${pill.height / 2}px)`;
+  card.animate({ clipPath: [from, 'inset(0 0 0 0 round 26px)'] }, { duration: 460, easing: 'cubic-bezier(.45,0,.15,1)' });
+}
+function closeSearch() { closeDialog('search-dlg'); }
 
 /* Ayuda: el método se genera desde las constantes del motor */
 const GH = 'https://github.com/heindall92/', PAGES = 'https://heindall92.github.io/';
@@ -823,7 +890,43 @@ function switchTheme(apply) {
   themeUI();
   themeTimer = setTimeout(() => root.classList.remove('theme-anim'), 420); // después de los .35 s más largos
 }
-themeBtn.addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; themeBtn.setAttribute('aria-checked', t === 'dark'); switchTheme(() => { document.documentElement.dataset.theme = t; pref.set('lemonbyte-theme', t); }); });
+/* Interruptor de tema adaptado del Theme Switch de Pin UI (MIT, © Rachit Thakur, github.com/shadcn-labs/Pin-UI), como en
+   Megalodon: la luna y el sol giran un cuarto de vuelta; una gota cae sobre el botón (caída con aceleración, como la
+   gravedad), deja una onda y el tema nuevo se abre en círculo desde ahí con View Transitions. Sin soporte o con «reducir
+   movimiento», el fundido de siempre. Pulsado con el teclado no hay gota: lo que se repite no se anima. */
+const DROP_SVG = '<svg viewBox="0 0 16 22" aria-hidden="true"><path d="M8 0C8 0 0 10 0 14.5a8 8 0 0 0 16 0C16 10 8 0 8 0z" fill="currentColor"/></svg>';
+let themeBusy = false;
+function themeDrop(apply) {
+  const r = themeBtn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const drop = document.createElement('div'); drop.className = 'fx-drop'; drop.innerHTML = DROP_SVG;
+  drop.style.left = x + 'px'; drop.style.top = '0px';
+  document.body.appendChild(drop);
+  const fall = Math.max(60, y - 11);
+  themeBusy = true;
+  drop.animate({ transform: ['translateY(-30px) scaleY(1)', `translateY(${fall - 4}px) scaleY(1.15)`, `translateY(${fall}px) scale(1.3,.5)`], opacity: [1, 1, 0], offset: [0, .85, 1] }, { duration: 420, easing: 'cubic-bezier(.55,0,1,.45)' }).finished.then(() => {
+    drop.remove();
+    const ring = document.createElement('div'); ring.className = 'fx-ring'; ring.style.left = x + 'px'; ring.style.top = y + 'px';
+    document.body.appendChild(ring);
+    ring.animate({ transform: ['scale(.4)', 'scale(2.2)'], opacity: [.9, 0] }, { duration: 520, easing: 'cubic-bezier(.23,1,.32,1)' }).finished.then(() => ring.remove(), () => ring.remove());
+    const root = document.documentElement;
+    root.classList.add('fx-vt');
+    const vt = document.startViewTransition(() => { apply(); themeUI(); });
+    vt.ready.then(() => {
+      const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => {});
+    vt.finished.finally(() => { root.classList.remove('fx-vt'); themeBusy = false; });
+  }, () => { drop.remove(); themeBusy = false; });
+}
+themeBtn.addEventListener('click', (e) => {
+  if (themeBusy) return;
+  const t = isDark() ? 'light' : 'dark';
+  const apply = () => { document.documentElement.dataset.theme = t; pref.set('lemonbyte-theme', t); };
+  themeBtn.setAttribute('aria-checked', t === 'dark');
+  const byKeyboard = e.detail === 0; // un clic de teclado (Enter o Espacio) llega con detail 0
+  if (!byKeyboard && !reduce.matches && document.startViewTransition) themeDrop(apply);
+  else switchTheme(apply);
+});
 if (sysDark.addEventListener) sysDark.addEventListener('change', () => switchTheme(() => {}));
 
 const ACCENTS = [['azul', 'Azul eléctrico', '#3f7bff'], ['rosa', 'Rosa', '#e3478f'], ['solar', 'Solar', '#e79a12'], ['glaciar', 'Glaciar', '#1fb8cc'], ['orquidea', 'Orquídea', '#8a68ff'], ['verde', 'Verde bosque', '#3d9152'], ['rojo', 'Rojo', '#e04848']];

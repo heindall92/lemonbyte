@@ -53,7 +53,7 @@
       </div>
       <button class="search-btn press" id="open-search" type="button" aria-label="Buscar labs y expresiones (Ctrl K)">{{i:search}}<span>Buscar</span><kbd id="kbd-k">Ctrl K</kbd></button>
       <button class="icon-btn press" id="sound" type="button" aria-pressed="true" aria-label="Sonido activado">{{i:volume-2}}</button>
-      <button class="theme-sw press" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro"><span class="knob"></span><span class="t-ico t-sun">{{i:sun}}</span><span class="t-ico t-moon">{{i:moon}}</span></button>
+      <button class="theme-sw press" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro"><span class="ts-moon" aria-hidden="true">{{i:moon}}</span><span class="ts-sun" aria-hidden="true">{{i:sun}}</span></button>
       <button class="icon-btn press" id="open-help" type="button" aria-label="Ayuda y acerca de">{{i:circle-question-mark}}</button>
     </header>
 
@@ -306,8 +306,10 @@
 <div class="dlg-wrap" id="search-dlg" hidden>
   <div class="scrim" data-close></div>
   <div class="dlg search" role="dialog" aria-modal="true" aria-label="Buscar">
-    <div class="s-field">{{i:search}}<input id="s-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca un lab o una expresión: meeting, informe, phrasal…" aria-label="Buscar labs y expresiones" aria-controls="s-results"><kbd>Esc</kbd></div>
-    <div class="s-results" id="s-results" role="listbox" aria-label="Resultados"></div>
+    <div class="s-field" id="s-field">{{i:search}}<input id="s-input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busca un lab o una expresión: meeting, informe, phrasal…" aria-label="Buscar labs y expresiones" aria-controls="s-results" aria-describedby="s-help"><button type="button" class="s-x press" id="s-x" aria-label="Cerrar la búsqueda">{{i:x}}</button></div>
+    <div class="s-head"><span class="s-label" id="s-label" aria-live="polite"></span><span id="s-act"></span></div>
+    <div class="s-wrap"><span class="s-sheet" id="s-sheet" aria-hidden="true"></span><div class="s-results" id="s-results" role="listbox" aria-label="Resultados de la búsqueda"></div></div>
+    <p class="s-help" id="s-help"><kbd>↑</kbd><kbd>↓</kbd> moverte · <kbd>Enter</kbd> abrir · <kbd>Supr</kbd> quitar un reciente · <kbd>Esc</kbd> cerrar</p>
   </div>
 </div>
 
@@ -413,6 +415,7 @@
           <li>Código y contenido de LemonByte: © Yoandy Ramírez Delgado, bajo GPLv2.</li>
           <li>Iconos <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC) y animaciones de iconos de AnimateIcons (MIT).</li>
           <li>Fuentes Mona Sans y JetBrains Mono, bajo SIL Open Font License 1.1.</li>
+          <li>Interruptor de tema y buscador adaptados de <a href="https://github.com/shadcn-labs/Pin-UI" target="_blank" rel="noopener noreferrer">Pin UI</a> (MIT, © Rachit Thakur), sin React.</li>
         </ul>
         <h3>Laboratorios del autor</h3>
         <div class="eco" id="eco-labs"></div>

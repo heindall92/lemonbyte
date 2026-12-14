@@ -18,9 +18,12 @@
 ## 0.7.0 · Evaluación heurística ✔
 - [x] Evaluación heurística (Nielsen y Emil Kowalski) en `docs/heuristica.md` y los arreglos de gravedad 2–3.
 
-## 0.7.1 · Interfaz pulida
-- [ ] Componentes de Pin UI: interruptor de tema con gota, búsqueda con recientes, tarjetas de tarea y pestañas líquidas.
-- [ ] Pendientes de gravedad 1 de la evaluación heurística.
+## 0.7.1 · Pin UI: tema y búsqueda ✔
+- [x] Interruptor de tema con gota y búsqueda con recientes, adaptados de Pin UI.
+
+## 0.7.2 · Pin UI: tareas y pestañas
+- [ ] Tarjetas de tarea (el plan del día) y pestañas líquidas.
+- [ ] Resto de pendientes de gravedad 1 de la evaluación heurística.
 
 ## 0.8.0 · Inglés para todos
 - [ ] Contenido general en todos los niveles para estudiantes y otros roles; inglés de IT y ciberseguridad para quien trabaja o busca trabajo en IT.

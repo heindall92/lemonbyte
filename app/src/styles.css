@@ -80,7 +80,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);le
    cambien antes que otras, y la barra de cristal sigue viva (sin capturas). El botón sigue rebotando al soltarlo
    (escala .97) y la bola del interruptor se desliza con su muelle. Con movimiento reducido el cambio es instantáneo. */
 .theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .32s var(--ease-out),color .32s var(--ease-out),border-color .32s var(--ease-out),outline-color .32s var(--ease-out),box-shadow .32s var(--ease-out),fill .32s var(--ease-out),stroke .32s var(--ease-out),transform .16s var(--ease-out),opacity .2s var(--ease-out)!important}
-.theme-anim .theme-sw .knob{transition:transform .35s var(--ease-drawer),background-color .32s var(--ease-out),box-shadow .32s var(--ease-out)!important}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
@@ -170,12 +169,20 @@ kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(-
 .search-btn:hover{border-color:color-mix(in oklab,var(--accent) 45%,var(--line));color:var(--ink-2)}
 .search-btn .ico{font-size:17px}
 /* Interruptor de tema: la perilla se desliza */
-.theme-sw{position:relative;display:inline-flex;align-items:center;justify-content:space-between;width:64px;height:34px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--fill);cursor:pointer}
-.theme-sw .t-ico{position:relative;z-index:1;display:grid;color:var(--ink-3)}
-.theme-sw .t-ico .ico{font-size:14px}
-.theme-sw .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.18);transform:translateX(0);transition:transform .35s var(--ease-drawer)}
-.theme-sw[aria-checked="true"] .knob{transform:translateX(30px)}
-.theme-sw[aria-checked="false"] .t-sun,.theme-sw[aria-checked="true"] .t-moon{color:var(--ink)}
+.theme-sw{position:relative;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer;flex:none}
+.theme-sw>span{grid-area:1/1;display:grid;transition:transform .45s var(--ease-out),opacity .22s var(--ease-out)}
+.theme-sw .ico{font-size:18px}
+.ts-moon{opacity:1;transform:none}
+.ts-sun{opacity:0;transform:rotate(90deg) scale(.6)}
+.theme-sw[aria-checked="true"] .ts-moon{opacity:0;transform:rotate(-90deg) scale(.6)}
+.theme-sw[aria-checked="true"] .ts-sun{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.theme-sw:hover{color:var(--ink);border-color:color-mix(in oklab,var(--accent) 45%,var(--line))}}
+/* Gota del cambio de tema (adaptada del Theme Switch de Pin UI, MIT): cae sobre el botón y el tema nuevo se abre desde ahí */
+.fx-drop{position:fixed;z-index:2147483000;width:16px;height:22px;margin-left:-8px;pointer-events:none;color:var(--accent);filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.fx-drop svg{display:block;width:100%;height:100%}
+.fx-ring{position:fixed;z-index:2147483000;width:40px;height:40px;margin:-20px 0 0 -20px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;opacity:0}
+html.fx-vt,html.fx-vt *,html.fx-vt *::before,html.fx-vt *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 
 /* ═══ Contenido ═══ */
 main{flex:1;padding:28px 0 96px 12px;outline:none;min-width:0}
@@ -488,16 +495,41 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 .profile-btn small{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app.collapsed .profile-btn span{display:none}
 .app.collapsed .profile-btn{width:auto;justify-content:center}
-.s-field{display:flex;align-items:center;gap:10px;padding:0 16px;height:60px;border-bottom:1px solid var(--line-2)}
+.dlg.search.anchored{position:fixed;left:var(--sc-l);top:var(--sc-t);width:var(--sc-w);margin:0;max-height:calc(100dvh - var(--sc-t) - 16px)}
+.s-field{display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;height:60px;border-bottom:1px solid var(--line-2);flex:none}
+.s-x{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer;flex:none}
+.s-x .ico{font-size:16px}
+.s-head{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:4px 18px 0;flex:none}
+.s-label{font-size:12.5px;font-weight:650;color:var(--ink-3)}
+.s-act{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:0;border-radius:99px;background:none;color:var(--ink-2);font-size:12.5px;font-weight:600;cursor:pointer}
+.s-act .ico{font-size:14px}
+@media (hover:hover) and (pointer:fine){.s-act:hover,.s-x:hover{background:var(--fill-2);color:var(--ink)}}
+.s-wrap{position:relative;display:flex;flex-direction:column;min-height:0;flex:1;margin:0 8px;overflow:hidden;border-radius:14px}
+.s-sheet{position:absolute;left:0;right:0;top:0;z-index:0;border-radius:14px;background:var(--accent-soft);opacity:0;pointer-events:none;transition:transform .24s var(--ease-out),height .24s var(--ease-out),opacity .16s var(--ease-out)}
+.s-tile{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:#fff;flex:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 6px 14px -8px rgba(0,0,0,.5)}
+.s-item .s-tile .ico{font-size:18px;color:#fff}
+.t-lab{background:linear-gradient(140deg,#a58bf5,#6a3fd9)}
+.t-ax{background:linear-gradient(150deg,#6fd48a,#2b8a45)}
+.t-ex{background:linear-gradient(150deg,#7cb4ff,#2160e0)}
+.t-nav{background:linear-gradient(150deg,#a9b6c9,#4d5b70)}
+.s-t{display:grid;gap:1px;min-width:0;flex:1}
+.s-t b,.s-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-k{font-size:10.5px;font-weight:650;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase;flex:none}
+.s-rm{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:var(--ink-2);opacity:0;transform:translateX(4px);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);flex:none}
+.s-rm .ico{font-size:14px}
+.s-item[aria-selected="true"] .s-rm{opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine){.s-rm:hover{background:var(--fill-2);color:var(--ink)}}
+.s-help{margin:0;padding:10px 18px 12px;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line-2);flex:none}
+.s-help kbd{margin-right:2px}
 .s-field .ico{font-size:20px;color:var(--ink-3)}
 .s-field input{flex:1;min-width:0;height:100%;border:0;background:transparent;font-size:17px;outline:none}
-.s-results{overflow:auto;padding:8px}
+.s-results{position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;padding:0 0 8px;max-height:min(56vh,480px)}
 .s-group{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:10px 10px 6px}
 .s-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border-radius:12px;border:0;background:transparent;text-align:left;cursor:pointer}
 .s-item .ico{font-size:18px;color:var(--ink-3);flex:none}
 .s-item b{display:block;font-weight:600}
 .s-item small{display:block;color:var(--ink-3);font-size:13px}
-.s-item[aria-selected="true"]{background:var(--accent-soft)}
+.s-item{position:relative}
 .s-empty{padding:28px;text-align:center;color:var(--ink-3)}
 .help-head{display:flex;align-items:center;gap:12px;padding:16px 16px 12px 20px}
 .help-head div{flex:1}
@@ -688,7 +720,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
   @starting-style{.view{transform:none} .dlg{transform:none} .toast{transform:none} .more-pop{transform:none}}
   .sheet{transition:opacity .2s;transform:none;opacity:0;visibility:hidden}
   .sheet.show{opacity:1;visibility:visible}
-  .nav-pill,.theme-sw .knob,.squeeze i,.progress i,.box-track i,.st-bar i,.week i,.bars i,.app{transition:none}
+  .nav-pill,.theme-sw>span,.squeeze i,.progress i,.box-track i,.st-bar i,.week i,.bars i,.app{transition:none}
   .xp-pop{display:none}
   .intro,.intro-video{transition:opacity .2s}
   .intro.out .intro-video{transform:none}
@@ -697,3 +729,5 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 }
 /* Móvil estrecho: solo el limón en la barra, para que quepan la búsqueda y los controles (como en Megalodon) */
 @media (max-width:420px){.top-brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (forced-colors:active){.s-item[aria-selected="true"]{outline:2px solid Highlight}}
+.s-head:has(#s-label:empty):has(#s-act:empty){display:none}

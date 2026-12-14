@@ -234,6 +234,28 @@ with sync_playwright() as p:
     page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("Enter")
     page.wait_for_timeout(150)
     check(page.locator("#search-dlg").is_hidden() and page.locator("#h-labs").inner_text() == "Pentest y cliente", "Enter lleva al lab del resultado (B2)")
+    page.keyboard.press("Control+k")
+    rec = page.locator("#s-results .s-item").first
+    check(page.locator("#s-results .s-group").first.inner_text().lower() == "recientes" and "kick-off" in rec.inner_text() and rec.locator(".s-tile").count() == 1, "lo último que abriste queda en «Recientes», con su baldosa")
+    check(page.evaluate("document.querySelector('#search-dlg .dlg').classList.contains('anchored')"), "en escritorio la tarjeta nace de la píldora de búsqueda")
+    sheet = page.evaluate("(() => { const s = document.getElementById('s-sheet'), r = document.getElementById('sr-0'); return [s.style.opacity, Math.round(parseFloat(s.style.height)) === r.offsetHeight] })()")
+    check(sheet == ["1", True], "una lámina marca la fila activa")
+    page.keyboard.press("Delete")
+    check(page.locator("#s-results .s-group").first.inner_text().lower() == "ir a" and page.evaluate("localStorage.getItem('lemonbyte-recent')") == "[]", "Supr quita el reciente")
+    page.fill("#s-input", "meet")
+    labs = page.evaluate("[...document.querySelectorAll('#s-results .s-item')].filter(b => b.querySelector('.t-lab')).map(b => b.querySelector('small').textContent.includes('bloqueado'))")
+    check(labs == sorted(labs) and "resultados" in page.locator("#s-label").inner_text(), f"los labs que puedes jugar salen antes que los bloqueados ({labs})")
+    page.fill("#s-input", "")
+    page.click("#s-x")
+    check(page.locator("#search-dlg").is_hidden(), "la ✕ con el campo vacío cierra la búsqueda")
+    page.evaluate("localStorage.setItem('lemonbyte-recent', JSON.stringify(['g:profile', 'u:zz-9', 42, 'i:<img>']))")
+    page.keyboard.press("Control+k")
+    check(page.locator("#s-results .s-item").first.locator("b").inner_text() == "Tu perfil" and page.locator("#s-results .s-rm").count() == 1, "recientes manipulados: lo desconocido se descarta")
+    page.click("#s-clear")
+    check(page.locator("#s-restore").is_visible() and page.evaluate("localStorage.getItem('lemonbyte-recent')") == "[]", "«Borrar recientes» los vacía y ofrece «Restaurar»")
+    page.click("#s-restore")
+    check(page.locator("#s-results .s-item").first.locator("b").inner_text() == "Tu perfil", "«Restaurar» los devuelve")
+    page.keyboard.press("Escape")
 
     print("== Centro de ayuda")
     page.locator("body").press("?")
@@ -259,17 +281,18 @@ with sync_playwright() as p:
     page.hover("#theme")
     page.wait_for_timeout(400)  # que acaben los hover del botón anterior: aquí solo cuentan las del tema
     dark = page.get_attribute("#theme", "aria-checked")
-    page.click("#theme")
+    page.focus("#theme"); page.keyboard.press("Enter")  # con el teclado no hay gota: el fundido de siempre
     check(page.get_attribute("#theme", "aria-checked") != dark, "el interruptor de tema cambia")
+    check(page.locator(".fx-drop").count() == 0, "con el teclado no cae la gota (lo que se repite no se anima)")
     fundido = page.evaluate("""(() => { const t = document.getAnimations().filter(a => a.transitionProperty);
       const col = t.filter(a => /color|background|border|shadow|fill|stroke/.test(a.transitionProperty) && !a.effect.target.classList.contains('knob'));
       return { n: col.length, dur: [...new Set(col.map(a => a.effect.getTiming().duration))], start: [...new Set(col.map(a => a.startTime))],
-               knob: t.some(a => a.transitionProperty === 'transform' && a.effect.target.classList.contains('knob')),
+               knob: t.some(a => a.transitionProperty === 'transform' && a.effect.target.matches('.ts-sun, .ts-moon')),
                body: col.some(a => a.effect.target === document.body), bar: col.some(a => a.effect.target.classList.contains('top')) }; })()""")
     check(fundido["n"] > 100 and fundido["dur"] == [320] and len(fundido["start"]) == 1,
           f"el tema funde entero a la vez: {fundido['n']} transiciones de color, misma duración {fundido['dur']} y mismo arranque")
     check(fundido["body"] and fundido["bar"], "el fondo y la barra de cristal funden con el resto (sin cajas a medio color)")
-    check(fundido["knob"], "la bola del interruptor se desliza")
+    check(fundido["knob"], "la luna y el sol giran al cambiar")
     page.wait_for_timeout(500)
     resto = page.evaluate("""(() => {
       const num = (v) => (String(v).match(/-?[\\d.]+/g) || []).map(Number);
@@ -281,6 +304,13 @@ with sync_playwright() as p:
     page.click('[data-acc="verde"]')
     page.reload()
     check(page.evaluate("document.documentElement.dataset.accent") == "verde" and page.get_attribute("#theme", "aria-checked") != dark, "tema y acento se recuerdan")
+    before = page.evaluate("document.documentElement.dataset.theme")
+    page.click("#theme"); page.wait_for_timeout(120)
+    check(page.locator(".fx-drop").count() == 1 and page.evaluate("document.documentElement.dataset.theme") == before, "con el ratón cae una gota sobre el botón antes de cambiar el tema")
+    page.click("#theme")  # un segundo clic mientras cae no hace nada
+    page.wait_for_timeout(1500)
+    check(page.evaluate("document.documentElement.dataset.theme") != before and page.locator(".fx-drop, .fx-ring").count() == 0 and not page.evaluate("document.documentElement.classList.contains('fx-vt')"), "la gota abre el tema nuevo y no deja rastro")
+    check(page.evaluate("localStorage.getItem('lemonbyte-theme')") != before, "el tema elegido con la gota también se recuerda")
 
     print("== Datos corruptos y migración")
     page.evaluate(f"localStorage.setItem('{KEY}', '{{\"xp\":\"<img src=x>\",\"units\":{{\"a0-1\":{{\"user\":1}}}}}}')")
