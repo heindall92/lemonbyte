@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.7.2 · 2026-12-14 · Pin UI: plan de hoy y pestañas líquidas
+
+- **Plan de hoy** en la portada, adaptado de la Task Card de [Pin UI](https://www.pinui.xyz/components/task-card) (MIT). Sustituye a «Meta diaria»: repasa lo pendiente, termina un laboratorio y llega a la meta diaria. Las tareas cuelgan de un árbol de conectores y **se marcan solas** con lo que haces (nunca a mano, así que no se puede marcar algo que no has hecho). Al volver de un lab, lo recién hecho se rellena y la marca se dibuja. Cada fila lleva a su tarea. El repaso solo aparece cuando ya hay expresiones vistas. La barra de progreso pasa a amarillo cuando lo completas, porque eso sí se gana.
+- **Estado vacío** (heurística 8): sin XP esta semana, una frase en lugar de siete barras a cero.
+- **Pestañas líquidas** en el centro de ayuda, adaptadas de las Liquid Tabs de [Pin UI](https://www.pinui.xyz/components/liquid-tabs) (MIT): la pestaña activa y el contenido son una sola forma (filtro *goo*), como la pestaña de una carpeta. Con el ratón se desliza a la siguiente y el contenido entra por ese lado; con el teclado se coloca sin animar. Con alto contraste de Windows se marca con un contorno.
+- **La ayuda y el glosario se buscan con Ctrl K** (heurística 10): «leitner» encuentra «Repaso espaciado», lo abre en el glosario y lo resalta; «atajos» abre la pestaña Atajos.
+- **El amarillo, solo para lo que se gana** (decisión de Yoandy sobre la evaluación heurística): las ondas de «Siguiente laboratorio» y la pestaña activa de la barra inferior del móvil pasan al color de acento, y siguen al acento que elijas.
+- Pruebas: 1 prueba de motor nueva (43), 14 comprobaciones e2e nuevas (179 en total) y axe-core sin infracciones en 134 estados.
+
 ## 0.7.1 · 2026-12-14 · Pin UI: tema y búsqueda
 
 - **Interruptor de tema** adaptado del Theme Switch de [Pin UI](https://www.pinui.xyz/components/theme-switch) (MIT), como en Megalodon. Es un botón cuadrado: la luna y el sol giran un cuarto de vuelta. Con el ratón, una gota cae sobre el botón, deja una onda y el tema nuevo se abre en círculo desde ahí (View Transitions). Con el teclado, con «reducir movimiento» o en navegadores sin View Transitions, el fundido de siempre: lo que se repite no se anima.

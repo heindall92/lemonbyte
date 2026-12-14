@@ -78,10 +78,20 @@
             <p id="nc-en">Greetings · 8 expresiones</p>
             <div class="nc-words" id="nc-words" lang="en"></div>
           </article>
-          <article class="card goal-card">
-            <div class="gc-h"><h2>Meta diaria</h2><small id="goal-t">0 / 50 XP</small></div>
-            <div class="squeeze" aria-hidden="true"><i id="goal-bar"></i></div>
-            <div class="week" id="week" role="img" aria-label="XP de los últimos 7 días"></div>
+          <!-- Plan de hoy: la task card de Pin UI (MIT). Las tareas se marcan solas con lo que haces. -->
+          <article class="card plan-card" id="plan-card" aria-labelledby="h-plan">
+            <div class="pt-head"><h2 id="h-plan">{{i:list-checks}}Plan de hoy</h2><span class="pt-status" id="pt-status" data-s="todo">Por hacer</span></div>
+            <div class="pt-prog">
+              <span class="pt-count" id="pt-count">0/2</span>
+              <span class="pt-bar" id="pt-bar" role="progressbar" aria-labelledby="h-plan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span>
+              <small id="goal-t">0 / 50 XP</small>
+            </div>
+            <div class="pt-tree">
+              <svg class="pt-lines" id="pt-lines" aria-hidden="true"></svg>
+              <ul class="pt-list" id="pt-list"></ul>
+            </div>
+            <div class="week" id="week" role="img" aria-label="XP de los últimos 7 días" hidden></div>
+            <p class="pt-empty" id="pt-empty">Tu semana aparecerá aquí en cuanto ganes tus primeros XP.</p>
           </article>
           <article class="card review-card">
             <h2>{{i:refresh-cw}}Repaso</h2>
@@ -322,7 +332,9 @@
       <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v{{version}}</small></div>
       <button class="icon-btn press" type="button" data-close aria-label="Cerrar la ayuda">{{i:x}}</button>
     </div>
+    <svg class="sr-defs" aria-hidden="true" width="0" height="0"><defs><filter id="lt-goo-f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs></svg>
     <div class="tabs" role="tablist" aria-label="Secciones de la ayuda" id="help-tabs">
+      <div class="lt-goo instant" id="lt-goo" aria-hidden="true"><div class="lt-body"></div><div class="lt-blob" id="lt-blob"></div></div>
       <button role="tab" type="button" id="ht-guia" aria-controls="hp-guia" aria-selected="true">{{i:compass}}Guía</button>
       <button role="tab" type="button" id="ht-metodo" aria-controls="hp-metodo" aria-selected="false" tabindex="-1">{{i:calculator}}Método</button>
       <button role="tab" type="button" id="ht-labs" aria-controls="hp-labs" aria-selected="false" tabindex="-1">{{i:flask-conical}}Laboratorios</button>
@@ -415,7 +427,7 @@
           <li>Código y contenido de LemonByte: © Yoandy Ramírez Delgado, bajo GPLv2.</li>
           <li>Iconos <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC) y animaciones de iconos de AnimateIcons (MIT).</li>
           <li>Fuentes Mona Sans y JetBrains Mono, bajo SIL Open Font License 1.1.</li>
-          <li>Interruptor de tema y buscador adaptados de <a href="https://github.com/shadcn-labs/Pin-UI" target="_blank" rel="noopener noreferrer">Pin UI</a> (MIT, © Rachit Thakur), sin React.</li>
+          <li>Interruptor de tema, buscador, plan de hoy y pestañas de la ayuda adaptados de <a href="https://github.com/shadcn-labs/Pin-UI" target="_blank" rel="noopener noreferrer">Pin UI</a> (MIT, © Rachit Thakur), sin React.</li>
         </ul>
         <h3>Laboratorios del autor</h3>
         <div class="eco" id="eco-labs"></div>

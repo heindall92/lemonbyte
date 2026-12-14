@@ -228,10 +228,11 @@ function renderHome() {
   $('nc-title').textContent = nu.es;
   $('nc-en').textContent = nu.boss ? `${nu.en} · ${KINDS.jefe.d}` : `${nu.en} · ${nu.items.length} expresiones`;
   $('nc-words').innerHTML = nu.boss ? '' : nu.items.slice(0, 5).map((it) => `<span>${esc(it[0])}</span>`).join('');
-  const dxp = S.daily.day === today() ? S.daily.xp : 0;
-  $('goal-bar').style.setProperty('--v', Math.min(1, dxp / E.DAILY_GOAL));
-  $('goal-t').textContent = dxp >= E.DAILY_GOAL ? `${dxp} XP · meta cumplida` : `${dxp} / ${E.DAILY_GOAL} XP`;
+  renderPlan();
   const days = E.lastDays(S, today(), 7), max = Math.max(E.DAILY_GOAL, ...days.map((d) => d.xp));
+  // Estado vacío (heurística 8): sin XP esta semana, una frase en vez de siete barras a cero
+  const anyXp = days.some((d) => d.xp);
+  $('week').hidden = !anyXp; $('pt-empty').hidden = anyXp;
   const wd = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
   $('week').innerHTML = days.map((d, i) => `<div><i class="${d.xp ? 'on' : ''}${i === 6 ? ' today' : ''}" style="--h:${(d.xp / max).toFixed(3)}" title="${d.day}: ${d.xp} XP"></i><span>${wd[new Date(d.day + 'T12:00:00').getDay()]}</span></div>`).join('');
   $('week').setAttribute('aria-label', 'XP de los últimos 7 días: ' + days.map((d) => d.xp).join(', '));
@@ -243,6 +244,50 @@ function renderHome() {
   $('matrix-home').innerHTML = matrixHtml(false);
   $('matrix-home').setAttribute('aria-label', `Mapa de los 100 laboratorios: ${users} con user flag y ${roots} con root flag`);
 }
+
+/* ═══ Plan de hoy: la task card de Pin UI (MIT, © Rachit Thakur), en vanilla ═══
+   Las tareas salen de E.dayPlan y se marcan solas. El árbol de conectores es un SVG con la
+   geometría fija de las filas; al marcarse una tarea su círculo se rellena y la marca se dibuja
+   (solo transform, opacity y stroke-dashoffset). Lo que ya estaba hecho al cargar aparece hecho. */
+const PT_ROW = 52, PT_X = 9, PT_R = 8;
+let planSeen = null;
+function renderPlan() {
+  const p = E.dayPlan(S, today()), nu = E.UNIT_BY_ID[p.tasks.find((t) => t.id === 'lab').unit];
+  const info = {
+    review: (t) => [t.done ? 'Repaso al día' : 'Repasa lo pendiente', t.done ? 'No queda nada para hoy' : `${t.due} ${t.due === 1 ? 'expresión espera' : 'expresiones esperan'}`],
+    lab: (t) => [t.done ? (t.labs === 1 ? 'Un laboratorio hecho' : `${t.labs} laboratorios hechos`) : 'Termina un laboratorio', t.done ? 'Puedes seguir con otro' : `Siguiente: ${nu.es}`],
+    goal: (t) => [t.done ? 'Meta diaria cumplida' : 'Llega a la meta diaria', `${t.xp} / ${t.goal} XP`],
+  };
+  const prev = planSeen; planSeen = Object.fromEntries(p.tasks.map((t) => [t.id, t.done]));
+  const fresh = (t) => t.done && prev && prev[t.id] === false && !reduce.matches;
+  $('pt-list').innerHTML = p.tasks.map((t, i) => {
+    const [h, d] = info[t.id](t);
+    return `<li><button type="button" class="pt-row press" data-task="${t.id}" data-done="${fresh(t) ? 'false' : t.done}" aria-label="${esc(h)}: ${esc(d)}. ${t.done ? 'Hecho' : 'Pendiente'}">
+      <svg class="pt-check" viewBox="0 0 20 20" aria-hidden="true"><circle class="pt-ring" cx="10" cy="10" r="8.9"/><circle class="pt-fill" cx="10" cy="10" r="9.6"/><path class="pt-tick" d="M6.3 10.2l2.45 2.45 5-5.1" pathLength="1"/></svg>
+      <span class="pt-t"><b>${esc(h)}</b><small>${esc(d)}</small></span>${I('chevron-right')}</button></li>`;
+  }).join('');
+  // Árbol: un tronco que baja y se curva hasta la última fila y una rama a cada casilla
+  const n = p.tasks.length, ys = p.tasks.map((_, i) => i * PT_ROW + PT_ROW / 2), yl = ys[n - 1], reach = 22;
+  const svg = $('pt-lines');
+  svg.setAttribute('viewBox', `0 0 ${reach + 2} ${yl + 1}`); svg.style.height = yl + 1 + 'px'; svg.style.width = reach + 2 + 'px';
+  svg.innerHTML = `<path d="M${PT_X} 0V${yl - PT_R}A${PT_R} ${PT_R} 0 0 0 ${PT_X + PT_R} ${yl}H${reach}"/>${ys.slice(0, -1).map((y) => `<path d="M${PT_X} ${y}H${reach}"/>`).join('')}`;
+  const pct = Math.round((p.done / p.total) * 100);
+  $('pt-count').textContent = `${p.done}/${p.total}`;
+  $('pt-bar').setAttribute('aria-valuenow', pct);
+  $('pt-bar').setAttribute('aria-valuetext', `${p.done} de ${p.total} tareas hechas`);
+  $('pt-bar').style.setProperty('--v', (p.done / p.total).toFixed(3));
+  $('pt-bar').dataset.done = p.status === 'done';
+  const st = $('pt-status'); st.dataset.s = p.status; st.textContent = { todo: 'Por hacer', doing: 'En curso', done: 'Hecho' }[p.status];
+  $('goal-t').textContent = p.xp >= E.DAILY_GOAL ? `${p.xp} XP · meta cumplida` : `${p.xp} / ${E.DAILY_GOAL} XP`;
+  // Lo recién hecho se marca un instante después de pintar, para que se vea el relleno y la marca
+  const news = [...$('pt-list').querySelectorAll('.pt-row[data-done="false"]')].filter((b) => planSeen[b.dataset.task]);
+  if (news.length) requestAnimationFrame(() => requestAnimationFrame(() => news.forEach((b, i) => setTimeout(() => { b.dataset.done = 'true'; }, 120 + i * 90))));
+}
+$('pt-list').addEventListener('click', (e) => {
+  const b = e.target.closest('.pt-row'); if (!b) return;
+  if (b.dataset.task === 'review') return startReview();
+  startUnit(E.nextUnit(S).id);
+});
 
 /* ═══ Laboratorios ═══ */
 function renderLabs() {
@@ -623,7 +668,21 @@ function sEntry(id) {
     if (it.annex) { const u = E.ANNEX_BY_ID[it.unit]; return { id, annex: it.unit, item: it, tile: 'ax', icon: 'volume-2', t: it.en, en: true, d: `${it.es} · Anexo · ${u.es}`, k: 'Expresión' }; }
     const u = E.UNIT_BY_ID[it.unit]; return { id, unit: it.unit, item: it, tile: 'ex', icon: 'volume-2', t: it.en, en: true, d: `${it.es} · ${u.level} · ${u.es}`, k: 'Expresión' };
   }
+  if (k === 'h') {
+    const [tab, n] = v.split(':'), b = HELP_TABS.includes(tab) && $('ht-' + tab);
+    if (!b) return null;
+    if (n === undefined) return { id, help: tab, tile: 'help', icon: 'life-buoy', t: b.textContent.trim(), d: 'Centro de ayuda', k: 'Ayuda' };
+    const dt = $('hp-glosario').querySelectorAll('dt')[+n];
+    return dt && tab === 'glosario' && /^\d+$/.test(n) ? { id, help: tab, term: +n, tile: 'help', icon: 'book-a', t: dt.textContent, d: dt.nextElementSibling.textContent, k: 'Glosario' } : null;
+  }
   return null;
+}
+/** La ayuda y el glosario también se buscan con Ctrl K (heurística 10). */
+function searchHelp(q) {
+  const t = E.fold(q), hit = (x) => E.fold(x).includes(t);
+  const tabs = HELP_TABS.filter((h) => hit($('ht-' + h).textContent)).map((h) => sEntry('h:' + h));
+  const terms = [...$('hp-glosario').querySelectorAll('dt')].map((dt, i) => (hit(dt.textContent) || hit(dt.nextElementSibling.textContent) ? sEntry('h:glosario:' + i) : null)).filter(Boolean);
+  return [...tabs, ...terms].slice(0, 6);
 }
 let sSel = 0, sList = [], sMode = '', sCleared = null, sSheetOn = false, sRecN = 0;
 function renderSearch(stagger) {
@@ -640,7 +699,7 @@ function renderSearch(stagger) {
     const r = E.search(q);
     // Lo que ya puedes practicar va antes que lo bloqueado (heurística 6: reconocer antes que recordar)
     const units = r.units.map((u) => sEntry('u:' + u.id)).sort((a, b) => a.locked - b.locked);
-    groups = [['Laboratorios', units], ['Anexo', r.annex.map((u) => sEntry('a:' + u.id))], ['Expresiones', r.items.map((it) => sEntry('i:' + it.key))]].filter((g) => g[1].length);
+    groups = [['Laboratorios', units], ['Anexo', r.annex.map((u) => sEntry('a:' + u.id))], ['Expresiones', r.items.map((it) => sEntry('i:' + it.key))], ['Ayuda', searchHelp(q)]].filter((g) => g[1].length);
   }
   sList = groups.flatMap((g) => g[1]);
   const n = sList.length;
@@ -669,6 +728,11 @@ function pickSearch(i) {
   setRecents([r.id, ...recents().filter((x) => x !== r.id)]);
   closeSearch();
   if (r.go) return go(r.go);
+  if (r.help) {
+    openHelp(r.help);
+    if (r.term !== undefined) { const dt = $('hp-glosario').querySelectorAll('dt')[r.term]; dt.scrollIntoView({ block: 'center' }); dt.classList.add('hit'); setTimeout(() => dt.classList.remove('hit'), 1600); }
+    return;
+  }
   if (r.item) say(r.item.en);
   if (r.annex) { axSel = E.ANNEX_BY_ID[r.annex].ai; pref.set('lemonbyte-annex', r.annex); go('annex'); return; }
   const u = E.UNIT_BY_ID[r.unit];
@@ -765,22 +829,40 @@ function fillHelp() {
   $('eco').innerHTML = ECO.map(eco).join('');
 }
 const HELP_TABS = ['guia', 'metodo', 'labs', 'atajos', 'glosario', 'perfil', 'acerca'];
-function helpTab(name, focus) {
+let helpOn = 'guia';
+/** La pestaña líquida se desliza bajo la activa. Con teclado, al abrir o con «reducir movimiento», se coloca sin animar. */
+function placeBlob(animate) {
+  const b = $('ht-' + helpOn), goo = $('lt-goo'), tabs = $('help-tabs');
+  if (!b.offsetWidth) return;
+  goo.classList.toggle('instant', !animate || reduce.matches);
+  goo.style.width = tabs.scrollWidth + 'px';
+  $('lt-blob').style.setProperty('--x', b.offsetLeft + 'px');
+  $('lt-blob').style.width = b.offsetWidth + 'px';
+}
+function helpTab(name, focus, animate) {
+  const dir = HELP_TABS.indexOf(name) - HELP_TABS.indexOf(helpOn);
+  helpOn = name;
   HELP_TABS.forEach((t) => {
     const on = t === name, b = $('ht-' + t);
     b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('hp-' + t).hidden = !on;
     if (on && focus) b.focus();
+    if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
+  placeBlob(animate);
+  // El contenido entra por el lado hacia el que vas, con un desenfoque breve (solo con puntero)
+  if (animate && dir && !reduce.matches) $('hp-' + name).animate({ opacity: [0, 1], transform: [`translateX(${Math.sign(dir) * 14}px)`, 'none'], filter: ['blur(3px)', 'blur(0)'] }, { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' });
 }
 HELP_TABS.forEach((t, i) => {
   const b = $('ht-' + t);
-  b.addEventListener('click', () => helpTab(t));
+  b.addEventListener('click', (e) => helpTab(t, false, e.detail > 0));
   b.addEventListener('keydown', (e) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (d) { e.preventDefault(); helpTab(HELP_TABS[(i + d + HELP_TABS.length) % HELP_TABS.length], true); }
   });
 });
-function openHelp(tab = 'guia') { helpTab(tab); openDialog('help-dlg'); }
+let ltW = 0; // solo si cambia el ancho (girar el móvil, redimensionar): si no, cortaría el deslizamiento
+new ResizeObserver(() => { const w = $('help-tabs').clientWidth; if (w !== ltW) { ltW = w; placeBlob(false); } }).observe($('help-tabs'));
+function openHelp(tab = 'guia') { helpTab(tab); openDialog('help-dlg'); placeBlob(false); }
 $('copy-mail').addEventListener('click', async () => {
   const mail = $('mail').textContent;
   let ok = false;

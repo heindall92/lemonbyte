@@ -99,7 +99,7 @@ def states(page, mobile):
     page.keyboard.press("Escape")
     page.click("#open-help")
     for t in ["guia", "metodo", "labs", "atajos", "glosario", "perfil", "acerca"]:
-        page.click(f"#ht-{t}"); yield f"ayuda/{t}"
+        page.click(f"#ht-{t}"); page.wait_for_timeout(350); yield f"ayuda/{t}"  # el panel entra con un fundido breve
     page.keyboard.press("Escape")
 
 

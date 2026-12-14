@@ -327,6 +327,18 @@ function build(LEVELS, ANNEX = { units: [] }) {
     for (const d of past) { run = d.xp ? run + 1 : 0; best = Math.max(best, run); }
     return { days, weeks, active: past.filter((d) => d.xp).length, total: past.reduce((n, d) => n + d.xp, 0), goalDays: past.filter((d) => d.xp >= DAILY_GOAL).length, best };
   }
+  /** Plan de hoy (la task card de la portada): tareas que se marcan solas con lo que haces, nunca a mano.
+   *  El repaso solo aparece cuando ya hay expresiones vistas; antes no hay nada que repasar. */
+  function dayPlan(S, today) {
+    const d = S.daily.day === today ? S.daily : { xp: 0, labs: 0 };
+    const due = dueItems(S, today).length, nu = nextUnit(S);
+    const tasks = [];
+    if (Object.keys(S.items).length) tasks.push({ id: 'review', done: due === 0, due });
+    tasks.push({ id: 'lab', done: d.labs > 0, labs: d.labs, unit: nu.id });
+    tasks.push({ id: 'goal', done: d.xp >= DAILY_GOAL, xp: d.xp, goal: DAILY_GOAL });
+    const done = tasks.filter((t) => t.done).length;
+    return { tasks, done, total: tasks.length, xp: d.xp, status: done === tasks.length ? 'done' : done || d.xp ? 'doing' : 'todo' };
+  }
   /** Resumen del perfil: lo conseguido en todo el curso, en números. */
   function summary(S, today) {
     const st = UNITS.map((u) => unitState(S, u.id)), open = maxOpenLevel(S);
@@ -342,7 +354,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
   return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, AUDIO_TYPES, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
-    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary };
+    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary, dayPlan };
 }
 
 /* ── Perfil: nombre y rol de quien usa la app. Se guarda solo en su navegador y nunca se sincroniza. ── */
