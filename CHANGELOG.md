@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.8.2 · 2026-12-14 · C1 general: el itinerario general, completo
+
+- **C1 general: «Matices y cultura»**. Son 5 labs nuevos con frases propias en el sitio de Presentar a dirección, Phrasal verbs técnicos, Regulación europea, Gobierno de la IA y Redactar políticas: Argumentar por escrito, Phrasal verbs del día a día, Sociedad y política, Ciencia y ética, y Expresiones idiomáticas.
+- Con esto el itinerario general queda completo: 25 labs propios sustituyen a los de IT del B1, el B2 y el C1.
+
 ## 0.8.1 · 2026-12-14 · B2 general
 
 - **B2 general: «Opinar y contar»**. Son 13 labs nuevos con frases propias en el sitio de los de pentest y GRC: Debatir la actualidad, Relaciones personales, La ley y el delito, Salud y bienestar, Dinero y ahorro, Contar anécdotas, Naturaleza y animales, Vivir en otro país, La tecnología en tu día a día, Cambios en la vida, Salir por ahí, Ganarse la vida y Lo inexplicable. Los temas siguen el temario habitual de un B2; las frases son nuevas.
