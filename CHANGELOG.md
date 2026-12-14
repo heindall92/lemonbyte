@@ -3,6 +3,7 @@
 ## 0.7.3 · 2026-12-14 · Prueba del móvil estable
 
 - La prueba del color de la pestaña activa del móvil medía el color a mitad de su transición de 0,2 s y fallaba en la CI de `main`. Ahora espera a que la transición termine. La app no cambia.
+- Las esperas de las pruebas ya no usan `wait_for_function`: en Playwright 1.56, el de la CI, sondea con `eval` y la CSP de la app (sin `'unsafe-eval'`) lo bloquea. Ahora sondean con `evaluate`. Comprobado con Playwright 1.56 en local.
 
 ## 0.7.2 · 2026-12-14 · Pin UI: plan de hoy y pestañas líquidas
 
