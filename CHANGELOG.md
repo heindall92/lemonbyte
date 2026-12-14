@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.7.3 · 2026-12-14 · Prueba del móvil estable
+
+- La prueba del color de la pestaña activa del móvil medía el color a mitad de su transición de 0,2 s y fallaba en la CI de `main`. Ahora espera a que la transición termine. La app no cambia.
+
 ## 0.7.2 · 2026-12-14 · Pin UI: plan de hoy y pestañas líquidas
 
 - **Plan de hoy** en la portada, adaptado de la Task Card de [Pin UI](https://www.pinui.xyz/components/task-card) (MIT). Sustituye a «Meta diaria»: repasa lo pendiente, termina un laboratorio y llega a la meta diaria. Las tareas cuelgan de un árbol de conectores y **se marcan solas** con lo que haces (nunca a mano, así que no se puede marcar algo que no has hecho). Al volver de un lab, lo recién hecho se rellena y la marca se dibuja. Cada fila lleva a su tarea. El repaso solo aparece cuando ya hay expresiones vistas. La barra de progreso pasa a amarillo cuando lo completas, porque eso sí se gana.

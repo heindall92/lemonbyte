@@ -542,6 +542,8 @@ with sync_playwright() as p:
     m.goto(APP)
     check(m.evaluate("document.documentElement.scrollWidth - innerWidth") == 0, "sin scroll horizontal en el inicio")
     check(m.locator(".side").is_hidden() and m.locator(".bottom").is_visible(), "en móvil: sin lateral y con barra inferior")
+    # el color de la pestaña tiene una transición de 0,2 s: se espera a que termine antes de medir
+    m.wait_for_function("(() => { const a = document.querySelector('.bottom [aria-current=page]'); return a && !a.getAnimations().length; })()", timeout=3000)
     tab = m.evaluate("(() => { const a = document.querySelector('.bottom [aria-current=page]'), d = document.createElement('i'); d.style.color = 'var(--accent)'; document.body.append(d); const r = [getComputedStyle(a).color, getComputedStyle(d).color]; d.remove(); return r; })()")
     check(tab[0] == tab[1], f"la pestaña activa del móvil va en el color de acento, no en amarillo {tab}")
     m.click("#more-btn")
