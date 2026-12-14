@@ -270,7 +270,8 @@ h2{font-size:18px;letter-spacing:-.025em;margin:0}
 .matrix.big .cell.boss{width:48px}
 .matrix.big .mx-cells{gap:6px}
 a.cell,button.cell{border:0;padding:0;cursor:pointer}
-a.cell:hover,button.cell:hover{transform:scale(1.15)}
+a.cell,button.cell{transition:transform .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){a.cell:hover,button.cell:hover{transform:scale(1.15)}}
 .legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-3)}
 .legend-row span{display:inline-flex;align-items:center;gap:6px}
 .lg{width:12px;height:12px;border-radius:3px;background:var(--fill-2)}
@@ -383,6 +384,7 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
 .l-top{display:flex;align-items:center;gap:12px}
 .progress{flex:1;height:14px;border-radius:14px;background:var(--fill-2);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:14px;background:linear-gradient(90deg,var(--accent),color-mix(in oklab,var(--accent) 70%,var(--zest)));transform-origin:left;transform:scaleX(var(--v,0));transition:transform .5s var(--ease-drawer)}
+.l-count{font:700 13px var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .combo{min-width:58px;text-align:right;font:800 14px var(--mono)}
 .combo:not(:empty){display:inline-block;padding:3px 8px;border-radius:999px;background:var(--zest);color:var(--zest-ink)}
 .l-title{display:flex;align-items:center;gap:10px}
@@ -624,7 +626,7 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .main-col{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .top{margin:10px 0 0;gap:6px;padding:0 8px 0 12px}
   .top-brand{display:inline-flex}
-  .search-btn{min-width:0;padding:0 10px}
+  .search-btn{flex:none;min-width:0;width:38px;padding:0;justify-content:center}
   .search-btn span,.search-btn kbd{display:none}
   .top-stats{margin-left:auto}
   .stat-chip.fire{display:none}
@@ -693,3 +695,5 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:none!important}
   .lab:hover:not(:disabled){transform:none}
 }
+/* Móvil estrecho: solo el limón en la barra, para que quepan la búsqueda y los controles (como en Megalodon) */
+@media (max-width:420px){.top-brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

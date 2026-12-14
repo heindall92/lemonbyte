@@ -273,7 +273,8 @@ h2{font-size:18px;letter-spacing:-.025em;margin:0}
 .matrix.big .cell.boss{width:48px}
 .matrix.big .mx-cells{gap:6px}
 a.cell,button.cell{border:0;padding:0;cursor:pointer}
-a.cell:hover,button.cell:hover{transform:scale(1.15)}
+a.cell,button.cell{transition:transform .16s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){a.cell:hover,button.cell:hover{transform:scale(1.15)}}
 .legend-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px;color:var(--ink-3)}
 .legend-row span{display:inline-flex;align-items:center;gap:6px}
 .lg{width:12px;height:12px;border-radius:3px;background:var(--fill-2)}
@@ -386,6 +387,7 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
 .l-top{display:flex;align-items:center;gap:12px}
 .progress{flex:1;height:14px;border-radius:14px;background:var(--fill-2);overflow:hidden}
 .progress i{display:block;height:100%;border-radius:14px;background:linear-gradient(90deg,var(--accent),color-mix(in oklab,var(--accent) 70%,var(--zest)));transform-origin:left;transform:scaleX(var(--v,0));transition:transform .5s var(--ease-drawer)}
+.l-count{font:700 13px var(--mono);color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .combo{min-width:58px;text-align:right;font:800 14px var(--mono)}
 .combo:not(:empty){display:inline-block;padding:3px 8px;border-radius:999px;background:var(--zest);color:var(--zest-ink)}
 .l-title{display:flex;align-items:center;gap:10px}
@@ -627,7 +629,7 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .main-col{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .top{margin:10px 0 0;gap:6px;padding:0 8px 0 12px}
   .top-brand{display:inline-flex}
-  .search-btn{min-width:0;padding:0 10px}
+  .search-btn{flex:none;min-width:0;width:38px;padding:0;justify-content:center}
   .search-btn span,.search-btn kbd{display:none}
   .top-stats{margin-left:auto}
   .stat-chip.fire{display:none}
@@ -696,6 +698,8 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:none!important}
   .lab:hover:not(:disabled){transform:none}
 }
+/* Móvil estrecho: solo el limón en la barra, para que quepan la búsqueda y los controles (como en Megalodon) */
+@media (max-width:420px){.top-brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 </style>
 
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -905,6 +909,7 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
           <div class="l-top">
             <button class="icon-btn press" id="quit" type="button" aria-label="Salir del laboratorio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             <div class="progress" role="progressbar" aria-label="Progreso del laboratorio" aria-valuemin="0" aria-valuemax="100" id="l-prog"><i id="l-bar"></i></div>
+            <span class="l-count" id="l-count" aria-hidden="true"></span>
             <span class="combo" id="combo" aria-live="polite"></span>
           </div>
           <div class="l-title"><span class="tier-tag" id="l-tier">Fácil</span><h1 id="l-name">Saludos</h1></div>
@@ -3271,6 +3276,8 @@ function setProgress() {
   const v = Math.min(1, L.ok / L.total);
   $('l-bar').style.setProperty('--v', v);
   $('l-prog').setAttribute('aria-valuenow', Math.round(v * 100));
+  $('l-prog').setAttribute('aria-valuetext', `${Math.min(L.ok, L.total)} de ${L.total} ejercicios`);
+  $('l-count').textContent = `${Math.min(L.ok, L.total)}/${L.total}`;
   $('combo').textContent = L.combo >= 3 ? `×${L.combo}` : '';
 }
 const KIND_TXT = { meaning: '¿Qué significa?', reverse: '¿Cómo se dice en inglés?', listen: 'Escucha y elige lo que oyes', gap: 'Completa la frase', build: 'Traduce ordenando las palabras', type: 'Escríbelo en inglés', dictation: 'Dictado: escribe la frase que oyes', listenbuild: 'Ordena lo que oyes' };
@@ -3608,12 +3615,19 @@ $('pf-form').addEventListener('submit', (e) => {
   if (saveProfile({ name: $('pf-in-name').value, role })) { pref.set('lemonbyte-after-welcome', 'saved'); location.reload(); return; }
   renderProfile(); toast(`${I('check')}Perfil guardado en este navegador`);
 });
-$('pf-clear').addEventListener('click', () => openDialog('confirm-dlg'));
-$('cf-ok').addEventListener('click', () => {
-  closeDialog('confirm-dlg');
+/** Confirmación para lo que no se puede deshacer: el botón de confirmar es el peligroso y el foco empieza en «Cancelar». */
+let onConfirm = null;
+function confirmDo({ title, text, ok, icon }, fn) {
+  $('cf-h').textContent = title; $('cf-p').textContent = text;
+  $('cf-ok').innerHTML = `${I(icon)}${esc(ok)}`;
+  onConfirm = fn;
+  openDialog('confirm-dlg');
+}
+$('cf-ok').addEventListener('click', () => { const fn = onConfirm; onConfirm = null; closeDialog('confirm-dlg'); if (fn) fn(); });
+$('pf-clear').addEventListener('click', () => confirmDo({ title: '¿Vaciar tu perfil?', text: 'Se borran tu nombre y tu rol de este navegador. Tus labs, flags, XP e insignias se mantienen. Los ejercicios volverán a usar «Alex».', ok: 'Sí, vaciar', icon: 'eraser' }, () => {
   if (saveProfile({ name: '', role: '' })) { pref.set('lemonbyte-after-welcome', 'cleared'); location.reload(); return; }
   renderProfile(); toast(`${I('eraser')}Perfil vaciado. Tu progreso sigue intacto.`);
-});
+}));
 function profileUI() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role];
   $('pf-name').textContent = n ? `Hola, ${n}` : 'Tu perfil';
@@ -3750,15 +3764,21 @@ $('open-search').addEventListener('click', openSearch);
 $('open-help').addEventListener('click', () => openHelp());
 $('s-next').addEventListener('click', next);
 const leave = () => go(L && L.mode === 'annex' ? 'annex' : 'labs');
-$('quit').addEventListener('click', () => { hush(); leave(); });
+/** Salir a mitad de un lab pierde el intento: si ya has respondido algo, se pide confirmación (heurística 5 de Nielsen). */
+function askQuit() {
+  if (!L || !(L.i > 0 || L.answered)) { hush(); leave(); return; }
+  const what = L.mode === 'review' ? 'este repaso' : L.mode === 'placement' ? 'la prueba de nivel' : L.mode === 'annex' ? 'esta práctica' : 'este laboratorio';
+  confirmDo({ title: `¿Salir de ${what}?`, text: `Llevas ${L.ok} de ${L.total} ejercicios. Si sales ahora, pierdes este intento: no suma XP ni flags. Lo que ya está en tu repaso se queda.`, ok: 'Salir', icon: 'x' }, () => { hush(); leave(); });
+}
+$('quit').addEventListener('click', askQuit);
 $('d-home').addEventListener('click', () => { if (L && L.unit) viewLevel = L.unit.li; leave(); });
 $('kbd-k').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
 document.addEventListener('keydown', (e) => {
   if (closeIntro) { if (e.key === 'Escape') { e.preventDefault(); closeIntro(); } else if (e.key === 'Tab') { e.preventDefault(); $('intro-skip').focus(); } return; }
   const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if ($('search-dlg').hidden) openSearch(); else closeDialog('search-dlg'); return; }
-  if (!$('search-dlg').hidden || !$('help-dlg').hidden || !$('welcome-dlg').hidden) return;
-  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') { hush(); leave(); } return; }
+  if (!$('search-dlg').hidden || !$('help-dlg').hidden || !$('welcome-dlg').hidden || !$('confirm-dlg').hidden) return; // con un diálogo abierto, las teclas son suyas
+  if (e.key === 'Escape') { closeMore(); if (view === 'lesson') askQuit(); return; }
   if (view === 'lesson' && L) {
     if ($('sheet').classList.contains('show')) { if (e.key === 'Enter' && document.activeElement !== $('s-next')) { e.preventDefault(); next(); } return; }
     if (/^[1-4]$/.test(e.key) && !typing) { const b = $('ex').querySelectorAll('.opt')[+e.key - 1]; if (b && !b.disabled) b.click(); }
