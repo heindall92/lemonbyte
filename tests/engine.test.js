@@ -477,3 +477,21 @@ test('perfil: el resumen cuenta flags, insignias, Anexo dominado y expresiones v
   const s = E.summary(S, D);
   assert.deepEqual([s.users, s.roots, s.annexDone, s.seen, s.badges], [1, 1, 1, 1, 1]);
 });
+
+test('plan de hoy: sin nada visto no hay repaso; las tareas se marcan solas con lo que haces', () => {
+  const S = E.fresh();
+  let p = E.dayPlan(S, D);
+  assert.deepEqual(p.tasks.map((t) => t.id), ['lab', 'goal'], 'sin expresiones vistas no hay nada que repasar');
+  assert.deepEqual([p.done, p.total, p.status, p.xp], [0, 2, 'todo', 0]);
+  assert.equal(p.tasks[0].unit, E.nextUnit(S).id);
+  E.srs(S, E.ITEMS[0].key, true, D);           // vuelve mañana: hoy no hay nada pendiente
+  E.grantXp(S, 20, D); S.daily.labs++;
+  p = E.dayPlan(S, D);
+  assert.deepEqual(p.tasks.map((t) => [t.id, t.done]), [['review', true], ['lab', true], ['goal', false]]);
+  assert.deepEqual([p.done, p.total, p.status, p.xp], [2, 3, 'doing', 20]);
+  E.grantXp(S, E.DAILY_GOAL, D);
+  assert.equal(E.dayPlan(S, D).status, 'done');
+  const m = E.dayPlan(S, E.addDays(D, 1));      // mañana empieza de cero y el repaso vuelve
+  assert.deepEqual(m.tasks.map((t) => [t.id, t.done]), [['review', false], ['lab', false], ['goal', false]]);
+  assert.deepEqual([m.tasks[0].due, m.status, m.xp], [1, 'todo', 0]);
+});

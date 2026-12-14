@@ -21,9 +21,10 @@
 ## 0.7.1 · Pin UI: tema y búsqueda ✔
 - [x] Interruptor de tema con gota y búsqueda con recientes, adaptados de Pin UI.
 
-## 0.7.2 · Pin UI: tareas y pestañas
-- [ ] Tarjetas de tarea (el plan del día) y pestañas líquidas.
-- [ ] Resto de pendientes de gravedad 1 de la evaluación heurística.
+## 0.7.2 · Pin UI: tareas y pestañas ✔
+- [x] Plan de hoy (task card) y pestañas líquidas en la ayuda.
+- [x] Resto de pendientes de gravedad 1: estado vacío de la semana y la ayuda en Ctrl K.
+- [x] Amarillo solo para lo que se gana: ondas y pestaña activa del móvil al color de acento.
 
 ## 0.8.0 · Inglés para todos
 - [ ] Contenido general en todos los niveles para estudiantes y otros roles; inglés de IT y ciberseguridad para quien trabaja o busca trabajo en IT.

@@ -25,8 +25,6 @@
   --r:22px; --side-w:256px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bottom{--tab-accent:#facc15;--tab-accent-soft:rgba(250,204,21,.13);--tab-accent-line:rgba(250,204,21,.28)}}
-:root[data-theme="dark"] .bottom{--tab-accent:#facc15;--tab-accent-soft:rgba(250,204,21,.13);--tab-accent-line:rgba(250,204,21,.28)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#08090c; --surface:#121419; --surface-2:#191c23; --surface-glass:rgba(18,20,25,.78);
   --fill:rgba(255,255,255,.06); --fill-2:rgba(255,255,255,.1);
@@ -87,6 +85,7 @@ a{color:inherit}
 .ico{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mono{font-family:var(--mono);letter-spacing:0}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr-defs{position:absolute;width:0;height:0;overflow:hidden}
 .skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:999px;font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
 kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:var(--fill);border:1px solid var(--line);color:var(--ink-2)}
@@ -234,7 +233,7 @@ h2{font-size:18px;letter-spacing:-.025em;margin:0}
 .next-card>:not(.ripples){position:relative;z-index:1}
 /* Ondas de limón: cinco anillos que nacen en la esquina superior derecha y se expanden hacia el texto,
    desvaneciéndose antes de llegar a él. Pausadas fuera de pantalla o con la pestaña oculta (ui.js). */
-.ripples{--ripple-r:340px;--ripple-period:7.5s;--ripple-alpha:.85;--ripple-ink:var(--zest-ring);position:absolute;z-index:0;pointer-events:none;width:calc(var(--ripple-r)*2);height:calc(var(--ripple-r)*2);left:calc(100% - var(--ripple-r));top:calc(var(--ripple-r)*-1);contain:strict;-webkit-mask-image:radial-gradient(closest-side,#000 42%,transparent 96%);mask-image:radial-gradient(closest-side,#000 42%,transparent 96%)}
+.ripples{--ripple-r:340px;--ripple-period:7.5s;--ripple-alpha:.85;--ripple-ink:var(--accent);position:absolute;z-index:0;pointer-events:none;width:calc(var(--ripple-r)*2);height:calc(var(--ripple-r)*2);left:calc(100% - var(--ripple-r));top:calc(var(--ripple-r)*-1);contain:strict;-webkit-mask-image:radial-gradient(closest-side,#000 42%,transparent 96%);mask-image:radial-gradient(closest-side,#000 42%,transparent 96%)}
 .ripple{position:absolute;inset:0;border-radius:9999px;border:3px solid var(--ripple-ink);background:radial-gradient(closest-side,transparent 72%,color-mix(in srgb,var(--ripple-ink) 14%,transparent) 100%);box-shadow:0 0 24px -2px color-mix(in srgb,var(--ripple-ink) 55%,transparent),inset 0 0 20px -4px color-mix(in srgb,var(--ripple-ink) 45%,transparent);opacity:0;transform:scale(.05);will-change:transform,opacity;backface-visibility:hidden;animation:ripple-out var(--ripple-period) cubic-bezier(.3,.55,.4,1) infinite both}
 .ripple:nth-child(2){animation-delay:calc(var(--ripple-period)*-.2)}
 .ripple:nth-child(3){animation-delay:calc(var(--ripple-period)*-.4)}
@@ -248,14 +247,46 @@ h2{font-size:18px;letter-spacing:-.025em;margin:0}
 .next-card p{margin:0;color:var(--ink-3)}
 .nc-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .nc-words span{padding:5px 10px;border-radius:999px;background:var(--surface-2);font-size:13.5px;font-weight:550}
-.squeeze{position:relative;height:16px;border-radius:16px;background:var(--fill);overflow:hidden}
-.squeeze i{position:absolute;inset:0;border-radius:16px;background:linear-gradient(90deg,var(--zest),color-mix(in oklab,var(--zest) 70%,#fff));transform-origin:left;transform:scaleX(var(--v,0));transition:transform .8s var(--ease-drawer)}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:96px;margin-top:18px}
 .week div{display:grid;gap:6px;justify-items:center;height:100%;align-content:end}
 .week i{display:block;width:100%;max-width:28px;border-radius:7px 7px 3px 3px;background:var(--fill-2);height:calc(6px + var(--h,0) * 62px);transition:height .6s var(--ease-drawer)}
 .week i.on{background:var(--zest)}
 .week i.today{box-shadow:0 0 0 2px var(--accent)}
 .week span{font:500 11px var(--mono);color:var(--ink-3)}
+/* Plan de hoy: task card de Pin UI (MIT, © Rachit Thakur). Tronco y ramas en SVG, casillas que se rellenan solas. */
+.plan-card{display:grid;gap:12px;align-content:start}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pt-head h2{display:flex;align-items:center;gap:8px}
+.pt-head h2 .ico{color:var(--accent)}
+.pt-status{font:600 12px var(--font);padding:4px 10px;border-radius:999px;background:var(--fill);color:var(--ink-2);white-space:nowrap;transition:background-color .3s var(--ease-out),color .3s var(--ease-out)}
+.pt-status[data-s="doing"]{background:var(--accent-soft);color:var(--accent)}
+.pt-status[data-s="done"]{background:var(--ok-soft);color:var(--ok)}
+.pt-prog{display:flex;align-items:center;gap:10px}
+.pt-count{font:600 12.5px var(--mono);color:var(--ink-2);min-width:2.6em}
+.pt-bar{position:relative;flex:1;height:8px;border-radius:8px;background:var(--fill);overflow:hidden}
+.pt-bar i{position:absolute;inset:0;border-radius:8px;background:var(--accent);transform-origin:left;transform:scaleX(var(--v,0));transition:transform .7s var(--ease-drawer),background-color .3s var(--ease-out)}
+.pt-bar[data-done="true"] i{background:var(--zest)}
+.pt-prog small{font:500 12px var(--mono);color:var(--ink-3);white-space:nowrap}
+.pt-tree{position:relative}
+.pt-lines{position:absolute;left:0;top:0;fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;overflow:visible}
+.pt-list{list-style:none;margin:0;padding:0}
+.pt-row{display:flex;align-items:center;gap:10px;width:100%;height:52px;margin:0;padding:0 8px 0 22px;border:0;border-radius:14px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pt-row > .ico{margin-left:auto;color:var(--ink-3);font-size:16px;flex:none}
+@media (hover:hover) and (pointer:fine){.pt-row{transition:background-color .2s var(--ease-out)}.pt-row:hover{background:var(--fill)}}
+.pt-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pt-check{width:20px;height:20px;flex:none;overflow:visible}
+.pt-ring{fill:var(--surface);stroke:color-mix(in oklab,var(--ink-3) 70%,transparent);stroke-width:1.4}
+.pt-fill{fill:var(--ok);transform-box:fill-box;transform-origin:center;transform:scale(.3);opacity:0;transition:transform .32s cubic-bezier(.34,1.4,.64,1),opacity .18s var(--ease-out)}
+.pt-tick{fill:none;stroke:var(--surface);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .26s var(--ease-out) .08s}
+.pt-row[data-done="true"] .pt-fill{transform:none;opacity:1}
+.pt-row[data-done="true"] .pt-tick{stroke-dashoffset:0}
+.pt-t{display:grid;gap:1px;min-width:0}
+.pt-t b{font-weight:600;font-size:14.5px}
+.pt-t small{color:var(--ink-3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-row[data-done="true"] .pt-t b{color:var(--ink-2)}
+.pt-empty{margin:0;color:var(--ink-3);font-size:13.5px}
+.plan-card .week{margin-top:4px}
+@media (prefers-reduced-motion:reduce){.pt-fill,.pt-tick,.pt-bar i{transition:none}}
 .review-card{display:grid;gap:10px;align-content:start}
 .review-card h2{display:flex;align-items:center;gap:8px}
 .review-card h2 .ico{color:var(--accent)}
@@ -512,6 +543,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 .t-ax{background:linear-gradient(150deg,#6fd48a,#2b8a45)}
 .t-ex{background:linear-gradient(150deg,#7cb4ff,#2160e0)}
 .t-nav{background:linear-gradient(150deg,#a9b6c9,#4d5b70)}
+.t-help{background:linear-gradient(150deg,#6fd0d6,#1f7f8c)}
 .s-t{display:grid;gap:1px;min-width:0;flex:1}
 .s-t b,.s-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .s-k{font-size:10.5px;font-weight:650;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase;flex:none}
@@ -535,11 +567,23 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 .help-head div{flex:1}
 .help-head h2{font-size:19px}
 .help-head small{color:var(--ink-3);font-size:12.5px}
-.tabs{display:flex;gap:4px;padding:0 14px 10px;overflow-x:auto;border-bottom:1px solid var(--line-2)}
-.tabs button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+/* Pestañas líquidas: liquid-tabs de Pin UI (MIT, © Rachit Thakur), en vanilla.
+   El cuerpo y la pestaña activa son dos formas bajo un filtro «goo», así que la pestaña es parte
+   del cuerpo, como la de una carpeta; la franja gris queda fuera del filtro, debajo. */
+.tabs{position:relative;display:flex;gap:2px;padding:6px 10px 0;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--surface-2) calc(100% - 5px),var(--surface) 0);isolation:isolate}
+.tabs::-webkit-scrollbar{display:none}
+.lt-goo{position:absolute;left:0;top:0;bottom:0;z-index:-1;pointer-events:none;filter:url(#lt-goo-f)}
+.lt-body{position:absolute;left:0;right:0;bottom:-2px;height:12px;border-radius:16px 16px 0 0;background:var(--surface)}
+.lt-blob{position:absolute;left:0;top:6px;bottom:-2px;width:0;border-radius:15px;background:var(--surface);transform:translateX(var(--x,0));transition:transform .55s cubic-bezier(.32,.72,0,1),width .55s cubic-bezier(.32,.72,0,1)}
+.lt-goo.instant .lt-blob{transition:none}
+.tabs button{position:relative;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px 4px;border-radius:14px 14px 0 0;border:0;background:transparent;color:var(--ink-2);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:color .25s var(--ease-out)}
 .tabs button .ico{font-size:16px}
-.tabs button:hover{background:var(--fill)}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+@media (hover:hover) and (pointer:fine){.tabs button:not([aria-selected="true"]):hover{color:var(--ink)}}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs button[aria-selected="true"] .ico{color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+@media (prefers-reduced-motion:reduce){.lt-blob{transition:none}}
+@media (forced-colors:active){.lt-goo{display:none}.tabs button[aria-selected="true"]{outline:2px solid Highlight;outline-offset:-4px}}
 .help-body{overflow:auto;padding:22px 24px}
 .hp h3{font-size:16px;letter-spacing:-.02em;margin:18px 0 10px}
 .hp h3:first-child{margin-top:0}
@@ -557,6 +601,8 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 .glossary{margin:0;display:grid;gap:4px}
 .glossary dt{font-weight:700;margin-top:10px}
 .glossary dd{margin:0;color:var(--ink-2)}
+.glossary dt{border-radius:8px;transition:background-color .6s var(--ease-out),box-shadow .6s var(--ease-out)}
+.glossary dt.hit{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}
 /* ═══ Perfil ═══ */
 .pf-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
 .pf-side{display:grid;gap:14px}
@@ -685,7 +731,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
   .bottom>a,.bottom>button{display:grid;justify-items:center;gap:3px;padding:7px 2px;border-radius:16px;border:0;background:transparent;text-decoration:none;color:var(--ink-2);font-size:11px;font-weight:600;cursor:pointer}
   .bottom .ico{font-size:21px}
   /* Acento limón solo para la barra inferior (no toca --accent de la app) */
-  .bottom{--tab-accent:#713f12;--tab-accent-soft:#fef3c7;--tab-accent-line:rgba(202,138,4,.45)}
+  .bottom{--tab-accent:var(--accent);--tab-accent-soft:var(--accent-soft);--tab-accent-line:color-mix(in oklab,var(--accent) 35%,transparent)} /* amarillo solo para lo que se gana (decisión de Yoandy, 0.7.2) */
   .bottom svg.ai{width:21px;height:21px;fill:none;overflow:visible}
   .bottom>a,.bottom>button{transition:color .2s,background-color .2s,box-shadow .2s}
   .bottom>a:hover,.bottom>button:hover{color:var(--ink)}
@@ -720,7 +766,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
   @starting-style{.view{transform:none} .dlg{transform:none} .toast{transform:none} .more-pop{transform:none}}
   .sheet{transition:opacity .2s;transform:none;opacity:0;visibility:hidden}
   .sheet.show{opacity:1;visibility:visible}
-  .nav-pill,.theme-sw>span,.squeeze i,.progress i,.box-track i,.st-bar i,.week i,.bars i,.app{transition:none}
+  .nav-pill,.theme-sw>span,.progress i,.box-track i,.st-bar i,.week i,.bars i,.app{transition:none}
   .xp-pop{display:none}
   .intro,.intro-video{transition:opacity .2s}
   .intro.out .intro-video{transform:none}

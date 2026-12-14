@@ -16,16 +16,21 @@ Gravedad: **3** = impide o hace perder trabajo, **2** = confunde o frena, **1** 
 
 Cada arreglo tiene su prueba e2e. axe-core sigue sin infracciones (ahora también en la confirmación de salida).
 
+## Arreglado en la 0.7.1 y la 0.7.2
+
+| Heurística | Gravedad | Qué se ha hecho | Versión |
+| --- | --- | --- | --- |
+| 4 · Consistencia (regla de estilo propia) | 2 | Las ondas de «Siguiente laboratorio» y la pestaña activa de la barra inferior del móvil pasan al color de acento. El amarillo queda para lo que se gana (decisión de Yoandy). | 0.7.2 |
+| 6 · Reconocer antes que recordar | 1 | La búsqueda ordena primero lo que puedes practicar y después lo bloqueado. | 0.7.1 |
+| 7 · Flexibilidad y eficiencia | 1 | La *search card* de Pin UI recuerda las búsquedas recientes. | 0.7.1 |
+| 8 · Diseño minimalista | 1 | «Meta diaria» pasa a ser el «Plan de hoy» (task card de Pin UI); sin XP en la semana, una frase en vez de siete barras a cero. | 0.7.2 |
+| 10 · Ayuda y documentación | 1 | Ctrl K busca también en las pestañas de la ayuda y en el glosario. | 0.7.2 |
+
 ## Pendiente, con propuesta
 
 | Heurística | Gravedad | Qué pasa | Propuesta | Fase |
 | --- | --- | --- | --- | --- |
-| 4 · Consistencia (regla de estilo propia) | 2 | Las ondas de la tarjeta «Siguiente laboratorio» y la pestaña activa de la barra inferior del móvil usan el amarillo. La regla de `CLAUDE.md` lo reserva para lo que se gana, siempre de relleno y con texto oscuro. | Pasar las ondas y la pestaña activa al color de acento. | Lo decides tú: es identidad visual. |
 | 2 · Relación con el mundo real | 2 | Del B1 en adelante todo es inglés de IT. A un estudiante de instituto los labs le dejan de servir. | Contenido general o de IT según el rol. | 0.8.0 |
-| 6 · Reconocer antes que recordar | 1 | La búsqueda pone los labs bloqueados por delante de expresiones que ya puedes practicar. | Ordenar primero lo que está abierto y después lo bloqueado. | 0.7.1, con la nueva búsqueda |
-| 8 · Diseño minimalista | 1 | La tarjeta «Meta diaria» queda medio vacía al empezar (barras a cero). | Estado vacío con una sola frase y la meta, sin el gráfico, hasta el primer día con XP. | 0.7.1 |
-| 7 · Flexibilidad y eficiencia | 1 | El buscador no recuerda las búsquedas recientes. | La *search card* de Pin UI, con las búsquedas recientes, como en Megalodon. | 0.7.1 |
-| 10 · Ayuda y documentación | 1 | La ayuda no tiene buscador. | Indexar la ayuda y el glosario en Ctrl K. | 0.7.1 |
 
 ## Lo que ya estaba bien
 
