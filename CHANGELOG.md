@@ -14,6 +14,7 @@
 - Todo el contenido es propio de LemonByte: no reproduce textos, ejercicios ni imágenes de ningún libro.
 - El Anexo no cambia los 100 laboratorios ni las flags: cada unidad guarda su mejor acierto y cuántas veces se ha practicado (+20 XP la primera vez sin fallos). Sus expresiones entran en el repaso espaciado y en la búsqueda Ctrl K.
 - Pestañas de unidad con flechas, como los niveles. El progreso del Anexo se sanea al cargar, igual que el resto.
+- CI: el runner pasa de `ubuntu-latest` a `ubuntu-24.04`. `ubuntu-latest` ya es Ubuntu 26.04, donde Playwright 1.56 no instala Chromium, y la CI fallaba antes de llegar a las pruebas.
 - Pruebas: 6 nuevas del motor y del contenido (33 en total), 17 comprobaciones e2e nuevas (108 en total) y axe-core sin infracciones en 97 estados.
 
 ## 0.2.4 · 2026-10-19
