@@ -26,8 +26,18 @@
 - [x] Resto de pendientes de gravedad 1: estado vacío de la semana y la ayuda en Ctrl K.
 - [x] Amarillo solo para lo que se gana: ondas y pestaña activa del móvil al color de acento.
 
-## 0.8.0 · Inglés para todos
-- [ ] Contenido general en todos los niveles para estudiantes y otros roles; inglés de IT y ciberseguridad para quien trabaja o busca trabajo en IT.
+## 0.8.0 · Inglés para todos ✔
+- [x] Dos itinerarios según el rol: general por defecto, IT para los roles de IT. El progreso de cada lab se conserva al cambiar.
+- [x] B1 general: 7 labs propios en lugar de los de IT.
+
+## 0.8.1 · B2 general ✔
+- [x] 13 labs generales en lugar de los de pentest y GRC, siguiendo los temas del temario de B2 con frases propias.
+
+## 0.8.2 · C1 general ✔
+- [x] 5 labs generales de C1: el itinerario general queda completo (25 labs propios).
+
+## 0.8.3 · Extras propios del archivo local
+- [ ] Verbos irregulares (110) e inglés para el trabajo (entrevista, reuniones, correos), que son contenido propio.
 
 ## 0.9.0 · Lecturas y escucha larga
 - [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.

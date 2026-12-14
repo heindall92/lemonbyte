@@ -1,5 +1,26 @@
 # Cambios
 
+## 0.8.2 · 2026-12-14 · C1 general: el itinerario general, completo
+
+- **C1 general: «Matices y cultura»**. Son 5 labs nuevos con frases propias en el sitio de Presentar a dirección, Phrasal verbs técnicos, Regulación europea, Gobierno de la IA y Redactar políticas: Argumentar por escrito, Phrasal verbs del día a día, Sociedad y política, Ciencia y ética, y Expresiones idiomáticas.
+- Con esto el itinerario general queda completo: 25 labs propios sustituyen a los de IT del B1, el B2 y el C1.
+
+## 0.8.1 · 2026-12-14 · B2 general
+
+- **B2 general: «Opinar y contar»**. Son 13 labs nuevos con frases propias en el sitio de los de pentest y GRC: Debatir la actualidad, Relaciones personales, La ley y el delito, Salud y bienestar, Dinero y ahorro, Contar anécdotas, Naturaleza y animales, Vivir en otro país, La tecnología en tu día a día, Cambios en la vida, Salir por ahí, Ganarse la vida y Lo inexplicable. Los temas siguen el temario habitual de un B2; las frases son nuevas.
+- Se quedan en los dos itinerarios: Negociar plazos, Hablar en público, Feedback y evaluación, y Liderar un equipo.
+- «Pentester bilingüe» deja de aparecer en el itinerario general, porque sus tres labs son de IT.
+
+## 0.8.0 · 2026-12-14 · Inglés para todos: dos itinerarios
+
+- **Itinerario general por defecto**. Quien estudia o aprende por su cuenta (o no ha elegido rol) sigue el inglés general. Los roles «Trabajo en IT o ciberseguridad» y «Busco trabajo en IT» siguen el inglés de IT. Cada itinerario tiene sus 100 labs.
+- **B1 general**: 7 labs nuevos con frases propias (Contar un problema, Estudiar y exámenes, Medio ambiente, Cine, series y música, Viajar por tu cuenta, Compartir piso y Planes de futuro). Sustituyen a los 7 labs de IT del B1 en el mismo sitio, con la misma fase y el mismo tipo. El nivel se llama «Defenderse en inglés».
+- **Cambiar de rol no borra nada**: el progreso, el repaso y las insignias de los labs del otro itinerario se guardan, aunque no cuenten mientras sigues este. Si el rol nuevo cambia de itinerario, la página se recarga; si no, se guarda al momento.
+- «Tu perfil» dice qué itinerario sigues y la ayuda lo explica.
+- «Pentester bilingüe» solo existe en el itinerario de IT, y los contadores de insignias cuentan solo las de tu itinerario.
+- El enlace «Código abierto» del pie ya no arranca su fundido a destiempo al cambiar de tema (una comprobación e2e fallaba a veces por esto).
+- Pruebas: 4 pruebas de motor nuevas (47) y 4 comprobaciones e2e nuevas (183).
+
 ## 0.7.3 · 2026-12-14 · Prueba del móvil estable
 
 - La prueba del color de la pestaña activa del móvil medía el color a mitad de su transición de 0,2 s y fallaba en la CI de `main`. Ahora espera a que la transición termine. La app no cambia.

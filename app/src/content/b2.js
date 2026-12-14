@@ -1,10 +1,11 @@
-/* LemonByte · nivel B2 · Pentest y cliente
+/* LemonByte · nivel B2 · Pentest y cliente (itinerario IT) / Opinar y contar (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
-  { id: 'b2-1', es: 'El informe', en: 'The report', items: [
+const LEVEL = { id: 'B2', name: 'Pentest y cliente', nameGeneral: 'Opinar y contar', diff: 4, units: [
+  { id: 'b2-1', track: 'it', es: 'El informe', en: 'The report', items: [
     ['finding', 'hallazgo', 'Each finding has a severity.', 'Cada hallazgo tiene una severidad.'],
     ['scope', 'alcance', 'This host is out of scope.', 'Este equipo está fuera del alcance.'],
     ['impact', 'impacto', 'The impact on the business is high.', 'El impacto en el negocio es alto.'],
@@ -14,7 +15,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['executive summary', 'resumen ejecutivo', 'The executive summary is for management.', 'El resumen ejecutivo es para la dirección.'],
     ['we recommend', 'recomendamos', 'We recommend enabling multi-factor authentication.', 'Recomendamos activar la autenticación multifactor.'],
   ] },
-  { id: 'b2-2', es: 'Hablar con el cliente', en: 'Talking to the client', items: [
+  { id: 'b2-g1', track: 'general', es: 'Debatir la actualidad', en: 'Discussing the news', items: [
+    ['according to', 'según', 'According to the news, prices will rise again.', 'Según las noticias, los precios volverán a subir.'],
+    ['headline', 'titular', 'Did you see the headline this morning?', '¿Viste el titular esta mañana?'],
+    ['controversial', 'polémico', 'It\'s a very controversial decision.', 'Es una decisión muy polémica.'],
+    ['fake news', 'bulos', 'Fake news spreads faster than the truth.', 'Los bulos se difunden más rápido que la verdad.'],
+    ['take sides', 'tomar partido', 'I\'d rather not take sides in this argument.', 'Prefiero no tomar partido en esta discusión.'],
+    ['on the other hand', 'por otro lado', 'On the other hand, it could create jobs.', 'Por otro lado, podría crear empleo.'],
+    ['a reliable source', 'una fuente fiable', 'Always check that it comes from a reliable source.', 'Comprueba siempre que venga de una fuente fiable.'],
+    ['raise awareness', 'concienciar', 'The campaign aims to raise awareness of the problem.', 'La campaña busca concienciar sobre el problema.'],
+  ] },
+  { id: 'b2-2', track: 'it', es: 'Hablar con el cliente', en: 'Talking to the client', items: [
     ['rules of engagement', 'reglas de actuación', 'We signed the rules of engagement.', 'Firmamos las reglas de actuación.'],
     ['kick-off', 'reunión de arranque', 'The kick-off meeting is on Monday.', 'La reunión de arranque es el lunes.'],
     ['point of contact', 'persona de contacto', 'Who is the point of contact?', '¿Quién es la persona de contacto?'],
@@ -24,7 +35,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['retest', 'volver a probar', 'We can retest after the fix.', 'Podemos volver a probar tras la corrección.'],
     ['sign-off', 'visto bueno', 'We need your sign-off to start.', 'Necesitamos tu visto bueno para empezar.'],
   ] },
-  { id: 'b2-3', es: 'GRC y auditoría', en: 'GRC and audit', items: [
+  { id: 'b2-g2', track: 'general', es: 'Relaciones personales', en: 'Relationships', items: [
+    ['get on well with', 'llevarse bien con', 'I get on well with my cousins.', 'Me llevo bien con mis primos.'],
+    ['fall out with', 'enfadarse con', 'I don\'t want to fall out with my sister.', 'No quiero enfadarme con mi hermana.'],
+    ['make up', 'hacer las paces', 'They argued, but they always make up.', 'Discuten, pero siempre hacen las paces.'],
+    ['trust', 'confiar en', 'You can trust him with anything.', 'Puedes confiarle cualquier cosa.'],
+    ['break up', 'romper una relación', 'They decided to break up after five years.', 'Decidieron romper después de cinco años.'],
+    ['keep in touch', 'mantener el contacto', 'Let\'s keep in touch after the course.', 'Sigamos en contacto después del curso.'],
+    ['a close friend', 'un amigo íntimo', 'He\'s a close friend from school.', 'Es un amigo íntimo del colegio.'],
+    ['for granted', 'por sentado', 'Don\'t take your family for granted.', 'No des por sentada a tu familia.'],
+  ] },
+  { id: 'b2-3', track: 'it', es: 'GRC y auditoría', en: 'GRC and audit', items: [
     ['compliance', 'cumplimiento', 'Compliance is not the same as security.', 'Cumplimiento no es lo mismo que seguridad.'],
     ['audit', 'auditoría', 'The audit starts next month.', 'La auditoría empieza el mes que viene.'],
     ['control', 'control', 'This control is not implemented.', 'Este control no está implementado.'],
@@ -33,6 +54,16 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['gap', 'brecha (diferencia)', 'The gap analysis shows three issues.', 'El análisis de brechas muestra tres problemas.'],
     ['stakeholder', 'parte interesada', 'We must inform every stakeholder.', 'Debemos informar a cada parte interesada.'],
     ['accountable', 'quien rinde cuentas', 'Who is accountable for this risk?', '¿Quién responde de este riesgo?'],
+  ] },
+  { id: 'b2-g3', track: 'general', es: 'La ley y el delito', en: 'Crime and the law', items: [
+    ['commit a crime', 'cometer un delito', 'He was accused of trying to commit a crime.', 'Lo acusaron de intentar cometer un delito.'],
+    ['a witness', 'un testigo', 'The police are looking for a witness.', 'La policía busca a un testigo.'],
+    ['arrest', 'detener', 'They managed to arrest the thief at the station.', 'Consiguieron detener al ladrón en la estación.'],
+    ['a fine', 'una multa', 'I got a fine for parking there.', 'Me pusieron una multa por aparcar ahí.'],
+    ['be sentenced to', 'ser condenado a', 'He could be sentenced to two years in prison.', 'Podría ser condenado a dos años de cárcel.'],
+    ['shoplifting', 'hurto en tiendas', 'Shoplifting is a serious problem for small shops.', 'El hurto es un problema serio para las tiendas pequeñas.'],
+    ['break the law', 'infringir la ley', 'Nobody is allowed to break the law.', 'Nadie puede infringir la ley.'],
+    ['report it to the police', 'denunciarlo a la policía', 'If your bike is stolen, report it to the police.', 'Si te roban la bici, denúncialo a la policía.'],
   ] },
   { id: 'b2-4', es: 'Negociar plazos', en: 'Negotiating deadlines', items: [
     ['priority', 'prioridad', 'This is our top priority.', 'Esta es nuestra máxima prioridad.'],
@@ -44,7 +75,7 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['bottleneck', 'cuello de botella', 'Approval is the main bottleneck.', 'La aprobación es el principal cuello de botella.'],
     ['budget', 'presupuesto', 'The budget is approved.', 'El presupuesto está aprobado.'],
   ] },
-  { id: 'b2-5', es: 'Active Directory', en: 'Active Directory', items: [
+  { id: 'b2-5', track: 'it', es: 'Active Directory', en: 'Active Directory', items: [
     ['domain controller', 'controlador de dominio', 'The domain controller holds the accounts.', 'El controlador de dominio guarda las cuentas.'],
     ['group policy', 'directiva de grupo', 'We deployed a new group policy.', 'Desplegamos una nueva directiva de grupo.'],
     ['service account', 'cuenta de servicio', 'The service account has too many rights.', 'La cuenta de servicio tiene demasiados permisos.'],
@@ -54,7 +85,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['attack path', 'ruta de ataque', 'The attack path has four steps.', 'La ruta de ataque tiene cuatro pasos.'],
     ['tiering', 'modelo por niveles', 'Tiering separates admin accounts.', 'El modelo por niveles separa las cuentas de administrador.'],
   ] },
-  { id: 'b2-6', es: 'Aplicaciones web', en: 'Web applications', items: [
+  { id: 'b2-g5', track: 'general', es: 'Salud y bienestar', en: 'Health and wellbeing', items: [
+    ['work out', 'hacer ejercicio', 'I try to work out three times a week.', 'Intento hacer ejercicio tres veces por semana.'],
+    ['a balanced diet', 'una dieta equilibrada', 'A balanced diet is better than any pill.', 'Una dieta equilibrada es mejor que cualquier pastilla.'],
+    ['cut down on', 'reducir el consumo de', 'My doctor told me to cut down on sugar.', 'Mi médico me dijo que redujera el azúcar.'],
+    ['stressed out', 'muy estresado', 'I\'m completely stressed out this month.', 'Estoy estresadísimo este mes.'],
+    ['get enough sleep', 'dormir lo suficiente', 'Teenagers rarely get enough sleep.', 'Los adolescentes casi nunca duermen lo suficiente.'],
+    ['recover from', 'recuperarse de', 'It took me weeks to recover from the flu.', 'Tardé semanas en recuperarme de la gripe.'],
+    ['a check-up', 'una revisión médica', 'I have a check-up at the dentist on Monday.', 'Tengo revisión en el dentista el lunes.'],
+    ['side effects', 'efectos secundarios', 'This medicine has very few side effects.', 'Este medicamento tiene muy pocos efectos secundarios.'],
+  ] },
+  { id: 'b2-6', track: 'it', es: 'Aplicaciones web', en: 'Web applications', items: [
     ['input validation', 'validación de entradas', 'The form lacks input validation.', 'Al formulario le falta validación de entradas.'],
     ['session', 'sesión', 'The session never expires.', 'La sesión nunca caduca.'],
     ['cookie', 'cookie', 'The cookie is not marked as secure.', 'La cookie no está marcada como segura.'],
@@ -64,7 +105,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['misconfiguration', 'mala configuración', 'The issue is a server misconfiguration.', 'El problema es una mala configuración del servidor.'],
     ['sanitise', 'sanear', 'Always sanitise user input.', 'Sanea siempre lo que introduce el usuario.'],
   ] },
-  { id: 'b2-7', es: 'Respuesta a incidentes', en: 'Incident response', items: [
+  { id: 'b2-g6', track: 'general', es: 'Dinero y ahorro', en: 'Making ends meet', items: [
+    ['make ends meet', 'llegar a fin de mes', 'Many families struggle to make ends meet.', 'Muchas familias tienen problemas para llegar a fin de mes.'],
+    ['save up for', 'ahorrar para', 'I\'m going to save up for a new laptop.', 'Voy a ahorrar para un portátil nuevo.'],
+    ['a loan', 'un préstamo', 'They asked the bank for a loan.', 'Pidieron un préstamo al banco.'],
+    ['in debt', 'endeudado', 'He\'s been in debt since he bought the car.', 'Está endeudado desde que compró el coche.'],
+    ['afford', 'permitirse', 'We can\'t afford a holiday this year.', 'Este año no podemos permitirnos unas vacaciones.'],
+    ['a bargain', 'una ganga', 'At that price, it\'s a bargain.', 'A ese precio, es una ganga.'],
+    ['pay back', 'devolver dinero', 'I\'ll pay back the money next week.', 'Te devolveré el dinero la semana que viene.'],
+    ['spend too much on', 'gastar demasiado en', 'I spend too much on clothes.', 'Gasto demasiado en ropa.'],
+  ] },
+  { id: 'b2-7', track: 'it', es: 'Respuesta a incidentes', en: 'Incident response', items: [
     ['incident', 'incidente', 'We declared a security incident.', 'Declaramos un incidente de seguridad.'],
     ['contain', 'contener', 'First, contain the threat.', 'Primero, contén la amenaza.'],
     ['isolate', 'aislar', 'Isolate the infected host.', 'Aísla el equipo infectado.'],
@@ -74,7 +125,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['on call', 'de guardia', 'I am on call this weekend.', 'Estoy de guardia este fin de semana.'],
     ['forensics', 'análisis forense', 'Forensics found the first access.', 'El análisis forense encontró el primer acceso.'],
   ] },
-  { id: 'b2-8', es: 'Ingeniería social', en: 'Social engineering', items: [
+  { id: 'b2-g7', track: 'general', es: 'Contar anécdotas', en: 'Telling anecdotes', items: [
+    ['all of a sudden', 'de repente', 'All of a sudden, the lights went out.', 'De repente, se fue la luz.'],
+    ['it turned out that', 'resultó que', 'In the end, it turned out that he was right.', 'Al final, resultó que tenía razón.'],
+    ['by the time', 'para cuando', 'By the time we arrived, the film had started.', 'Para cuando llegamos, la película había empezado.'],
+    ['to cut a long story short', 'en resumidas cuentas', 'To cut a long story short, we missed the plane.', 'En resumidas cuentas, perdimos el avión.'],
+    ['I\'ll never forget', 'nunca olvidaré', 'I\'ll never forget the day I met her.', 'Nunca olvidaré el día que la conocí.'],
+    ['at first', 'al principio', 'At first, I didn\'t understand a word.', 'Al principio, no entendía ni una palabra.'],
+    ['in the end', 'al final', 'We got lost, but in the end we found it.', 'Nos perdimos, pero al final lo encontramos.'],
+    ['believe it or not', 'aunque no te lo creas', 'Believe it or not, I\'ve never seen the sea.', 'Aunque no te lo creas, nunca he visto el mar.'],
+  ] },
+  { id: 'b2-8', track: 'it', es: 'Ingeniería social', en: 'Social engineering', items: [
     ['phishing email', 'correo de phishing', 'Report any phishing email.', 'Avisa de cualquier correo de phishing.'],
     ['pretext', 'pretexto', 'The caller used a convincing pretext.', 'Quien llamó usó un pretexto convincente.'],
     ['impersonate', 'suplantar', 'They tried to impersonate the CEO.', 'Intentaron suplantar al consejero delegado.'],
@@ -84,7 +145,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['verify', 'verificar', 'Always verify the sender.', 'Verifica siempre el remitente.'],
     ['urgency', 'urgencia', 'Attackers create a sense of urgency.', 'Los atacantes crean sensación de urgencia.'],
   ] },
-  { id: 'b2-9', es: 'Seguridad en la nube', en: 'Cloud security', items: [
+  { id: 'b2-g8', track: 'general', es: 'Naturaleza y animales', en: 'Nature and wildlife', items: [
+    ['endangered species', 'especie en peligro de extinción', 'The lynx is an endangered species.', 'El lince es una especie en peligro de extinción.'],
+    ['wildlife', 'fauna', 'The park is full of wildlife.', 'El parque está lleno de fauna.'],
+    ['habitat', 'hábitat', 'Farming is destroying their natural habitat.', 'La agricultura está destruyendo su hábitat natural.'],
+    ['a heatwave', 'una ola de calor', 'We had a heatwave in June.', 'Tuvimos una ola de calor en junio.'],
+    ['drought', 'sequía', 'The drought has lasted three years.', 'La sequía ha durado tres años.'],
+    ['flood', 'inundación', 'The flood damaged hundreds of homes.', 'La inundación dañó cientos de casas.'],
+    ['breathtaking', 'impresionante', 'The view from the top is breathtaking.', 'La vista desde la cima es impresionante.'],
+    ['protect', 'proteger', 'We must protect the forests.', 'Tenemos que proteger los bosques.'],
+  ] },
+  { id: 'b2-9', track: 'it', es: 'Seguridad en la nube', en: 'Cloud security', items: [
     ['misconfigured bucket', 'bucket mal configurado', 'A misconfigured bucket exposed the backups.', 'Un bucket mal configurado expuso las copias.'],
     ['identity', 'identidad', 'Identity is the new perimeter.', 'La identidad es el nuevo perímetro.'],
     ['shared responsibility', 'responsabilidad compartida', 'Read the shared responsibility model.', 'Lee el modelo de responsabilidad compartida.'],
@@ -94,7 +165,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['tenant', 'inquilino (tenant)', 'Each tenant has its own data.', 'Cada tenant tiene sus propios datos.'],
     ['audit log', 'registro de auditoría', 'Keep the audit log for a year.', 'Conserva el registro de auditoría un año.'],
   ] },
-  { id: 'b2-10', es: 'Gestión de vulnerabilidades', en: 'Vulnerability management', items: [
+  { id: 'b2-g9', track: 'general', es: 'Vivir en otro país', en: 'Living abroad', items: [
+    ['culture shock', 'choque cultural', 'I felt a real culture shock in my first month.', 'Sentí un auténtico choque cultural el primer mes.'],
+    ['get used to', 'acostumbrarse a', 'It took me a year to get used to the weather.', 'Tardé un año en acostumbrarme al clima.'],
+    ['homesick', 'con morriña', 'I sometimes feel homesick at Christmas.', 'A veces echo de menos mi casa en Navidad.'],
+    ['abroad', 'en el extranjero', 'My brother has lived abroad for ten years.', 'Mi hermano lleva diez años viviendo en el extranjero.'],
+    ['a stereotype', 'un estereotipo', 'That\'s just a stereotype about the British.', 'Eso no es más que un estereotipo sobre los británicos.'],
+    ['customs', 'costumbres', 'Every country has its own customs.', 'Cada país tiene sus costumbres.'],
+    ['fit in', 'integrarse', 'It\'s hard to fit in when you don\'t speak the language.', 'Cuesta integrarse si no hablas el idioma.'],
+    ['the way of life', 'el modo de vida', 'I love the way of life here.', 'Me encanta el modo de vida de aquí.'],
+  ] },
+  { id: 'b2-10', track: 'it', es: 'Gestión de vulnerabilidades', en: 'Vulnerability management', items: [
     ['scan', 'escaneo', 'The weekly scan found ten issues.', 'El escaneo semanal encontró diez problemas.'],
     ['false positive', 'falso positivo', 'This one is a false positive.', 'Este es un falso positivo.'],
     ['exploitable', 'explotable', 'Is it exploitable from the internet?', '¿Es explotable desde internet?'],
@@ -104,7 +185,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['exposure', 'exposición', 'We reduced our exposure by half.', 'Redujimos nuestra exposición a la mitad.'],
     ['prioritise', 'priorizar', 'Prioritise what attackers actually use.', 'Prioriza lo que los atacantes usan de verdad.'],
   ] },
-  { id: 'b2-11', es: 'Continuidad de negocio', en: 'Business continuity', items: [
+  { id: 'b2-g10', track: 'general', es: 'La tecnología en tu día a día', en: 'Technology in everyday life', items: [
+    ['addicted to', 'enganchado a', 'Some kids are addicted to their phones.', 'Algunos chavales están enganchados al móvil.'],
+    ['screen time', 'tiempo de pantalla', 'I\'m trying to reduce my screen time.', 'Intento reducir mi tiempo de pantalla.'],
+    ['go viral', 'hacerse viral', 'Nobody knows which videos will go viral.', 'Nadie sabe qué vídeos se harán virales.'],
+    ['a notification', 'una notificación', 'I just got a notification from the bank.', 'Me acaba de llegar una notificación del banco.'],
+    ['switch off', 'desconectar', 'At weekends I like to switch off completely.', 'Los fines de semana me gusta desconectar del todo.'],
+    ['privacy settings', 'ajustes de privacidad', 'Check your privacy settings on every app.', 'Revisa los ajustes de privacidad de cada aplicación.'],
+    ['online shopping', 'compras por internet', 'Online shopping is quick, but I miss real shops.', 'Comprar por internet es rápido, pero echo de menos las tiendas.'],
+    ['keep up with', 'estar al día de', 'It\'s hard to keep up with new apps.', 'Cuesta estar al día de las aplicaciones nuevas.'],
+  ] },
+  { id: 'b2-11', track: 'it', es: 'Continuidad de negocio', en: 'Business continuity', items: [
     ['business continuity', 'continuidad de negocio', 'Business continuity is a board issue.', 'La continuidad de negocio es asunto del consejo.'],
     ['recovery time', 'tiempo de recuperación', 'Our recovery time is four hours.', 'Nuestro tiempo de recuperación es de cuatro horas.'],
     ['critical process', 'proceso crítico', 'Payroll is a critical process.', 'La nómina es un proceso crítico.'],
@@ -114,7 +205,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['downtime', 'tiempo de inactividad', 'Downtime costs us a lot.', 'La inactividad nos cuesta mucho.'],
     ['single point of failure', 'punto único de fallo', 'That server is a single point of failure.', 'Ese servidor es un punto único de fallo.'],
   ] },
-  { id: 'b2-12', es: 'Protección de datos', en: 'Data protection', items: [
+  { id: 'b2-g11', track: 'general', es: 'Cambios en la vida', en: 'Time for a change', items: [
+    ['take up', 'empezar una afición', 'I\'d like to take up yoga this year.', 'Este año me gustaría empezar yoga.'],
+    ['give up', 'dejar un hábito', 'My dad finally managed to give up smoking.', 'Mi padre por fin consiguió dejar de fumar.'],
+    ['settle down', 'sentar la cabeza', 'They want to settle down near the coast.', 'Quieren asentarse cerca de la costa.'],
+    ['a fresh start', 'un nuevo comienzo', 'Moving to a new city was a fresh start.', 'Mudarme a otra ciudad fue un nuevo comienzo.'],
+    ['comfort zone', 'zona de confort', 'Sometimes you need to leave your comfort zone.', 'A veces tienes que salir de tu zona de confort.'],
+    ['make up your mind', 'decidirte', 'Make up your mind, we\'re going to be late!', '¡Decídete, que llegamos tarde!'],
+    ['it\'s worth it', 'merece la pena', 'It\'s hard work, but it\'s worth it.', 'Cuesta mucho, pero merece la pena.'],
+    ['look back on', 'recordar mirando atrás', 'I look back on those years with a smile.', 'Recuerdo aquellos años con una sonrisa.'],
+  ] },
+  { id: 'b2-12', track: 'it', es: 'Protección de datos', en: 'Data protection', items: [
     ['personal data', 'datos personales', 'Personal data must be protected.', 'Los datos personales deben protegerse.'],
     ['data controller', 'responsable del tratamiento', 'The data controller decides the purpose.', 'El responsable del tratamiento decide la finalidad.'],
     ['consent', 'consentimiento', 'We need explicit consent.', 'Necesitamos consentimiento explícito.'],
@@ -123,6 +224,16 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['data subject', 'interesado', 'The data subject asked for a copy.', 'El interesado pidió una copia.'],
     ['lawful basis', 'base jurídica', 'What is the lawful basis?', '¿Cuál es la base jurídica?'],
     ['anonymise', 'anonimizar', 'Anonymise the data before testing.', 'Anonimiza los datos antes de probar.'],
+  ] },
+  { id: 'b2-g12', track: 'general', es: 'Salir por ahí', en: 'Going out', items: [
+    ['go out for a meal', 'salir a comer fuera', 'Shall we go out for a meal on Friday?', '¿Salimos a cenar el viernes?'],
+    ['book a table', 'reservar mesa', 'I\'ll book a table for eight o\'clock.', 'Reservo mesa para las ocho.'],
+    ['it\'s on me', 'invito yo', 'Put your wallet away, it\'s on me.', 'Guarda la cartera, invito yo.'],
+    ['a night out', 'una noche de fiesta', 'We need a night out after this week.', 'Necesitamos una noche de fiesta después de esta semana.'],
+    ['the queue', 'la cola', 'The queue for the museum was huge.', 'La cola del museo era enorme.'],
+    ['sold out', 'agotado', 'The tickets were sold out in minutes.', 'Las entradas se agotaron en minutos.'],
+    ['the atmosphere', 'el ambiente', 'I love the atmosphere in this bar.', 'Me encanta el ambiente de este bar.'],
+    ['split the bill', 'pagar a medias', 'Let\'s split the bill between the four of us.', 'Paguemos a medias entre los cuatro.'],
   ] },
   { id: 'b2-13', es: 'Hablar en público', en: 'Public speaking', items: [
     ['stage fright', 'miedo escénico', 'Everyone has stage fright.', 'Todo el mundo tiene miedo escénico.'],
@@ -154,7 +265,7 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['hire', 'contratar', 'We plan to hire two juniors.', 'Queremos contratar a dos juniors.'],
     ['morale', 'moral', 'Team morale is high.', 'La moral del equipo está alta.'],
   ] },
-  { id: 'b2-16', es: 'Gestión de riesgos', en: 'Risk management', items: [
+  { id: 'b2-16', track: 'it', es: 'Gestión de riesgos', en: 'Risk management', items: [
     ['risk appetite', 'apetito de riesgo', 'The board sets the risk appetite.', 'El consejo fija el apetito de riesgo.'],
     ['risk owner', 'propietario del riesgo', 'Every risk needs a risk owner.', 'Cada riesgo necesita un propietario.'],
     ['residual risk', 'riesgo residual', 'The residual risk is acceptable.', 'El riesgo residual es aceptable.'],
@@ -164,7 +275,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['third party', 'terceros', 'Third party risk keeps growing.', 'El riesgo de terceros no deja de crecer.'],
     ['threshold', 'umbral', 'We crossed the threshold.', 'Superamos el umbral.'],
   ] },
-  { id: 'b2-17', es: 'Redactar hallazgos', en: 'Writing findings', items: [
+  { id: 'b2-g16', track: 'general', es: 'Ganarse la vida', en: 'Making a living', items: [
+    ['apply for a job', 'solicitar un trabajo', 'I\'m going to apply for a job at the hospital.', 'Voy a solicitar un trabajo en el hospital.'],
+    ['a pay rise', 'una subida de sueldo', 'She asked her boss for a pay rise.', 'Le pidió una subida de sueldo a su jefe.'],
+    ['part-time', 'a media jornada', 'I work part-time while I study.', 'Trabajo a media jornada mientras estudio.'],
+    ['self-employed', 'autónomo', 'My mum has been self-employed for years.', 'Mi madre lleva años siendo autónoma.'],
+    ['get promoted', 'conseguir un ascenso', 'He hopes to get promoted next year.', 'Espera conseguir un ascenso el año que viene.'],
+    ['a career change', 'un cambio de profesión', 'At forty, she made a career change.', 'A los cuarenta, cambió de profesión.'],
+    ['work-life balance', 'conciliación', 'A good work-life balance matters more than money.', 'Conciliar bien importa más que el dinero.'],
+    ['made redundant', 'despedido por reducción de plantilla', 'Fifty workers were made redundant.', 'Despidieron a cincuenta trabajadores por reducción de plantilla.'],
+  ] },
+  { id: 'b2-17', track: 'it', es: 'Redactar hallazgos', en: 'Writing findings', items: [
     ['it was observed that', 'se observó que', 'It was observed that passwords never expire.', 'Se observó que las contraseñas nunca caducan.'],
     ['an attacker could', 'un atacante podría', 'An attacker could read any file.', 'Un atacante podría leer cualquier fichero.'],
     ['proof of concept', 'prueba de concepto', 'See the proof of concept below.', 'Ver la prueba de concepto más abajo.'],
@@ -173,6 +294,16 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['severity', 'severidad', 'The severity is critical.', 'La severidad es crítica.'],
     ['mitigation', 'mitigación', 'A temporary mitigation is in place.', 'Hay una mitigación temporal.'],
     ['references', 'referencias', 'References are listed at the end.', 'Las referencias están al final.'],
+  ] },
+  { id: 'b2-g17', track: 'general', es: 'Lo inexplicable', en: 'That\'s weird!', items: [
+    ['a coincidence', 'una casualidad', 'What a coincidence, I was just thinking about you!', '¡Qué casualidad, justo estaba pensando en ti!'],
+    ['spooky', 'escalofriante', 'The old house looked really spooky at night.', 'La casa vieja daba mucho miedo de noche.'],
+    ['it can\'t be true', 'no puede ser verdad', 'It can\'t be true, I saw him yesterday.', 'No puede ser verdad, lo vi ayer.'],
+    ['there must be', 'tiene que haber', 'There must be a logical explanation.', 'Tiene que haber una explicación lógica.'],
+    ['might have', 'puede que haya', 'Someone might have moved your keys.', 'Puede que alguien haya movido tus llaves.'],
+    ['a mystery', 'un misterio', 'How it got there is still a mystery.', 'Cómo llegó allí sigue siendo un misterio.'],
+    ['superstitious', 'supersticioso', 'My grandmother is very superstitious.', 'Mi abuela es muy supersticiosa.'],
+    ['I could swear', 'juraría', 'I could swear I locked the door.', 'Juraría que cerré la puerta con llave.'],
   ] },
 ] };
 if (typeof module !== 'undefined' && module.exports) module.exports = LEVEL;

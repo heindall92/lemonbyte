@@ -3,9 +3,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LEVELS, ANNEX } = require('../app/src/content/index.js');
-const { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME } = require('../app/src/engine.js');
+const { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack } = require('../app/src/engine.js');
 
-const E = build(LEVELS, ANNEX);
+// Las pruebas de siempre usan el itinerario de IT; las del itinerario general están al final
+const E = build(forTrack(LEVELS, 'it'), ANNEX, LEVELS);
+const EG = build(forTrack(LEVELS, 'general'), ANNEX, LEVELS);
 const D = '2026-10-19';
 const seeded = (seed = 7) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const winAll = (S, list, acc = 80) => list.forEach((u) => E.scoreUnit(S, u.id, acc));
@@ -494,4 +496,68 @@ test('plan de hoy: sin nada visto no hay repaso; las tareas se marcan solas con 
   const m = E.dayPlan(S, E.addDays(D, 1));      // mañana empieza de cero y el repaso vuelve
   assert.deepEqual(m.tasks.map((t) => [t.id, t.done]), [['review', false], ['lab', false], ['goal', false]]);
   assert.deepEqual([m.tasks[0].due, m.status, m.xp], [1, 'todo', 0]);
+});
+
+/* ── Itinerarios (0.8.0) ── */
+test('itinerarios: general por defecto; IT solo con los roles de IT', () => {
+  assert.deepEqual(Object.keys(TRACKS), ['general', 'it']);
+  assert.deepEqual(['estudiante', 'otro', '', undefined, 'x', 'it', 'empleo'].map(trackOf), ['general', 'general', 'general', 'general', 'general', 'it', 'it']);
+  assert.deepEqual(forTrack(LEVELS, 'nope').map((L) => L.units.length), forTrack(LEVELS, 'general').map((L) => L.units.length), 'un itinerario desconocido es el general');
+});
+
+test('itinerarios: los dos tienen 100 labs, 752 expresiones y los mismos tamaños por nivel', () => {
+  for (const X of [E, EG]) {
+    assert.equal(X.UNITS.length, 100);
+    assert.deepEqual(X.LEVELS.map((L, li) => X.unitsOf(li).length), [14, 16, 18, 18, 18, 16]);
+    assert.equal(X.ITEMS.length, 752);
+    assert.equal(new Set(X.UNITS.map((u) => u.id)).size, 100);
+  }
+  const b1 = (X) => X.contentOf(3).map((u) => u.id);
+  assert.ok(b1(E).includes('b1-1') && !b1(E).includes('b1-g1'), 'IT: «Explicar un problema técnico»');
+  assert.ok(b1(EG).includes('b1-g1') && !b1(EG).includes('b1-1'), 'general: «Contar un problema»');
+  assert.equal(EG.contentOf(3).findIndex((u) => u.id === 'b1-g1'), E.contentOf(3).findIndex((u) => u.id === 'b1-1'), 'la versión general ocupa el mismo sitio, con la misma fase y tipo');
+  assert.equal(EG.UNIT_BY_ID['b1-g1'].kind, E.UNIT_BY_ID['b1-1'].kind);
+  assert.equal(EG.LEVELS[3].name, 'Defenderse en inglés');
+  assert.equal(E.LEVELS[3].name, 'Tecnología y equipo');
+  assert.deepEqual([EG.LEVELS[4].name, E.LEVELS[4].name], ['Opinar y contar', 'Pentest y cliente']);
+  assert.equal(EG.contentOf(4).filter((u) => u.track === 'general').length, 13, 'B2: 13 labs generales (0.8.1)');
+  assert.deepEqual([EG.LEVELS[5].name, EG.contentOf(5).filter((u) => u.track === 'general').length], ['Matices y cultura', 5], 'C1: 5 labs generales (0.8.2)');
+  assert.deepEqual(EG.UNITS.filter((u) => u.track === 'general').length, 25, 'en total, 25 labs del itinerario general');
+  assert.ok(!EG.BADGES.some((b) => b.id === 'pentester') && E.BADGES.some((b) => b.id === 'pentester'), '«Pentester bilingüe» solo en IT');
+});
+
+test('itinerario general: contenido válido (completo, sin HTML, sin repetidos por nivel, hueco, dictado y fichas)', () => {
+  const rng = seeded(3);
+  for (const it of EG.ITEMS) {
+    for (const f of ['en', 'es', 'exEn', 'exEs']) assert.ok(typeof it[f] === 'string' && it[f].trim(), `${it.key}.${f}`);
+    assert.doesNotMatch(Object.values(it).join(' '), /[<>]/, it.key);
+    assert.ok(EG.gapOf(it), `${it.key}: el ejemplo contiene «${it.en}»`);
+    for (const type of ['build', 'listenbuild', 'dictation']) {
+      const ex = EG.makeEx(it, type);
+      if (ex.type === 'dictation') assert.ok(EG.isCorrect(ex, it.exEn), `${it.key}: dictado resoluble`);
+      if (ex.type === 'build' || ex.type === 'listenbuild') { const tiles = EG.tilesFor(ex, rng); for (const w of it.exEn.split(' ')) assert.ok(tiles.includes(w), `${it.key}: falta «${w}»`); }
+    }
+  }
+  for (const L of EG.LEVELS) {
+    const items = EG.ITEMS.filter((x) => x.level === L.id);
+    const en = items.map((x) => EG.norm(x.en)), es = items.map((x) => x.es.toLowerCase());
+    assert.equal(new Set(en).size, en.length, `${L.id} inglés`);
+    assert.equal(new Set(es).size, es.length, `${L.id} español`);
+  }
+});
+
+test('itinerarios: cambiar de rol no borra el progreso del otro itinerario', () => {
+  const S = E.fresh();
+  E.scoreUnit(S, 'b1-1', 100); E.srs(S, 'b1-1:0', true, D); S.badges.pentester = D;
+  const G = EG.sanitize(JSON.parse(JSON.stringify(S)));            // se guarda con el itinerario general
+  assert.deepEqual(G.units['b1-1'], { user: true, root: true, best: 100 }, 'el lab de IT sigue ahí');
+  assert.ok(G.items['b1-1:0'] && G.badges.pentester, 'su repaso y su insignia también');
+  assert.equal(EG.summary(G, D).users, 0, 'pero en el general no cuenta: no está en sus 100 labs');
+  // «Pentester bilingüe» solo existe si sus tres labs están en el itinerario (aquí, sin «Redactar hallazgos»)
+  const sinB2_17 = build(LEVELS.map((L) => ({ ...L, units: L.units.filter((u) => u.id !== 'b2-17') })), ANNEX, LEVELS);
+  assert.ok(!sinB2_17.BADGES.some((b) => b.id === 'pentester') && E.BADGES.some((b) => b.id === 'pentester'));
+  assert.equal(sinB2_17.summary(sinB2_17.sanitize(G), D).badges, 0, 'una insignia que no está en el itinerario no infla el contador');
+  assert.ok(sinB2_17.sanitize(G).badges.pentester, 'pero se conserva');
+  assert.deepEqual(E.sanitize(G).units['b1-1'], { user: true, root: true, best: 100 }, 'y al volver a IT está intacto');
+  assert.equal(EG.sanitize({ units: { 'zz-1': { user: true } } }).units['zz-1'], undefined, 'lo desconocido se sigue descartando');
 });

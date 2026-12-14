@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9WYK3jC9J8RtiDU29d9FUR/KKeU43f1HT88ER6jT+Oo=' 'sha256-z+MsKGJw3sxpmkcB0xOljg3RZA8uYTxuwlCECew0NfE='; style-src 'sha256-Lxgb0/gm5BbP/kYtE5b5U/kaVkUkGx3rBJ04Ax6vob0='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9WYK3jC9J8RtiDU29d9FUR/KKeU43f1HT88ER6jT+Oo=' 'sha256-0eTi2/yYud6Ormj2kENq4REFkPg/8sddqoSCcXvqtMM='; style-src 'sha256-+H+6Sf7orYaEZPfDk6J+HLjpnh6f+rV5q95Q2yDYSTE='; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -91,6 +91,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);le
    cambien antes que otras, y la barra de cristal sigue viva (sin capturas). El botón sigue rebotando al soltarlo
    (escala .97) y la bola del interruptor se desliza con su muelle. Con movimiento reducido el cambio es instantáneo. */
 .theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .32s var(--ease-out),color .32s var(--ease-out),border-color .32s var(--ease-out),outline-color .32s var(--ease-out),box-shadow .32s var(--ease-out),fill .32s var(--ease-out),stroke .32s var(--ease-out),transform .16s var(--ease-out),opacity .2s var(--ease-out)!important}
+/* El enlace del pie hereda el color (a{color:inherit}): sin transición propia sigue al pie fotograma a fotograma; con ella, Chrome la reinicia a destiempo. */
+.theme-anim .foot a{transition:none!important}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
@@ -988,7 +990,8 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
               <small class="wl-d" id="pf-in-name-d">Sale en los ejercicios («My name is…») y forma tu avatar. En blanco, usamos «Alex». Si lo cambias, la página se recarga para rehacer los ejercicios; tu progreso no se toca.</small>
               <fieldset class="wl-roles">
                 <legend class="wl-label">Rol</legend>
-                <div class="wl-grid" id="pf-roles"></div>
+                <div class="wl-grid" id="pf-roles" aria-describedby="pf-track"></div>
+                <small class="wl-d" id="pf-track"></small>
               </fieldset>
               <div class="pf-actions">
                 <button class="btn press" type="button" id="pf-clear"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/></svg>Vaciar perfil</button>
@@ -1036,7 +1039,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
           </div>
         </div>
       </section>
-      <p class="foot">LemonByte v0.7.3 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
+      <p class="foot">LemonByte v0.8.2 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
     </main>
   </div>
 
@@ -1124,7 +1127,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
   <div class="dlg help" role="dialog" aria-modal="true" aria-labelledby="help-h">
     <div class="help-head">
       <img class="logo-img" src="data:image/webp;base64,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" alt="" width="42" height="42">
-      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.7.3</small></div>
+      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.8.2</small></div>
       <button class="icon-btn press" type="button" data-close aria-label="Cerrar la ayuda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <svg class="sr-defs" aria-hidden="true" width="0" height="0"><defs><filter id="lt-goo-f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs></svg>
@@ -1212,7 +1215,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
           </div>
         </div>
         <h3>Sobre LemonByte</h3>
-        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.7.3</b>, licencia GPLv2.</p>
+        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.8.2</b>, licencia GPLv2.</p>
         <p><button class="btn sm press" type="button" id="replay-intro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>Ver la intro</button></p>
         <p class="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Proyecto independiente. No está afiliado ni respaldado por el Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box. Las flags y las máquinas son un guiño a las plataformas de pentesting.</p>
         <h3>Privacidad</h3>
@@ -1726,13 +1729,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LEVEL;
 else (root.LEMONBYTE_LEVELS = root.LEMONBYTE_LEVELS || []).push(LEVEL);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-/* LemonByte · nivel B1 · Tecnología y equipo
+/* LemonByte · nivel B1 · Tecnología y equipo (itinerario IT) / Defenderse en inglés (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
-  { id: 'b1-1', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
+const LEVEL = { id: 'B1', name: 'Tecnología y equipo', nameGeneral: 'Defenderse en inglés', diff: 3, units: [
+  { id: 'b1-1', track: 'it', es: 'Explicar un problema técnico', en: 'Explaining a technical issue', items: [
     ['issue', 'incidencia', 'We found an issue in the server.', 'Encontramos una incidencia en el servidor.'],
     ['it seems that', 'parece que', 'It seems that the service is down.', 'Parece que el servicio está caído.'],
     ['down', 'caído', 'The website is down.', 'La web está caída.'],
@@ -1741,6 +1745,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['fix', 'arreglar', 'We need to fix this today.', 'Tenemos que arreglar esto hoy.'],
     ['workaround', 'solución temporal', 'This is only a workaround.', 'Esto es solo una solución temporal.'],
     ['root cause', 'causa raíz', 'We still need the root cause.', 'Aún necesitamos la causa raíz.'],
+  ] },
+  { id: 'b1-g1', track: 'general', es: 'Contar un problema', en: 'Explaining a problem', items: [
+    ['out of order', 'averiado', 'The lift is out of order today.', 'El ascensor está averiado hoy.'],
+    ['broken', 'roto', 'The washing machine is broken again.', 'La lavadora está rota otra vez.'],
+    ['I\'ve lost', 'he perdido', 'I\'ve lost my keys somewhere.', 'He perdido las llaves en algún sitio.'],
+    ['the problem is that', 'el problema es que', 'The problem is that nobody answers the phone.', 'El problema es que nadie contesta el teléfono.'],
+    ['as soon as possible', 'lo antes posible', 'Can you fix it as soon as possible?', '¿Puedes arreglarlo lo antes posible?'],
+    ['stuck', 'atascado', 'The door is stuck and I can\'t open it.', 'La puerta está atascada y no puedo abrirla.'],
+    ['repair', 'reparar', 'How long will it take to repair it?', '¿Cuánto tardarán en repararlo?'],
+    ['it keeps', 'no para de', 'It keeps making a strange noise.', 'No para de hacer un ruido raro.'],
   ] },
   { id: 'b1-2', es: 'Reuniones y opiniones', en: 'Meetings and opinions', items: [
     ['in my opinion', 'en mi opinión', 'In my opinion, it is too risky.', 'En mi opinión, es demasiado arriesgado.'],
@@ -1752,7 +1766,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['next steps', 'próximos pasos', "Let's agree on the next steps.", 'Acordemos los próximos pasos.'],
     ['on the same page', 'en la misma línea', 'Are we on the same page?', '¿Estamos en la misma línea?'],
   ] },
-  { id: 'b1-3', es: 'Seguridad básica', en: 'Security basics', items: [
+  { id: 'b1-3', track: 'it', es: 'Seguridad básica', en: 'Security basics', items: [
     ['threat', 'amenaza', 'Phishing is a common threat.', 'El phishing es una amenaza común.'],
     ['vulnerability', 'vulnerabilidad', 'We found a critical vulnerability.', 'Encontramos una vulnerabilidad crítica.'],
     ['patch', 'parche', 'Install the patch this week.', 'Instala el parche esta semana.'],
@@ -1761,6 +1775,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['breach', 'brecha de datos', 'The breach affected client data.', 'La brecha afectó a datos de clientes.'],
     ['awareness', 'concienciación', 'Security awareness training is mandatory.', 'La formación de concienciación es obligatoria.'],
     ['least privilege', 'mínimo privilegio', 'Apply the principle of least privilege.', 'Aplica el principio de mínimo privilegio.'],
+  ] },
+  { id: 'b1-g3', track: 'general', es: 'Estudiar y exámenes', en: 'Studying and exams', items: [
+    ['pass an exam', 'aprobar un examen', 'I need to pass an exam in June.', 'Tengo que aprobar un examen en junio.'],
+    ['fail', 'suspender', 'If I fail, I can take it again in September.', 'Si suspendo, puedo repetirlo en septiembre.'],
+    ['revise', 'repasar para un examen', 'I revise every evening after dinner.', 'Repaso todas las noches después de cenar.'],
+    ['homework', 'deberes', 'We have a lot of homework this week.', 'Tenemos muchos deberes esta semana.'],
+    ['marks', 'notas', 'My marks are better this term.', 'Mis notas son mejores este trimestre.'],
+    ['hand in', 'entregar', 'We have to hand in the essay on Friday.', 'Tenemos que entregar la redacción el viernes.'],
+    ['take notes', 'tomar apuntes', 'I always take notes in class.', 'Siempre tomo apuntes en clase.'],
+    ['get a scholarship', 'conseguir una beca', 'She wants to get a scholarship to study abroad.', 'Quiere conseguir una beca para estudiar fuera.'],
   ] },
   { id: 'b1-4', es: 'Entrevista de trabajo', en: 'Job interview', items: [
     ['experience', 'experiencia', 'I have four years of experience in IT.', 'Tengo cuatro años de experiencia en informática.'],
@@ -1772,7 +1796,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['available', 'disponible', 'I am available from next month.', 'Estoy disponible desde el mes que viene.'],
     ['salary', 'salario', 'What is the salary range?', '¿Cuál es la banda salarial?'],
   ] },
-  { id: 'b1-5', es: 'Redes', en: 'Networking', items: [
+  { id: 'b1-5', track: 'it', es: 'Redes', en: 'Networking', items: [
     ['network', 'red', 'The network is slow today.', 'Hoy la red va lenta.'],
     ['router', 'router', 'Reboot the router.', 'Reinicia el router.'],
     ['IP address', 'dirección IP', 'What is your IP address?', '¿Cuál es tu dirección IP?'],
@@ -1782,7 +1806,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['Wi-Fi', 'wifi', 'The Wi-Fi password is on the wall.', 'La contraseña del wifi está en la pared.'],
     ['cable', 'cable', 'This cable is broken.', 'Este cable está roto.'],
   ] },
-  { id: 'b1-6', es: 'Sistemas', en: 'Systems', items: [
+  { id: 'b1-g5', track: 'general', es: 'Medio ambiente', en: 'The environment', items: [
+    ['recycle', 'reciclar', 'We recycle plastic and paper at home.', 'En casa reciclamos plástico y papel.'],
+    ['waste', 'desperdiciar', 'Don\'t waste water when you brush your teeth.', 'No desperdicies agua al lavarte los dientes.'],
+    ['climate change', 'cambio climático', 'Everyone talks about climate change.', 'Todo el mundo habla del cambio climático.'],
+    ['pollution', 'contaminación', 'There is too much pollution in big cities.', 'Hay demasiada contaminación en las grandes ciudades.'],
+    ['save energy', 'ahorrar energía', 'Turn off the lights to save energy.', 'Apaga las luces para ahorrar energía.'],
+    ['public transport', 'transporte público', 'I use public transport to get to school.', 'Uso el transporte público para ir a clase.'],
+    ['plastic bag', 'bolsa de plástico', 'I don\'t need a plastic bag, thanks.', 'No necesito bolsa de plástico, gracias.'],
+    ['the planet', 'el planeta', 'We have to look after the planet.', 'Tenemos que cuidar el planeta.'],
+  ] },
+  { id: 'b1-6', track: 'it', es: 'Sistemas', en: 'Systems', items: [
     ['server', 'servidor', 'The server is in the data centre.', 'El servidor está en el centro de datos.'],
     ['operating system', 'sistema operativo', 'Which operating system do you use?', '¿Qué sistema operativo usas?'],
     ['user account', 'cuenta de usuario', 'Create a user account for her.', 'Crea una cuenta de usuario para ella.'],
@@ -1792,7 +1826,17 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['log', 'registro (log)', 'Check the system log.', 'Revisa el registro del sistema.'],
     ['admin rights', 'permisos de administrador', 'You need admin rights for that.', 'Para eso necesitas permisos de administrador.'],
   ] },
-  { id: 'b1-7', es: 'La nube', en: 'The cloud', items: [
+  { id: 'b1-g6', track: 'general', es: 'Cine, series y música', en: 'Films, series and music', items: [
+    ['a series', 'una serie', 'I\'m watching a series about doctors.', 'Estoy viendo una serie sobre médicos.'],
+    ['episode', 'capítulo', 'The last episode was amazing.', 'El último capítulo fue increíble.'],
+    ['spoiler', 'destripe', 'Don\'t tell me the ending, that\'s a spoiler!', 'No me cuentes el final, ¡eso es un destripe!'],
+    ['based on', 'basada en', 'The film is based on a true story.', 'La película está basada en una historia real.'],
+    ['the soundtrack', 'la banda sonora', 'I love the soundtrack of this film.', 'Me encanta la banda sonora de esta película.'],
+    ['a concert', 'un concierto', 'We\'re going to a concert on Saturday.', 'Vamos a un concierto el sábado.'],
+    ['recommend', 'recomendar', 'Can you recommend a good film?', '¿Me recomiendas una buena película?'],
+    ['subtitles', 'subtítulos', 'I watch films in English with subtitles.', 'Veo las películas en inglés con subtítulos.'],
+  ] },
+  { id: 'b1-7', track: 'it', es: 'La nube', en: 'The cloud', items: [
     ['cloud', 'nube', 'Our files are in the cloud.', 'Nuestros archivos están en la nube.'],
     ['storage', 'almacenamiento', 'We pay for extra storage.', 'Pagamos almacenamiento extra.'],
     ['upload', 'subir', 'Upload the file before noon.', 'Sube el archivo antes de mediodía.'],
@@ -1801,6 +1845,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['outage', 'caída del servicio', 'The provider had an outage.', 'El proveedor tuvo una caída del servicio.'],
     ['shared folder', 'carpeta compartida', 'Save it in the shared folder.', 'Guárdalo en la carpeta compartida.'],
     ['provider', 'proveedor', 'Which cloud provider do you use?', '¿Qué proveedor de nube usáis?'],
+  ] },
+  { id: 'b1-g7', track: 'general', es: 'Viajar por tu cuenta', en: 'Travelling on your own', items: [
+    ['book', 'reservar', 'I want to book a room for two nights.', 'Quiero reservar una habitación para dos noches.'],
+    ['a hostel', 'un albergue', 'We stayed in a hostel near the station.', 'Nos quedamos en un albergue cerca de la estación.'],
+    ['check in', 'registrarse', 'You can check in after two o\'clock.', 'Puedes registrarte a partir de las dos.'],
+    ['a return ticket', 'un billete de ida y vuelta', 'I\'d like a return ticket to Madrid.', 'Quería un billete de ida y vuelta a Madrid.'],
+    ['luggage', 'equipaje', 'Where can I leave my luggage?', '¿Dónde puedo dejar el equipaje?'],
+    ['sightseeing', 'hacer turismo', 'We went sightseeing all morning.', 'Hicimos turismo toda la mañana.'],
+    ['get lost', 'perderse', 'It\'s easy to get lost in the old town.', 'Es fácil perderse en el casco antiguo.'],
+    ['the local food', 'la comida típica', 'You have to try the local food.', 'Tienes que probar la comida típica.'],
   ] },
   { id: 'b1-8', es: 'Teletrabajo', en: 'Remote work', items: [
     ['remote work', 'teletrabajo', 'Remote work saves time.', 'El teletrabajo ahorra tiempo.'],
@@ -1812,7 +1866,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['time zone', 'zona horaria', 'What time zone are you in?', '¿En qué zona horaria estás?'],
     ['work-life balance', 'conciliación', 'Working from home helps my work-life balance.', 'Trabajar desde casa me ayuda a conciliar.'],
   ] },
-  { id: 'b1-9', es: 'Soporte al usuario', en: 'User support', items: [
+  { id: 'b1-9', track: 'it', es: 'Soporte al usuario', en: 'User support', items: [
     ['ticket', 'ticket de soporte', 'Open a ticket with IT.', 'Abre un ticket con informática.'],
     ['reset', 'restablecer', 'I can reset your password.', 'Puedo restablecer tu contraseña.'],
     ['step by step', 'paso a paso', 'Let me guide you step by step.', 'Te guío paso a paso.'],
@@ -1821,6 +1875,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['error message', 'mensaje de error', 'What does the error message say?', '¿Qué dice el mensaje de error?'],
     ['remote access', 'acceso remoto', 'I need remote access to your PC.', 'Necesito acceso remoto a tu PC.'],
     ['urgent', 'urgente', 'Is it urgent?', '¿Es urgente?'],
+  ] },
+  { id: 'b1-g9', track: 'general', es: 'Compartir piso', en: 'Sharing a flat', items: [
+    ['flatmate', 'compañero de piso', 'My flatmate is from Italy.', 'Mi compañero de piso es de Italia.'],
+    ['the rent', 'el alquiler', 'The rent is due on the first of the month.', 'El alquiler se paga el día uno de cada mes.'],
+    ['the bills', 'las facturas', 'We split the bills equally.', 'Pagamos las facturas a partes iguales.'],
+    ['do the washing-up', 'fregar los platos', 'It\'s your turn to do the washing-up.', 'Te toca fregar los platos.'],
+    ['tidy', 'ordenado', 'Please keep the kitchen tidy.', 'Por favor, mantén la cocina ordenada.'],
+    ['the landlord', 'el casero', 'I called the landlord about the heating.', 'Llamé al casero por la calefacción.'],
+    ['noisy', 'ruidoso', 'Our neighbours are very noisy at night.', 'Nuestros vecinos son muy ruidosos por la noche.'],
+    ['move in', 'mudarse a un piso', 'We move in next Monday.', 'Nos mudamos el lunes que viene.'],
   ] },
   { id: 'b1-10', es: 'Proyectos y tareas', en: 'Projects and tasks', items: [
     ['task', 'tarea', 'Each task has an owner.', 'Cada tarea tiene un responsable.'],
@@ -1882,7 +1946,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['networking', 'hacer contactos', 'Networking is part of the job.', 'Hacer contactos es parte del trabajo.'],
     ['badge', 'acreditación', 'Pick up your badge at the entrance.', 'Recoge tu acreditación en la entrada.'],
   ] },
-  { id: 'b1-16', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
+  { id: 'b1-16', track: 'it', es: 'Formación y certificaciones', en: 'Training and certifications', items: [
     ['course', 'curso', 'I am taking an online course.', 'Estoy haciendo un curso en línea.'],
     ['pass', 'aprobar', 'I want to pass the exam in June.', 'Quiero aprobar el examen en junio.'],
     ['fail', 'suspender', 'Do not worry if you fail.', 'No te preocupes si suspendes.'],
@@ -1891,6 +1955,16 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', diff: 3, units: [
     ['skills', 'habilidades', 'I want to improve my skills.', 'Quiero mejorar mis habilidades.'],
     ['degree', 'título universitario', 'She has a degree in IT.', 'Tiene un título en informática.'],
     ['learn', 'aprender', 'I learn something new every day.', 'Aprendo algo nuevo cada día.'],
+  ] },
+  { id: 'b1-g16', track: 'general', es: 'Planes de futuro', en: 'Future plans', items: [
+    ['I\'d like to be', 'me gustaría ser', 'I\'d like to be a nurse one day.', 'Algún día me gustaría ser enfermera.'],
+    ['study abroad', 'estudiar en el extranjero', 'I\'m planning to study abroad next year.', 'Pienso estudiar en el extranjero el año que viene.'],
+    ['a degree', 'una carrera universitaria', 'She\'s doing a degree in biology.', 'Está haciendo una carrera de biología.'],
+    ['work experience', 'prácticas', 'I need some work experience this summer.', 'Necesito hacer prácticas este verano.'],
+    ['a gap year', 'un año sabático', 'He took a gap year before university.', 'Se tomó un año sabático antes de la universidad.'],
+    ['improve', 'mejorar', 'I want to improve my English before I travel.', 'Quiero mejorar mi inglés antes de viajar.'],
+    ['good at', 'dársele bien', 'My sister is very good at drawing.', 'A mi hermana se le da muy bien dibujar.'],
+    ['make a decision', 'tomar una decisión', 'I have to make a decision soon.', 'Tengo que tomar una decisión pronto.'],
   ] },
   { id: 'b1-17', es: 'Voz pasiva', en: 'The passive voice', items: [
     ['is made', 'se fabrica', 'This laptop is made in Taiwan.', 'Este portátil se fabrica en Taiwán.'],
@@ -1907,13 +1981,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = LEVEL;
 else (root.LEMONBYTE_LEVELS = root.LEMONBYTE_LEVELS || []).push(LEVEL);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-/* LemonByte · nivel B2 · Pentest y cliente
+/* LemonByte · nivel B2 · Pentest y cliente (itinerario IT) / Opinar y contar (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
-  { id: 'b2-1', es: 'El informe', en: 'The report', items: [
+const LEVEL = { id: 'B2', name: 'Pentest y cliente', nameGeneral: 'Opinar y contar', diff: 4, units: [
+  { id: 'b2-1', track: 'it', es: 'El informe', en: 'The report', items: [
     ['finding', 'hallazgo', 'Each finding has a severity.', 'Cada hallazgo tiene una severidad.'],
     ['scope', 'alcance', 'This host is out of scope.', 'Este equipo está fuera del alcance.'],
     ['impact', 'impacto', 'The impact on the business is high.', 'El impacto en el negocio es alto.'],
@@ -1923,7 +1998,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['executive summary', 'resumen ejecutivo', 'The executive summary is for management.', 'El resumen ejecutivo es para la dirección.'],
     ['we recommend', 'recomendamos', 'We recommend enabling multi-factor authentication.', 'Recomendamos activar la autenticación multifactor.'],
   ] },
-  { id: 'b2-2', es: 'Hablar con el cliente', en: 'Talking to the client', items: [
+  { id: 'b2-g1', track: 'general', es: 'Debatir la actualidad', en: 'Discussing the news', items: [
+    ['according to', 'según', 'According to the news, prices will rise again.', 'Según las noticias, los precios volverán a subir.'],
+    ['headline', 'titular', 'Did you see the headline this morning?', '¿Viste el titular esta mañana?'],
+    ['controversial', 'polémico', 'It\'s a very controversial decision.', 'Es una decisión muy polémica.'],
+    ['fake news', 'bulos', 'Fake news spreads faster than the truth.', 'Los bulos se difunden más rápido que la verdad.'],
+    ['take sides', 'tomar partido', 'I\'d rather not take sides in this argument.', 'Prefiero no tomar partido en esta discusión.'],
+    ['on the other hand', 'por otro lado', 'On the other hand, it could create jobs.', 'Por otro lado, podría crear empleo.'],
+    ['a reliable source', 'una fuente fiable', 'Always check that it comes from a reliable source.', 'Comprueba siempre que venga de una fuente fiable.'],
+    ['raise awareness', 'concienciar', 'The campaign aims to raise awareness of the problem.', 'La campaña busca concienciar sobre el problema.'],
+  ] },
+  { id: 'b2-2', track: 'it', es: 'Hablar con el cliente', en: 'Talking to the client', items: [
     ['rules of engagement', 'reglas de actuación', 'We signed the rules of engagement.', 'Firmamos las reglas de actuación.'],
     ['kick-off', 'reunión de arranque', 'The kick-off meeting is on Monday.', 'La reunión de arranque es el lunes.'],
     ['point of contact', 'persona de contacto', 'Who is the point of contact?', '¿Quién es la persona de contacto?'],
@@ -1933,7 +2018,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['retest', 'volver a probar', 'We can retest after the fix.', 'Podemos volver a probar tras la corrección.'],
     ['sign-off', 'visto bueno', 'We need your sign-off to start.', 'Necesitamos tu visto bueno para empezar.'],
   ] },
-  { id: 'b2-3', es: 'GRC y auditoría', en: 'GRC and audit', items: [
+  { id: 'b2-g2', track: 'general', es: 'Relaciones personales', en: 'Relationships', items: [
+    ['get on well with', 'llevarse bien con', 'I get on well with my cousins.', 'Me llevo bien con mis primos.'],
+    ['fall out with', 'enfadarse con', 'I don\'t want to fall out with my sister.', 'No quiero enfadarme con mi hermana.'],
+    ['make up', 'hacer las paces', 'They argued, but they always make up.', 'Discuten, pero siempre hacen las paces.'],
+    ['trust', 'confiar en', 'You can trust him with anything.', 'Puedes confiarle cualquier cosa.'],
+    ['break up', 'romper una relación', 'They decided to break up after five years.', 'Decidieron romper después de cinco años.'],
+    ['keep in touch', 'mantener el contacto', 'Let\'s keep in touch after the course.', 'Sigamos en contacto después del curso.'],
+    ['a close friend', 'un amigo íntimo', 'He\'s a close friend from school.', 'Es un amigo íntimo del colegio.'],
+    ['for granted', 'por sentado', 'Don\'t take your family for granted.', 'No des por sentada a tu familia.'],
+  ] },
+  { id: 'b2-3', track: 'it', es: 'GRC y auditoría', en: 'GRC and audit', items: [
     ['compliance', 'cumplimiento', 'Compliance is not the same as security.', 'Cumplimiento no es lo mismo que seguridad.'],
     ['audit', 'auditoría', 'The audit starts next month.', 'La auditoría empieza el mes que viene.'],
     ['control', 'control', 'This control is not implemented.', 'Este control no está implementado.'],
@@ -1942,6 +2037,16 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['gap', 'brecha (diferencia)', 'The gap analysis shows three issues.', 'El análisis de brechas muestra tres problemas.'],
     ['stakeholder', 'parte interesada', 'We must inform every stakeholder.', 'Debemos informar a cada parte interesada.'],
     ['accountable', 'quien rinde cuentas', 'Who is accountable for this risk?', '¿Quién responde de este riesgo?'],
+  ] },
+  { id: 'b2-g3', track: 'general', es: 'La ley y el delito', en: 'Crime and the law', items: [
+    ['commit a crime', 'cometer un delito', 'He was accused of trying to commit a crime.', 'Lo acusaron de intentar cometer un delito.'],
+    ['a witness', 'un testigo', 'The police are looking for a witness.', 'La policía busca a un testigo.'],
+    ['arrest', 'detener', 'They managed to arrest the thief at the station.', 'Consiguieron detener al ladrón en la estación.'],
+    ['a fine', 'una multa', 'I got a fine for parking there.', 'Me pusieron una multa por aparcar ahí.'],
+    ['be sentenced to', 'ser condenado a', 'He could be sentenced to two years in prison.', 'Podría ser condenado a dos años de cárcel.'],
+    ['shoplifting', 'hurto en tiendas', 'Shoplifting is a serious problem for small shops.', 'El hurto es un problema serio para las tiendas pequeñas.'],
+    ['break the law', 'infringir la ley', 'Nobody is allowed to break the law.', 'Nadie puede infringir la ley.'],
+    ['report it to the police', 'denunciarlo a la policía', 'If your bike is stolen, report it to the police.', 'Si te roban la bici, denúncialo a la policía.'],
   ] },
   { id: 'b2-4', es: 'Negociar plazos', en: 'Negotiating deadlines', items: [
     ['priority', 'prioridad', 'This is our top priority.', 'Esta es nuestra máxima prioridad.'],
@@ -1953,7 +2058,7 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['bottleneck', 'cuello de botella', 'Approval is the main bottleneck.', 'La aprobación es el principal cuello de botella.'],
     ['budget', 'presupuesto', 'The budget is approved.', 'El presupuesto está aprobado.'],
   ] },
-  { id: 'b2-5', es: 'Active Directory', en: 'Active Directory', items: [
+  { id: 'b2-5', track: 'it', es: 'Active Directory', en: 'Active Directory', items: [
     ['domain controller', 'controlador de dominio', 'The domain controller holds the accounts.', 'El controlador de dominio guarda las cuentas.'],
     ['group policy', 'directiva de grupo', 'We deployed a new group policy.', 'Desplegamos una nueva directiva de grupo.'],
     ['service account', 'cuenta de servicio', 'The service account has too many rights.', 'La cuenta de servicio tiene demasiados permisos.'],
@@ -1963,7 +2068,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['attack path', 'ruta de ataque', 'The attack path has four steps.', 'La ruta de ataque tiene cuatro pasos.'],
     ['tiering', 'modelo por niveles', 'Tiering separates admin accounts.', 'El modelo por niveles separa las cuentas de administrador.'],
   ] },
-  { id: 'b2-6', es: 'Aplicaciones web', en: 'Web applications', items: [
+  { id: 'b2-g5', track: 'general', es: 'Salud y bienestar', en: 'Health and wellbeing', items: [
+    ['work out', 'hacer ejercicio', 'I try to work out three times a week.', 'Intento hacer ejercicio tres veces por semana.'],
+    ['a balanced diet', 'una dieta equilibrada', 'A balanced diet is better than any pill.', 'Una dieta equilibrada es mejor que cualquier pastilla.'],
+    ['cut down on', 'reducir el consumo de', 'My doctor told me to cut down on sugar.', 'Mi médico me dijo que redujera el azúcar.'],
+    ['stressed out', 'muy estresado', 'I\'m completely stressed out this month.', 'Estoy estresadísimo este mes.'],
+    ['get enough sleep', 'dormir lo suficiente', 'Teenagers rarely get enough sleep.', 'Los adolescentes casi nunca duermen lo suficiente.'],
+    ['recover from', 'recuperarse de', 'It took me weeks to recover from the flu.', 'Tardé semanas en recuperarme de la gripe.'],
+    ['a check-up', 'una revisión médica', 'I have a check-up at the dentist on Monday.', 'Tengo revisión en el dentista el lunes.'],
+    ['side effects', 'efectos secundarios', 'This medicine has very few side effects.', 'Este medicamento tiene muy pocos efectos secundarios.'],
+  ] },
+  { id: 'b2-6', track: 'it', es: 'Aplicaciones web', en: 'Web applications', items: [
     ['input validation', 'validación de entradas', 'The form lacks input validation.', 'Al formulario le falta validación de entradas.'],
     ['session', 'sesión', 'The session never expires.', 'La sesión nunca caduca.'],
     ['cookie', 'cookie', 'The cookie is not marked as secure.', 'La cookie no está marcada como segura.'],
@@ -1973,7 +2088,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['misconfiguration', 'mala configuración', 'The issue is a server misconfiguration.', 'El problema es una mala configuración del servidor.'],
     ['sanitise', 'sanear', 'Always sanitise user input.', 'Sanea siempre lo que introduce el usuario.'],
   ] },
-  { id: 'b2-7', es: 'Respuesta a incidentes', en: 'Incident response', items: [
+  { id: 'b2-g6', track: 'general', es: 'Dinero y ahorro', en: 'Making ends meet', items: [
+    ['make ends meet', 'llegar a fin de mes', 'Many families struggle to make ends meet.', 'Muchas familias tienen problemas para llegar a fin de mes.'],
+    ['save up for', 'ahorrar para', 'I\'m going to save up for a new laptop.', 'Voy a ahorrar para un portátil nuevo.'],
+    ['a loan', 'un préstamo', 'They asked the bank for a loan.', 'Pidieron un préstamo al banco.'],
+    ['in debt', 'endeudado', 'He\'s been in debt since he bought the car.', 'Está endeudado desde que compró el coche.'],
+    ['afford', 'permitirse', 'We can\'t afford a holiday this year.', 'Este año no podemos permitirnos unas vacaciones.'],
+    ['a bargain', 'una ganga', 'At that price, it\'s a bargain.', 'A ese precio, es una ganga.'],
+    ['pay back', 'devolver dinero', 'I\'ll pay back the money next week.', 'Te devolveré el dinero la semana que viene.'],
+    ['spend too much on', 'gastar demasiado en', 'I spend too much on clothes.', 'Gasto demasiado en ropa.'],
+  ] },
+  { id: 'b2-7', track: 'it', es: 'Respuesta a incidentes', en: 'Incident response', items: [
     ['incident', 'incidente', 'We declared a security incident.', 'Declaramos un incidente de seguridad.'],
     ['contain', 'contener', 'First, contain the threat.', 'Primero, contén la amenaza.'],
     ['isolate', 'aislar', 'Isolate the infected host.', 'Aísla el equipo infectado.'],
@@ -1983,7 +2108,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['on call', 'de guardia', 'I am on call this weekend.', 'Estoy de guardia este fin de semana.'],
     ['forensics', 'análisis forense', 'Forensics found the first access.', 'El análisis forense encontró el primer acceso.'],
   ] },
-  { id: 'b2-8', es: 'Ingeniería social', en: 'Social engineering', items: [
+  { id: 'b2-g7', track: 'general', es: 'Contar anécdotas', en: 'Telling anecdotes', items: [
+    ['all of a sudden', 'de repente', 'All of a sudden, the lights went out.', 'De repente, se fue la luz.'],
+    ['it turned out that', 'resultó que', 'In the end, it turned out that he was right.', 'Al final, resultó que tenía razón.'],
+    ['by the time', 'para cuando', 'By the time we arrived, the film had started.', 'Para cuando llegamos, la película había empezado.'],
+    ['to cut a long story short', 'en resumidas cuentas', 'To cut a long story short, we missed the plane.', 'En resumidas cuentas, perdimos el avión.'],
+    ['I\'ll never forget', 'nunca olvidaré', 'I\'ll never forget the day I met her.', 'Nunca olvidaré el día que la conocí.'],
+    ['at first', 'al principio', 'At first, I didn\'t understand a word.', 'Al principio, no entendía ni una palabra.'],
+    ['in the end', 'al final', 'We got lost, but in the end we found it.', 'Nos perdimos, pero al final lo encontramos.'],
+    ['believe it or not', 'aunque no te lo creas', 'Believe it or not, I\'ve never seen the sea.', 'Aunque no te lo creas, nunca he visto el mar.'],
+  ] },
+  { id: 'b2-8', track: 'it', es: 'Ingeniería social', en: 'Social engineering', items: [
     ['phishing email', 'correo de phishing', 'Report any phishing email.', 'Avisa de cualquier correo de phishing.'],
     ['pretext', 'pretexto', 'The caller used a convincing pretext.', 'Quien llamó usó un pretexto convincente.'],
     ['impersonate', 'suplantar', 'They tried to impersonate the CEO.', 'Intentaron suplantar al consejero delegado.'],
@@ -1993,7 +2128,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['verify', 'verificar', 'Always verify the sender.', 'Verifica siempre el remitente.'],
     ['urgency', 'urgencia', 'Attackers create a sense of urgency.', 'Los atacantes crean sensación de urgencia.'],
   ] },
-  { id: 'b2-9', es: 'Seguridad en la nube', en: 'Cloud security', items: [
+  { id: 'b2-g8', track: 'general', es: 'Naturaleza y animales', en: 'Nature and wildlife', items: [
+    ['endangered species', 'especie en peligro de extinción', 'The lynx is an endangered species.', 'El lince es una especie en peligro de extinción.'],
+    ['wildlife', 'fauna', 'The park is full of wildlife.', 'El parque está lleno de fauna.'],
+    ['habitat', 'hábitat', 'Farming is destroying their natural habitat.', 'La agricultura está destruyendo su hábitat natural.'],
+    ['a heatwave', 'una ola de calor', 'We had a heatwave in June.', 'Tuvimos una ola de calor en junio.'],
+    ['drought', 'sequía', 'The drought has lasted three years.', 'La sequía ha durado tres años.'],
+    ['flood', 'inundación', 'The flood damaged hundreds of homes.', 'La inundación dañó cientos de casas.'],
+    ['breathtaking', 'impresionante', 'The view from the top is breathtaking.', 'La vista desde la cima es impresionante.'],
+    ['protect', 'proteger', 'We must protect the forests.', 'Tenemos que proteger los bosques.'],
+  ] },
+  { id: 'b2-9', track: 'it', es: 'Seguridad en la nube', en: 'Cloud security', items: [
     ['misconfigured bucket', 'bucket mal configurado', 'A misconfigured bucket exposed the backups.', 'Un bucket mal configurado expuso las copias.'],
     ['identity', 'identidad', 'Identity is the new perimeter.', 'La identidad es el nuevo perímetro.'],
     ['shared responsibility', 'responsabilidad compartida', 'Read the shared responsibility model.', 'Lee el modelo de responsabilidad compartida.'],
@@ -2003,7 +2148,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['tenant', 'inquilino (tenant)', 'Each tenant has its own data.', 'Cada tenant tiene sus propios datos.'],
     ['audit log', 'registro de auditoría', 'Keep the audit log for a year.', 'Conserva el registro de auditoría un año.'],
   ] },
-  { id: 'b2-10', es: 'Gestión de vulnerabilidades', en: 'Vulnerability management', items: [
+  { id: 'b2-g9', track: 'general', es: 'Vivir en otro país', en: 'Living abroad', items: [
+    ['culture shock', 'choque cultural', 'I felt a real culture shock in my first month.', 'Sentí un auténtico choque cultural el primer mes.'],
+    ['get used to', 'acostumbrarse a', 'It took me a year to get used to the weather.', 'Tardé un año en acostumbrarme al clima.'],
+    ['homesick', 'con morriña', 'I sometimes feel homesick at Christmas.', 'A veces echo de menos mi casa en Navidad.'],
+    ['abroad', 'en el extranjero', 'My brother has lived abroad for ten years.', 'Mi hermano lleva diez años viviendo en el extranjero.'],
+    ['a stereotype', 'un estereotipo', 'That\'s just a stereotype about the British.', 'Eso no es más que un estereotipo sobre los británicos.'],
+    ['customs', 'costumbres', 'Every country has its own customs.', 'Cada país tiene sus costumbres.'],
+    ['fit in', 'integrarse', 'It\'s hard to fit in when you don\'t speak the language.', 'Cuesta integrarse si no hablas el idioma.'],
+    ['the way of life', 'el modo de vida', 'I love the way of life here.', 'Me encanta el modo de vida de aquí.'],
+  ] },
+  { id: 'b2-10', track: 'it', es: 'Gestión de vulnerabilidades', en: 'Vulnerability management', items: [
     ['scan', 'escaneo', 'The weekly scan found ten issues.', 'El escaneo semanal encontró diez problemas.'],
     ['false positive', 'falso positivo', 'This one is a false positive.', 'Este es un falso positivo.'],
     ['exploitable', 'explotable', 'Is it exploitable from the internet?', '¿Es explotable desde internet?'],
@@ -2013,7 +2168,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['exposure', 'exposición', 'We reduced our exposure by half.', 'Redujimos nuestra exposición a la mitad.'],
     ['prioritise', 'priorizar', 'Prioritise what attackers actually use.', 'Prioriza lo que los atacantes usan de verdad.'],
   ] },
-  { id: 'b2-11', es: 'Continuidad de negocio', en: 'Business continuity', items: [
+  { id: 'b2-g10', track: 'general', es: 'La tecnología en tu día a día', en: 'Technology in everyday life', items: [
+    ['addicted to', 'enganchado a', 'Some kids are addicted to their phones.', 'Algunos chavales están enganchados al móvil.'],
+    ['screen time', 'tiempo de pantalla', 'I\'m trying to reduce my screen time.', 'Intento reducir mi tiempo de pantalla.'],
+    ['go viral', 'hacerse viral', 'Nobody knows which videos will go viral.', 'Nadie sabe qué vídeos se harán virales.'],
+    ['a notification', 'una notificación', 'I just got a notification from the bank.', 'Me acaba de llegar una notificación del banco.'],
+    ['switch off', 'desconectar', 'At weekends I like to switch off completely.', 'Los fines de semana me gusta desconectar del todo.'],
+    ['privacy settings', 'ajustes de privacidad', 'Check your privacy settings on every app.', 'Revisa los ajustes de privacidad de cada aplicación.'],
+    ['online shopping', 'compras por internet', 'Online shopping is quick, but I miss real shops.', 'Comprar por internet es rápido, pero echo de menos las tiendas.'],
+    ['keep up with', 'estar al día de', 'It\'s hard to keep up with new apps.', 'Cuesta estar al día de las aplicaciones nuevas.'],
+  ] },
+  { id: 'b2-11', track: 'it', es: 'Continuidad de negocio', en: 'Business continuity', items: [
     ['business continuity', 'continuidad de negocio', 'Business continuity is a board issue.', 'La continuidad de negocio es asunto del consejo.'],
     ['recovery time', 'tiempo de recuperación', 'Our recovery time is four hours.', 'Nuestro tiempo de recuperación es de cuatro horas.'],
     ['critical process', 'proceso crítico', 'Payroll is a critical process.', 'La nómina es un proceso crítico.'],
@@ -2023,7 +2188,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['downtime', 'tiempo de inactividad', 'Downtime costs us a lot.', 'La inactividad nos cuesta mucho.'],
     ['single point of failure', 'punto único de fallo', 'That server is a single point of failure.', 'Ese servidor es un punto único de fallo.'],
   ] },
-  { id: 'b2-12', es: 'Protección de datos', en: 'Data protection', items: [
+  { id: 'b2-g11', track: 'general', es: 'Cambios en la vida', en: 'Time for a change', items: [
+    ['take up', 'empezar una afición', 'I\'d like to take up yoga this year.', 'Este año me gustaría empezar yoga.'],
+    ['give up', 'dejar un hábito', 'My dad finally managed to give up smoking.', 'Mi padre por fin consiguió dejar de fumar.'],
+    ['settle down', 'sentar la cabeza', 'They want to settle down near the coast.', 'Quieren asentarse cerca de la costa.'],
+    ['a fresh start', 'un nuevo comienzo', 'Moving to a new city was a fresh start.', 'Mudarme a otra ciudad fue un nuevo comienzo.'],
+    ['comfort zone', 'zona de confort', 'Sometimes you need to leave your comfort zone.', 'A veces tienes que salir de tu zona de confort.'],
+    ['make up your mind', 'decidirte', 'Make up your mind, we\'re going to be late!', '¡Decídete, que llegamos tarde!'],
+    ['it\'s worth it', 'merece la pena', 'It\'s hard work, but it\'s worth it.', 'Cuesta mucho, pero merece la pena.'],
+    ['look back on', 'recordar mirando atrás', 'I look back on those years with a smile.', 'Recuerdo aquellos años con una sonrisa.'],
+  ] },
+  { id: 'b2-12', track: 'it', es: 'Protección de datos', en: 'Data protection', items: [
     ['personal data', 'datos personales', 'Personal data must be protected.', 'Los datos personales deben protegerse.'],
     ['data controller', 'responsable del tratamiento', 'The data controller decides the purpose.', 'El responsable del tratamiento decide la finalidad.'],
     ['consent', 'consentimiento', 'We need explicit consent.', 'Necesitamos consentimiento explícito.'],
@@ -2032,6 +2207,16 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['data subject', 'interesado', 'The data subject asked for a copy.', 'El interesado pidió una copia.'],
     ['lawful basis', 'base jurídica', 'What is the lawful basis?', '¿Cuál es la base jurídica?'],
     ['anonymise', 'anonimizar', 'Anonymise the data before testing.', 'Anonimiza los datos antes de probar.'],
+  ] },
+  { id: 'b2-g12', track: 'general', es: 'Salir por ahí', en: 'Going out', items: [
+    ['go out for a meal', 'salir a comer fuera', 'Shall we go out for a meal on Friday?', '¿Salimos a cenar el viernes?'],
+    ['book a table', 'reservar mesa', 'I\'ll book a table for eight o\'clock.', 'Reservo mesa para las ocho.'],
+    ['it\'s on me', 'invito yo', 'Put your wallet away, it\'s on me.', 'Guarda la cartera, invito yo.'],
+    ['a night out', 'una noche de fiesta', 'We need a night out after this week.', 'Necesitamos una noche de fiesta después de esta semana.'],
+    ['the queue', 'la cola', 'The queue for the museum was huge.', 'La cola del museo era enorme.'],
+    ['sold out', 'agotado', 'The tickets were sold out in minutes.', 'Las entradas se agotaron en minutos.'],
+    ['the atmosphere', 'el ambiente', 'I love the atmosphere in this bar.', 'Me encanta el ambiente de este bar.'],
+    ['split the bill', 'pagar a medias', 'Let\'s split the bill between the four of us.', 'Paguemos a medias entre los cuatro.'],
   ] },
   { id: 'b2-13', es: 'Hablar en público', en: 'Public speaking', items: [
     ['stage fright', 'miedo escénico', 'Everyone has stage fright.', 'Todo el mundo tiene miedo escénico.'],
@@ -2063,7 +2248,7 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['hire', 'contratar', 'We plan to hire two juniors.', 'Queremos contratar a dos juniors.'],
     ['morale', 'moral', 'Team morale is high.', 'La moral del equipo está alta.'],
   ] },
-  { id: 'b2-16', es: 'Gestión de riesgos', en: 'Risk management', items: [
+  { id: 'b2-16', track: 'it', es: 'Gestión de riesgos', en: 'Risk management', items: [
     ['risk appetite', 'apetito de riesgo', 'The board sets the risk appetite.', 'El consejo fija el apetito de riesgo.'],
     ['risk owner', 'propietario del riesgo', 'Every risk needs a risk owner.', 'Cada riesgo necesita un propietario.'],
     ['residual risk', 'riesgo residual', 'The residual risk is acceptable.', 'El riesgo residual es aceptable.'],
@@ -2073,7 +2258,17 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['third party', 'terceros', 'Third party risk keeps growing.', 'El riesgo de terceros no deja de crecer.'],
     ['threshold', 'umbral', 'We crossed the threshold.', 'Superamos el umbral.'],
   ] },
-  { id: 'b2-17', es: 'Redactar hallazgos', en: 'Writing findings', items: [
+  { id: 'b2-g16', track: 'general', es: 'Ganarse la vida', en: 'Making a living', items: [
+    ['apply for a job', 'solicitar un trabajo', 'I\'m going to apply for a job at the hospital.', 'Voy a solicitar un trabajo en el hospital.'],
+    ['a pay rise', 'una subida de sueldo', 'She asked her boss for a pay rise.', 'Le pidió una subida de sueldo a su jefe.'],
+    ['part-time', 'a media jornada', 'I work part-time while I study.', 'Trabajo a media jornada mientras estudio.'],
+    ['self-employed', 'autónomo', 'My mum has been self-employed for years.', 'Mi madre lleva años siendo autónoma.'],
+    ['get promoted', 'conseguir un ascenso', 'He hopes to get promoted next year.', 'Espera conseguir un ascenso el año que viene.'],
+    ['a career change', 'un cambio de profesión', 'At forty, she made a career change.', 'A los cuarenta, cambió de profesión.'],
+    ['work-life balance', 'conciliación', 'A good work-life balance matters more than money.', 'Conciliar bien importa más que el dinero.'],
+    ['made redundant', 'despedido por reducción de plantilla', 'Fifty workers were made redundant.', 'Despidieron a cincuenta trabajadores por reducción de plantilla.'],
+  ] },
+  { id: 'b2-17', track: 'it', es: 'Redactar hallazgos', en: 'Writing findings', items: [
     ['it was observed that', 'se observó que', 'It was observed that passwords never expire.', 'Se observó que las contraseñas nunca caducan.'],
     ['an attacker could', 'un atacante podría', 'An attacker could read any file.', 'Un atacante podría leer cualquier fichero.'],
     ['proof of concept', 'prueba de concepto', 'See the proof of concept below.', 'Ver la prueba de concepto más abajo.'],
@@ -2083,18 +2278,29 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', diff: 4, units: [
     ['mitigation', 'mitigación', 'A temporary mitigation is in place.', 'Hay una mitigación temporal.'],
     ['references', 'referencias', 'References are listed at the end.', 'Las referencias están al final.'],
   ] },
+  { id: 'b2-g17', track: 'general', es: 'Lo inexplicable', en: 'That\'s weird!', items: [
+    ['a coincidence', 'una casualidad', 'What a coincidence, I was just thinking about you!', '¡Qué casualidad, justo estaba pensando en ti!'],
+    ['spooky', 'escalofriante', 'The old house looked really spooky at night.', 'La casa vieja daba mucho miedo de noche.'],
+    ['it can\'t be true', 'no puede ser verdad', 'It can\'t be true, I saw him yesterday.', 'No puede ser verdad, lo vi ayer.'],
+    ['there must be', 'tiene que haber', 'There must be a logical explanation.', 'Tiene que haber una explicación lógica.'],
+    ['might have', 'puede que haya', 'Someone might have moved your keys.', 'Puede que alguien haya movido tus llaves.'],
+    ['a mystery', 'un misterio', 'How it got there is still a mystery.', 'Cómo llegó allí sigue siendo un misterio.'],
+    ['superstitious', 'supersticioso', 'My grandmother is very superstitious.', 'Mi abuela es muy supersticiosa.'],
+    ['I could swear', 'juraría', 'I could swear I locked the door.', 'Juraría que cerré la puerta con llave.'],
+  ] },
 ] };
 if (typeof module !== 'undefined' && module.exports) module.exports = LEVEL;
 else (root.LEMONBYTE_LEVELS = root.LEMONBYTE_LEVELS || []).push(LEVEL);
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
-/* LemonByte · nivel C1 · Dirección y matices
+/* LemonByte · nivel C1 · Dirección y matices (itinerario IT) / Matices y cultura (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
-  { id: 'c1-1', es: 'Presentar a dirección', en: 'Presenting to the board', items: [
+const LEVEL = { id: 'C1', name: 'Dirección y matices', nameGeneral: 'Matices y cultura', diff: 5, units: [
+  { id: 'c1-1', track: 'it', es: 'Presentar a dirección', en: 'Presenting to the board', items: [
     ['bottom line', 'conclusión', 'The bottom line is that we are exposed.', 'La conclusión es que estamos expuestos.'],
     ['at a glance', 'de un vistazo', 'Here is our risk at a glance.', 'Aquí está nuestro riesgo de un vistazo.'],
     ['return on investment', 'retorno de la inversión', 'The return on investment is clear.', 'El retorno de la inversión es claro.'],
@@ -2104,7 +2310,17 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['roadmap', 'hoja de ruta', 'This is our roadmap for next year.', 'Esta es nuestra hoja de ruta para el año que viene.'],
     ['buy-in', 'respaldo', 'We need buy-in from the board.', 'Necesitamos el respaldo del consejo.'],
   ] },
-  { id: 'c1-2', es: 'Phrasal verbs técnicos', en: 'Technical phrasal verbs', items: [
+  { id: 'c1-g1', track: 'general', es: 'Argumentar por escrito', en: 'Writing an essay', items: [
+    ['furthermore', 'además', 'Furthermore, the plan would cost far less.', 'Además, el plan costaría mucho menos.'],
+    ['it could be argued that', 'podría argumentarse que', 'It could be argued that exams measure memory, not talent.', 'Podría argumentarse que los exámenes miden la memoria, no el talento.'],
+    ['by and large', 'en general', 'By and large, the critics liked the novel.', 'En general, a la crítica le gustó la novela.'],
+    ['nevertheless', 'aun así', 'It was expensive; nevertheless, it was worth every euro.', 'Fue caro; aun así, valió cada euro.'],
+    ['in conclusion', 'en conclusión', 'In conclusion, both sides have valid points.', 'En conclusión, las dos partes tienen argumentos válidos.'],
+    ['on balance', 'en definitiva', 'On balance, the advantages outweigh the drawbacks.', 'En definitiva, las ventajas pesan más que los inconvenientes.'],
+    ['it is widely believed that', 'se suele creer que', 'It is widely believed that reading improves empathy.', 'Se suele creer que leer mejora la empatía.'],
+    ['devil\'s advocate', 'abogado del diablo', 'Let me play devil\'s advocate for a moment.', 'Déjame hacer de abogado del diablo un momento.'],
+  ] },
+  { id: 'c1-2', track: 'it', es: 'Phrasal verbs técnicos', en: 'Technical phrasal verbs', items: [
     ['set up', 'configurar', 'We set up a new lab.', 'Configuramos un laboratorio nuevo.'],
     ['roll out', 'desplegar', 'We will roll out the patch on Friday.', 'Desplegaremos el parche el viernes.'],
     ['shut down', 'apagar', 'Shut down the server before the change.', 'Apaga el servidor antes del cambio.'],
@@ -2113,6 +2329,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['carry out', 'llevar a cabo', 'We will carry out a full assessment.', 'Llevaremos a cabo una evaluación completa.'],
     ['point out', 'señalar', 'I want to point out two risks.', 'Quiero señalar dos riesgos.'],
     ['rule out', 'descartar', 'We cannot rule out an insider.', 'No podemos descartar a alguien de dentro.'],
+  ] },
+  { id: 'c1-g2', track: 'general', es: 'Phrasal verbs del día a día', en: 'Everyday phrasal verbs', items: [
+    ['come across', 'encontrarse por casualidad', 'You might come across some old photos in that box.', 'Puede que te encuentres fotos antiguas en esa caja.'],
+    ['put off', 'aplazar', 'Stop trying to put off the dentist.', 'Deja de intentar aplazar el dentista.'],
+    ['run out of', 'quedarse sin', 'We\'ve run out of milk again.', 'Nos hemos vuelto a quedar sin leche.'],
+    ['come up with', 'idear', 'She always manages to come up with a solution.', 'Siempre consigue idear una solución.'],
+    ['turn down', 'rechazar', 'He had to turn down the offer.', 'Tuvo que rechazar la oferta.'],
+    ['get over', 'superar', 'It took her months to get over the break-up.', 'Tardó meses en superar la ruptura.'],
+    ['look forward to', 'tener ganas de', 'I look forward to seeing you again.', 'Tengo ganas de volver a verte.'],
+    ['figure out', 'averiguar', 'I can\'t figure out how this works.', 'No consigo averiguar cómo funciona esto.'],
   ] },
   { id: 'c1-3', es: 'Escribir con precisión', en: 'Writing with precision', items: [
     ['however', 'sin embargo', 'However, the risk remains high.', 'Sin embargo, el riesgo sigue siendo alto.'],
@@ -2174,7 +2400,7 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['spokesperson', 'portavoz', 'Only the spokesperson talks to the press.', 'Solo el portavoz habla con la prensa.'],
     ['reassure', 'tranquilizar', 'Our goal is to reassure clients.', 'Nuestro objetivo es tranquilizar a los clientes.'],
   ] },
-  { id: 'c1-9', es: 'Regulación europea', en: 'EU regulation', items: [
+  { id: 'c1-9', track: 'it', es: 'Regulación europea', en: 'EU regulation', items: [
     ['essential entity', 'entidad esencial', 'We are an essential entity under NIS2.', 'Somos una entidad esencial según NIS2.'],
     ['competent authority', 'autoridad competente', 'Notify the competent authority.', 'Notifica a la autoridad competente.'],
     ['early warning', 'alerta temprana', 'Send an early warning within 24 hours.', 'Envía una alerta temprana en 24 horas.'],
@@ -2184,7 +2410,17 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['supervisory', 'de supervisión', 'They have supervisory powers.', 'Tienen poderes de supervisión.'],
     ['penalty', 'sanción', 'The penalty can be very high.', 'La sanción puede ser muy alta.'],
   ] },
-  { id: 'c1-10', es: 'Gobierno de la IA', en: 'AI governance', items: [
+  { id: 'c1-g9', track: 'general', es: 'Sociedad y política', en: 'Society and politics', items: [
+    ['inequality', 'desigualdad', 'Inequality has grown in the last decade.', 'La desigualdad ha crecido en la última década.'],
+    ['a turning point', 'un punto de inflexión', 'That election was a turning point for the country.', 'Aquellas elecciones fueron un punto de inflexión para el país.'],
+    ['public opinion', 'opinión pública', 'The decision divided public opinion.', 'La decisión dividió a la opinión pública.'],
+    ['grassroots', 'de base', 'It started as a small grassroots movement.', 'Empezó como un pequeño movimiento de base.'],
+    ['stand up for', 'defender', 'You have to stand up for what you believe in.', 'Tienes que defender aquello en lo que crees.'],
+    ['the welfare state', 'el estado del bienestar', 'Who should pay for the welfare state?', '¿Quién debería pagar el estado del bienestar?'],
+    ['polarised', 'polarizado', 'Debate online has become very polarised.', 'El debate en internet se ha polarizado mucho.'],
+    ['turnout', 'participación electoral', 'Turnout was lower than expected.', 'La participación fue más baja de lo esperado.'],
+  ] },
+  { id: 'c1-10', track: 'it', es: 'Gobierno de la IA', en: 'AI governance', items: [
     ['AI system', 'sistema de IA', 'Each AI system needs an owner.', 'Cada sistema de IA necesita un responsable.'],
     ['high-risk', 'de alto riesgo', 'Hiring tools are high-risk.', 'Las herramientas de selección son de alto riesgo.'],
     ['human oversight', 'supervisión humana', 'Human oversight is mandatory.', 'La supervisión humana es obligatoria.'],
@@ -2193,6 +2429,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['training data', 'datos de entrenamiento', 'Document the training data.', 'Documenta los datos de entrenamiento.'],
     ['prompt injection', 'inyección de instrucciones', 'Prompt injection is hard to prevent.', 'La inyección de instrucciones es difícil de evitar.'],
     ['impact assessment', 'evaluación de impacto', 'Run an impact assessment first.', 'Haz primero una evaluación de impacto.'],
+  ] },
+  { id: 'c1-g10', track: 'general', es: 'Ciencia y ética', en: 'Science and ethics', items: [
+    ['a breakthrough', 'un gran avance', 'Scientists have made a breakthrough in cancer research.', 'Los científicos han logrado un gran avance en la investigación del cáncer.'],
+    ['ethical concerns', 'reparos éticos', 'The experiment raised serious ethical concerns.', 'El experimento planteó serios reparos éticos.'],
+    ['genetically modified', 'modificado genéticamente', 'Many people avoid genetically modified food.', 'Mucha gente evita los alimentos modificados genéticamente.'],
+    ['peer review', 'revisión por pares', 'The study hasn\'t passed peer review yet.', 'El estudio aún no ha pasado la revisión por pares.'],
+    ['a double-edged sword', 'un arma de doble filo', 'Social media is a double-edged sword.', 'Las redes sociales son un arma de doble filo.'],
+    ['cutting-edge', 'de vanguardia', 'The lab uses cutting-edge technology.', 'El laboratorio usa tecnología de vanguardia.'],
+    ['the scientific community', 'la comunidad científica', 'The scientific community welcomed the results.', 'La comunidad científica acogió bien los resultados.'],
+    ['far-reaching', 'de gran alcance', 'The discovery could have far-reaching consequences.', 'El descubrimiento podría tener consecuencias de gran alcance.'],
   ] },
   { id: 'c1-11', es: 'Estrategia y visión', en: 'Strategy and vision', items: [
     ['long-term', 'a largo plazo', 'We need a long-term view.', 'Necesitamos una visión a largo plazo.'],
@@ -2224,7 +2470,7 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['word of mouth', 'boca a boca', 'Most clients come by word of mouth.', 'La mayoría de clientes llega por el boca a boca.'],
     ['reach out', 'contactar', 'Feel free to reach out.', 'No dudes en contactarme.'],
   ] },
-  { id: 'c1-14', es: 'Redactar políticas', en: 'Writing policies', items: [
+  { id: 'c1-14', track: 'it', es: 'Redactar políticas', en: 'Writing policies', items: [
     ['shall', 'deberá', 'Users shall lock their screens.', 'Los usuarios deberán bloquear su pantalla.'],
     ['scope of this policy', 'alcance de esta política', 'The scope of this policy covers all staff.', 'El alcance de esta política cubre a todo el personal.'],
     ['exception', 'excepción', 'Any exception must be approved.', 'Toda excepción debe aprobarse.'],
@@ -2233,6 +2479,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['effective date', 'fecha de entrada en vigor', 'The effective date is 1 January.', 'La fecha de entrada en vigor es el 1 de enero.'],
     ['breach of policy', 'incumplimiento de la política', 'A breach of policy may lead to sanctions.', 'El incumplimiento de la política puede conllevar sanciones.'],
     ['review cycle', 'ciclo de revisión', 'The review cycle is annual.', 'El ciclo de revisión es anual.'],
+  ] },
+  { id: 'c1-g14', track: 'general', es: 'Expresiones idiomáticas', en: 'Everyday idioms', items: [
+    ['a piece of cake', 'pan comido', 'The exam was a piece of cake.', 'El examen fue pan comido.'],
+    ['once in a blue moon', 'de higos a brevas', 'We only see each other once in a blue moon.', 'Nos vemos de higos a brevas.'],
+    ['a blessing in disguise', 'no hay mal que por bien no venga', 'Missing that train was a blessing in disguise.', 'Perder ese tren fue una suerte disfrazada de desgracia.'],
+    ['hit the nail on the head', 'dar en el clavo', 'You\'ve hit the nail on the head.', 'Has dado en el clavo.'],
+    ['under the weather', 'pachucho', 'I\'m feeling a bit under the weather today.', 'Hoy estoy un poco pachucho.'],
+    ['cost an arm and a leg', 'costar un ojo de la cara', 'That car must cost an arm and a leg.', 'Ese coche debe de costar un ojo de la cara.'],
+    ['spill the beans', 'irse de la lengua', 'Come on, spill the beans!', '¡Venga, cuéntalo todo!'],
+    ['the last straw', 'la gota que colma el vaso', 'Losing my keys was the last straw.', 'Perder las llaves fue la gota que colmó el vaso.'],
   ] },
   { id: 'c1-15', es: 'Phrasal verbs de reuniones', en: 'Meeting phrasal verbs', items: [
     ['bring up', 'sacar (un tema)', 'I want to bring up one issue.', 'Quiero sacar un tema.'],
@@ -2643,7 +2899,9 @@ const DICTATION_MAX = 8;  // palabras como mucho para el dictado
 /** Contracciones: en el dictado da igual escribir «I'm» o «I am». */
 const CONTRACTIONS = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would']];
 
-function build(LEVELS, ANNEX = { units: [] }) {
+/** `ALL` son los niveles con los dos itinerarios: sanitize() conserva el progreso de los labs del otro
+ *  itinerario aunque no se jueguen ahora, para que cambiar de rol no borre nada. */
+function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
   const UNITS = [];
   LEVELS.forEach((L, li) => {
@@ -2666,6 +2924,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
   const contentOf = (li) => UNITS.filter((u) => u.li === li && !u.boss);
   const bossOf = (li) => UNITS.find((u) => u.li === li && u.boss);
 
+  const PENTEST = ['b2-1', 'b2-2', 'b2-17'];
   const BADGES = [
     { id: 'first-flag', icon: 'flag', t: 'Primera flag', d: 'Consigue tu primera user flag.' },
     { id: 'perfect', icon: 'target', t: 'Sin fallos', d: 'Termina un lab sin fallar ninguna.' },
@@ -2689,9 +2948,13 @@ function build(LEVELS, ANNEX = { units: [] }) {
     { id: 'vocab-50', icon: 'book-open', t: '50 expresiones dominadas', d: 'Lleva 50 expresiones a la caja 4 del repaso.' },
     { id: 'review', icon: 'refresh-cw', t: 'Repaso al día', d: 'Completa una sesión de repaso.' },
     { id: 'placement', icon: 'gauge', t: 'Nivel medido', d: 'Haz la prueba de nivel.' },
-    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».' },
+    { id: 'pentester', icon: 'shield-check', t: 'Pentester bilingüe', d: 'Root flag en «El informe», «Hablar con el cliente» y «Redactar hallazgos».', needs: PENTEST },
     ...LEVELS.map((L) => ({ id: 'level-' + L.id, icon: 'graduation-cap', t: 'Nivel ' + L.id + ' superado', d: 'Derrota al jefe final de «' + L.name + '».' })),
-  ];
+  ].filter((b) => !b.needs || b.needs.every((id) => UNIT_BY_ID[id])); // una insignia de labs que no están en tu itinerario no se puede ganar
+  const BADGE_IDS = new Set(BADGES.map((b) => b.id));
+  const KEEP_UNITS = new Set(ALL.flatMap((L) => [...L.units.map((u) => u.id), `${L.id.toLowerCase()}-jefe`]));
+  const KEEP_ITEMS = new Set(ALL.flatMap((L) => L.units.flatMap((u) => u.items.map((_, k) => `${u.id}:${k}`))));
+  const KEEP_BADGES = new Set([...BADGE_IDS, 'pentester']);
 
   /* ── Fechas (día local, AAAA-MM-DD) ── */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2711,10 +2974,10 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (raw.streak && isDay(raw.streak.last)) s.streak = { count: num(raw.streak.count, 100000), last: raw.streak.last };
     const days = Object.keys(raw.history && typeof raw.history === 'object' ? raw.history : {}).filter(isDay).sort().slice(-HISTORY_DAYS);
     for (const d of days) s.history[d] = num(raw.history[d], 100000);
-    for (const [k, v] of Object.entries(raw.items || {})) if (ITEM_BY_KEY[k] && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
-    for (const u of UNITS) { const v = raw.units && raw.units[u.id]; if (v && typeof v === 'object') s.units[u.id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
+    for (const [k, v] of Object.entries(raw.items || {})) if ((ITEM_BY_KEY[k] || KEEP_ITEMS.has(k)) && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
+    for (const id of KEEP_UNITS) { const v = raw.units && raw.units[id]; if (v && typeof v === 'object') s.units[id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
     for (const u of ANNEX_UNITS) { const v = raw.annex && raw.annex[u.id]; if (v && typeof v === 'object') s.annex[u.id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000) }; }
-    for (const b of BADGES) { const v = raw.badges && raw.badges[b.id]; if (isDay(v)) s.badges[b.id] = v; }
+    for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
     return s;
@@ -2818,7 +3081,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     if (S.stats.build >= 25) give('builder');
     if (S.stats.type >= 25) give('typist');
     if (Object.values(S.items).filter((i) => i.box >= 4).length >= 50) give('vocab-50');
-    if (['b2-1', 'b2-2', 'b2-17'].every((id) => unitState(S, id).root)) give('pentester');
+    if (BADGE_IDS.has('pentester') && PENTEST.every((id) => unitState(S, id).root)) give('pentester');
     LEVELS.forEach((L, li) => {
       if (levelDone(S, li)) give('level-' + L.id);
       if (unitsOf(li).every((u) => unitState(S, u.id).root)) give('root-level');
@@ -2956,7 +3219,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     return {
       xp: S.xp, streak: liveStreak(S, today), level: LEVELS[open].id, levelName: LEVELS[open].name,
       users: st.filter((x) => x.user).length, roots: st.filter((x) => x.root).length, units: UNITS.length,
-      badges: Object.keys(S.badges).length, badgesTotal: BADGES.length,
+      badges: BADGES.filter((b) => S.badges[b.id]).length, badgesTotal: BADGES.length,
       annexDone: ANNEX_UNITS.filter((u) => annexState(S, u.id).best >= 100).length, annexTotal: ANNEX_UNITS.length,
       seen: ITEMS.length - boxCounts(S)[0], items: ITEMS.length,
     };
@@ -2992,7 +3255,20 @@ function personalize(content, name) {
   return fill(content);
 }
 
-const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME };
+/* ── Itinerarios (0.8.0, «Inglés para todos»): el contenido es general por defecto y pasa a inglés de IT
+ *    con los roles de IT. Un lab con `track` solo sale en su itinerario; sin `track`, en los dos. Cada
+ *    itinerario tiene sus 100 labs y el progreso se guarda por lab, así que cambiar de rol no borra nada. ── */
+const TRACKS = {
+  general: { t: 'Inglés general', d: 'Estudios, viajes, casa, ocio y el día a día' },
+  it: { t: 'Inglés de IT', d: 'Del B1 en adelante: incidencias, redes, ciberseguridad, GRC y el cliente' },
+};
+const trackOf = (role) => (role === 'it' || role === 'empleo' ? 'it' : 'general');
+function forTrack(levels, track) {
+  const t = Object.prototype.hasOwnProperty.call(TRACKS, track) ? track : 'general';
+  return levels.map((L) => ({ ...L, name: t === 'general' && L.nameGeneral ? L.nameGeneral : L.name, units: L.units.filter((u) => !u.track || u.track === t) }));
+}
+
+const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -3007,7 +3283,10 @@ const PROFILE_KEY = 'lemonbyte-profile';
 let PROFILE = null;
 try { PROFILE = ENG.cleanProfile(JSON.parse(localStorage.getItem(PROFILE_KEY))); } catch { /* sin almacenamiento o corrupto */ }
 const NAME = (PROFILE && PROFILE.name) || ENG.DEFAULT_NAME;
-const E = ENG.build(ENG.personalize(window.LEMONBYTE_LEVELS, NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME));
+/* Itinerario (0.8.0): inglés general por defecto; inglés de IT con los roles de IT. Cambiarlo recarga la página. */
+const TRACK = ENG.trackOf(PROFILE && PROFILE.role);
+document.documentElement.dataset.track = TRACK;
+const E = ENG.build(ENG.personalize(ENG.forTrack(window.LEMONBYTE_LEVELS, TRACK), NAME), ENG.personalize(window.LEMONBYTE_ANNEX, NAME), window.LEMONBYTE_LEVELS);
 const { LEVELS, UNITS, BADGES, TIERS, KINDS } = E;
 const ICON = window.LEMONBYTE_ICONS;
 const I = (n) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
@@ -3199,7 +3478,7 @@ function renderChrome() {
   $('n-labs').textContent = UNITS.filter((u) => E.unitState(S, u.id).user).length + '/100';
   const due = E.dueItems(S, today()).length;
   $('n-due').hidden = !due; $('n-due').textContent = due;
-  $('n-badges').textContent = Object.keys(S.badges).length;
+  $('n-badges').textContent = E.BADGES.filter((b) => S.badges[b.id]).length;
   $('n-annex').textContent = E.ANNEX_UNITS.filter((u) => E.annexState(S, u.id).runs).length + '/' + E.ANNEX_UNITS.length;
 }
 function matrixHtml(interactive) {
@@ -3341,7 +3620,7 @@ function renderProgress() {
 
 /* ═══ Insignias ═══ */
 function renderBadges() {
-  const got = Object.keys(S.badges).length;
+  const got = BADGES.filter((b) => S.badges[b.id]).length;
   $('b-p').textContent = `${got} de ${BADGES.length} conseguidas. Algunas son evidentes; otras, sorpresa.`;
   $('badge-list').innerHTML = BADGES.map((bd) => {
     const when = S.badges[bd.id], hide = SECRET.has(bd.id) && !when;
@@ -3355,6 +3634,8 @@ const avatarHtml = (cls = '') => { const ini = ENG.initials(PROFILE && PROFILE.n
 function renderProfile() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role], sm = E.summary(S, today());
   $('h-profile').textContent = n ? `Hola, ${n}` : 'Tu perfil';
+  const tr = ENG.TRACKS[TRACK];
+  $('pf-track').textContent = `Itinerario: ${tr.t} (${tr.d.charAt(0).toLowerCase() + tr.d.slice(1)}). Los roles de IT llevan al inglés de IT; el resto, al general. Si cambias de itinerario, la página se recarga y tu progreso de cada lab se guarda.`;
   $('pf-hero').innerHTML = `${avatarHtml('xl')}<div class="pf-who"><p class="pf-name">${n ? esc(n) : '<span class="muted">Sin nombre todavía</span>'}</p><p class="pf-line">${r ? esc(r.t) : '<span class="muted">Elige tu rol abajo</span>'}</p><p class="pf-lv">${I('graduation-cap')}Nivel ${esc(sm.level)} · ${esc(sm.levelName)}</p></div>`;
   $('pf-stats').innerHTML = [
     ['XP', sm.xp], ['Racha', `${sm.streak}<small> ${sm.streak === 1 ? 'día' : 'días'}</small>`], ['User flags', `${sm.users}<small>/${sm.units}</small>`], ['Root flags', `${sm.roots}<small>/${sm.units}</small>`],
@@ -3822,7 +4103,7 @@ function fillHelp() {
     <div class="tier-list">${Object.entries(KINDS).map(([k, v]) => `<div>${kindTag(k)}<span>${v.d}</span></div>`).join('')}</div>
     <h3>Los seis niveles</h3>
     <div class="formula">${LEVELS.map((Lv, li) => `<div><span>${Lv.id} · ${esc(Lv.name)}</span><b>${E.unitsOf(li).length} labs</b></div>`).join('')}</div>
-    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. Desde el B1, inglés de IT, ciberseguridad y GRC.</p>`;
+    <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. ${TRACK === 'it' ? 'Desde el B1, inglés de IT, ciberseguridad y GRC.' : 'Itinerario general: estudios, viajes, casa, ocio y el día a día. Con un rol de IT, del B1 en adelante pasa a inglés de IT.'}</p>`;
   const eco = ([n, d, app, code, self]) => `<div class="eco-item${self ? ' self' : ''}"${self ? ' aria-current="page"' : ''}><div><b>${n}</b><small>${self ? 'Estás aquí · ' : ''}${d}</small></div>${app ? `<a href="${app}" target="_blank" rel="noopener noreferrer">Abrir<span class="sr"> ${n} (se abre en otra pestaña)</span></a>` : ''}<a href="${code}" target="_blank" rel="noopener noreferrer">Código<span class="sr"> de ${n} (se abre en otra pestaña)</span></a></div>`;
   $('eco-labs').innerHTML = ECO_LABS.map(eco).join('');
   $('eco').innerHTML = ECO.map(eco).join('');
@@ -3914,7 +4195,8 @@ function saveProfile(p) {
   PROFILE = ENG.cleanProfile(p);
   pref.set(PROFILE_KEY, JSON.stringify(PROFILE));
   profileUI();
-  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before;
+  // Hay que recargar si cambia el nombre (está dentro de los ejercicios) o el itinerario (cambian los labs)
+  return ((PROFILE && PROFILE.name) || ENG.DEFAULT_NAME) !== before || ENG.trackOf(PROFILE && PROFILE.role) !== TRACK;
 }
 $('welcome-form').addEventListener('submit', (e) => {
   e.preventDefault();
