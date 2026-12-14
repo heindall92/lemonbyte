@@ -1,7 +1,7 @@
 # Hoja de ruta
 
 ## 0.3.0 · Anexo ✔
-- [x] Inglés general en nueve unidades con gramática, vocabulario y práctica.
+- [x] Inglés general en nueve unidades con gramática, vocabulario y práctica (y desde 0.8.3, cinco de verbos irregulares).
 
 ## 0.4.0 · Para cualquiera ✔
 - [x] Bienvenida con nombre y rol (estudiante, empleado…), guardados solo en el navegador.
@@ -36,8 +36,11 @@
 ## 0.8.2 · C1 general ✔
 - [x] 5 labs generales de C1: el itinerario general queda completo (25 labs propios).
 
-## 0.8.3 · Extras propios del archivo local
-- [ ] Verbos irregulares (110) e inglés para el trabajo (entrevista, reuniones, correos), que son contenido propio.
+## 0.8.3 · Verbos irregulares ✔
+- [x] Los 110 verbos irregulares de tu archivo en cinco unidades nuevas del Anexo, agrupados por cómo cambian, con voz y un lab de práctica por unidad.
+
+## 0.8.4 · Inglés para el trabajo
+- [ ] Entrevista (20 preguntas), frases de reuniones (50), correos (6) y vocabulario del CV, que son contenido propio del archivo local.
 
 ## 0.9.0 · Lecturas y escucha larga
 - [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.

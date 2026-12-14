@@ -47,7 +47,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Sonido** | Efectos de acierto, fallo, flag y root, sintetizados al momento con Web Audio (sin ficheros). Se apagan con un botón. |
 | **Voz** | Cada palabra y frase se escucha, también despacio, con las voces en inglés del dispositivo. |
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
-| **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios): chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
+| **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios) y los 110 verbos irregulares más útiles en cinco unidades más, agrupados por cómo cambian sus tres formas: chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
 | **Tu perfil** | Página con tu avatar, tu nivel, tus cifras, quince semanas de actividad y tus últimas insignias. Desde ahí cambias el nombre y el rol o vacías el perfil sin tocar el progreso. |
 | **Para cualquiera** | Una bienvenida pide tu nombre y tu rol (estudiante, trabajo en IT, busco trabajo, por mi cuenta), te recomienda por dónde empezar y los ejercicios usan tu nombre. Se guarda solo en tu navegador. |
 | **Centro de ayuda** | Guía, método (generado desde las constantes del código), laboratorios, atajos, glosario y acerca de con el ecosistema. |

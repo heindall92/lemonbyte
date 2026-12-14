@@ -276,11 +276,11 @@ test('sanitize: el progreso de la versión anterior (HERMES 0.1) se conserva', (
 });
 
 /* ── Anexo ── */
-test('anexo: nueve unidades completas, sin tocar los 100 labs ni las 752 expresiones', () => {
-  assert.equal(E.ANNEX_UNITS.length, 9);
+test('anexo: catorce unidades completas, sin tocar los 100 labs ni las 752 expresiones', () => {
+  assert.equal(E.ANNEX_UNITS.length, 14);
   assert.equal(E.UNITS.length, 100);
   assert.equal(E.ITEMS.length, 752);
-  assert.deepEqual(E.ANNEX_UNITS.map((u) => u.id), Array.from({ length: 9 }, (_, i) => `ax-${i + 1}`));
+  assert.deepEqual(E.ANNEX_UNITS.map((u) => u.id), Array.from({ length: 14 }, (_, i) => `ax-${i + 1}`));
   for (const u of E.ANNEX_UNITS) {
     assert.ok(u.es && u.en && u.sum, u.id);
     assert.equal(u.items.length, 10, `${u.id}: diez expresiones para los diez ejercicios`);
@@ -292,6 +292,26 @@ test('anexo: nueve unidades completas, sin tocar los 100 labs ni las 752 expresi
     }
     assert.ok(u.vocab.length >= 3 && u.vocab.every((v) => v.t && v.words.length >= 5), `${u.id}: vocabulario por grupos`);
     assert.ok(u.phrases.length >= 3, `${u.id}: frases útiles`);
+  }
+});
+
+test('anexo: los 110 verbos irregulares, una vez cada uno y con sus tres formas', () => {
+  const irr = E.ANNEX_UNITS.slice(9);
+  assert.deepEqual(irr.map((u) => u.id), ['ax-10', 'ax-11', 'ax-12', 'ax-13', 'ax-14']);
+  const rows = irr.flatMap((u) => u.vocab.flatMap((v) => v.words)).filter(([en]) => !/^come back /.test(en));
+  for (const [en, es] of rows) assert.ok(en.split(' · ').length === 3 && es, `«${en}»: base · pasado · participio y su traducción`);
+  const bases = rows.map(([en]) => en.split(' · ')[0]);
+  assert.equal(bases.length, 110);
+  assert.equal(new Set(bases).size, 110, 'ningún verbo repetido');
+  const forms = Object.fromEntries(rows.map(([en]) => [en.split(' · ')[0], en.split(' · ')]));
+  assert.deepEqual(forms.go, ['go', 'went', 'gone']);
+  assert.deepEqual(forms.put, ['put', 'put', 'put']);
+  assert.deepEqual(forms.buy, ['buy', 'bought', 'bought']);
+  assert.deepEqual(forms.sing, ['sing', 'sang', 'sung']);
+  // Cada práctica usa formas de pasado o de participio de su propia unidad.
+  for (const u of irr) {
+    const own = new Set(u.vocab.flatMap((v) => v.words).flatMap(([en]) => en.split(' · ').slice(1)).flatMap((f) => f.split(' / ')));
+    for (const it of u.items) assert.ok(it[0].split(' ').some((w) => own.has(w)), `${u.id}: «${it[0]}» practica un verbo de la unidad`);
   }
 });
 
@@ -471,7 +491,7 @@ test('perfil: el resumen cuenta flags, insignias, Anexo dominado y expresiones v
   const S = E.fresh();
   const z = E.summary(S, D);
   assert.deepEqual([z.xp, z.users, z.roots, z.badges, z.annexDone, z.seen, z.level], [0, 0, 0, 0, 0, 0, 'A0']);
-  assert.equal(z.units, 100); assert.equal(z.items, 752); assert.equal(z.annexTotal, 9); assert.equal(z.badgesTotal, E.BADGES.length);
+  assert.equal(z.units, 100); assert.equal(z.items, 752); assert.equal(z.annexTotal, 14); assert.equal(z.badgesTotal, E.BADGES.length);
   E.scoreUnit(S, E.unitsOf(0)[0].id, 100);
   E.scoreAnnex(S, 'ax-1', 100); E.scoreAnnex(S, 'ax-2', 90);
   E.srs(S, E.ITEMS[0].key, true, D);

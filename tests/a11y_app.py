@@ -85,6 +85,7 @@ def states(page, mobile):
         nav("annex")
     yield "anexo"
     page.click('#ax-route .st[data-ax="5"]'); yield "anexo/unidad 6"
+    page.click('#ax-route .st[data-ax="12"]'); yield "anexo/verbos irregulares"
     if mobile:
         page.click("#more-btn"); page.click('#more-pop [data-go="profile"]')
     else:
