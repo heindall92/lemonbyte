@@ -1,5 +1,26 @@
 # Cambios
 
+## 0.7.1 · 2026-12-14 · Pin UI: tema y búsqueda
+
+- **Interruptor de tema** adaptado del Theme Switch de [Pin UI](https://www.pinui.xyz/components/theme-switch) (MIT), como en Megalodon. Es un botón cuadrado: la luna y el sol giran un cuarto de vuelta. Con el ratón, una gota cae sobre el botón, deja una onda y el tema nuevo se abre en círculo desde ahí (View Transitions). Con el teclado, con «reducir movimiento» o en navegadores sin View Transitions, el fundido de siempre: lo que se repite no se anima.
+- **Búsqueda** adaptada de la Search Card de [Pin UI](https://www.pinui.xyz/components/search-card) (MIT). En escritorio la tarjeta nace de la píldora de búsqueda. Cada resultado lleva su baldosa de color (lab, Anexo, expresión o página), una lámina se desliza bajo la fila activa y se cuenta cuántos resultados hay, también para el lector de pantalla.
+- **Recientes**: lo último que abres desde la búsqueda vuelve arriba (6 como mucho). Cada reciente se quita con Supr o con su ✕, y «Borrar recientes» los vacía con opción de «Restaurar». Se guardan solo en este navegador y se sanean al cargar.
+- Los labs que puedes jugar salen antes que los bloqueados (pendiente de la evaluación heurística).
+- La ✕ de la búsqueda borra lo escrito y, con el campo vacío, cierra.
+- «Acerca de» y el README citan Pin UI.
+- Pruebas: 13 comprobaciones e2e nuevas (165 en total) y axe-core sin infracciones en unos 134 estados.
+
+## 0.7.0 · 2026-12-14 · Evaluación heurística
+
+- **Evaluación heurística** de toda la app con las diez heurísticas de Nielsen y la lista de revisión de Emil Kowalski. Está en [`docs/heuristica.md`](docs/heuristica.md), con la gravedad de cada problema, lo arreglado y lo que queda con su fase.
+- **Salir de un lab ya no tira el intento sin avisar**: si has respondido algo, la ✕ o Escape piden confirmación (el foco empieza en «Cancelar» y Escape cancela). Sin respuestas, se sale directamente.
+- **Contador de ejercicios** junto a la barra del lab (`4/10`), también para el lector de pantalla.
+- Con un diálogo abierto, las teclas 1–4 y Enter ya no responden al ejercicio de detrás.
+- **Móvil**: el botón de búsqueda vuelve a ser un botón de 38 px (antes se encogía hasta ser una raya). Por debajo de 420 px la barra enseña solo el limón.
+- Las celdas del mapa solo crecen con el ratón, no al tocar en el móvil.
+- La confirmación de «Vaciar perfil» y la de salir comparten el mismo diálogo.
+- Pruebas: 5 comprobaciones e2e nuevas (152 en total) y axe-core sin infracciones en 134 estados (también en la confirmación de salida).
+
 ## 0.6.0 · 2026-12-14 · Tu perfil
 
 - **Página «Tu perfil»** (`#perfil`), como en Megalodon: tarjeta con tu avatar (tus iniciales), tu rol y el nivel que tienes abierto, siete cifras (XP, racha, user flags, root flags, insignias, unidades del Anexo dominadas y expresiones vistas), quince semanas de actividad con intensidad según la meta diaria y tus últimas insignias.

@@ -112,7 +112,7 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
 | Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (42), `tests/e2e_app.py` (147 comprobaciones), `tests/a11y_app.py` (unos 130 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (42), `tests/e2e_app.py` (165 comprobaciones), `tests/a11y_app.py` (unos 134 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 
@@ -122,4 +122,4 @@ LemonByte es la herramienta de formación del ecosistema de [Yoandy Ramírez Del
 
 ## Licencia
 
-GPLv2. Fuentes Mona Sans y JetBrains Mono bajo SIL Open Font License 1.1 (`app/vendor/`). Iconos Lucide bajo ISC. Proyecto independiente: no está afiliado al Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box.
+GPLv2. Fuentes Mona Sans y JetBrains Mono bajo SIL Open Font License 1.1 (`app/vendor/`). Iconos Lucide bajo ISC. El interruptor de tema y el buscador se adaptan de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur), reescritos sin React. Proyecto independiente: no está afiliado al Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box.
