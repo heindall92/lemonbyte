@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.8.1 · 2026-12-14 · B2 general
+
+- **B2 general: «Opinar y contar»**. Son 13 labs nuevos con frases propias en el sitio de los de pentest y GRC: Debatir la actualidad, Relaciones personales, La ley y el delito, Salud y bienestar, Dinero y ahorro, Contar anécdotas, Naturaleza y animales, Vivir en otro país, La tecnología en tu día a día, Cambios en la vida, Salir por ahí, Ganarse la vida y Lo inexplicable. Los temas siguen el temario habitual de un B2; las frases son nuevas.
+- Se quedan en los dos itinerarios: Negociar plazos, Hablar en público, Feedback y evaluación, y Liderar un equipo.
+- «Pentester bilingüe» deja de aparecer en el itinerario general, porque sus tres labs son de IT.
+
 ## 0.8.0 · 2026-12-14 · Inglés para todos: dos itinerarios
 
 - **Itinerario general por defecto**. Quien estudia o aprende por su cuenta (o no ha elegido rol) sigue el inglés general. Los roles «Trabajo en IT o ciberseguridad» y «Busco trabajo en IT» siguen el inglés de IT. Cada itinerario tiene sus 100 labs.

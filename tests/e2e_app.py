@@ -244,13 +244,13 @@ with sync_playwright() as p:
     check(page.locator("#search-dlg").is_visible() and page.evaluate("document.activeElement.id") == "s-input", "Ctrl K abre la búsqueda con el foco en el campo")
     page.fill("#s-input", "reunion")
     check(any("meeting" in t for t in page.locator("#s-results .s-item b").all_inner_texts()), "busca sin tildes: «reunion» encuentra «meeting»")
-    page.fill("#s-input", "kick")
+    page.fill("#s-input", "heatwave")  # sin rol: itinerario general
     page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowUp"); page.keyboard.press("Enter")
     page.wait_for_timeout(150)
-    check(page.locator("#search-dlg").is_hidden() and page.locator("#h-labs").inner_text() == "Pentest y cliente", "Enter lleva al lab del resultado (B2)")
+    check(page.locator("#search-dlg").is_hidden() and page.locator("#h-labs").inner_text() == "Opinar y contar", "Enter lleva al lab del resultado (B2 general)")
     page.keyboard.press("Control+k")
     rec = page.locator("#s-results .s-item").first
-    check(page.locator("#s-results .s-group").first.inner_text().lower() == "recientes" and "kick-off" in rec.inner_text() and rec.locator(".s-tile").count() == 1, "lo último que abriste queda en «Recientes», con su baldosa")
+    check(page.locator("#s-results .s-group").first.inner_text().lower() == "recientes" and "a heatwave" in rec.inner_text() and rec.locator(".s-tile").count() == 1, "lo último que abriste queda en «Recientes», con su baldosa")
     check(page.evaluate("document.querySelector('#search-dlg .dlg').classList.contains('anchored')"), "en escritorio la tarjeta nace de la píldora de búsqueda")
     sheet = page.evaluate("(() => { const s = document.getElementById('s-sheet'), r = document.getElementById('sr-0'); return [s.style.opacity, Math.round(parseFloat(s.style.height)) === r.offsetHeight] })()")
     check(sheet == ["1", True], "una lámina marca la fila activa")
