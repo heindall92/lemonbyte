@@ -19,13 +19,18 @@ const TIERS = {
 };
 /** Tipo de laboratorio: decide qué ejercicios predominan. */
 const KINDS = {
-  mixto: { t: 'Mixto', icon: 'shuffle', d: 'De todo un poco', plan: ['meaning', 'listen', 'reverse', 'gap', 'build', 'meaning', 'type', 'gap', 'build', 'reverse'] },
-  oido: { t: 'Oído', icon: 'headphones', d: 'Sobre todo escuchar', plan: ['listen', 'meaning', 'listen', 'gap', 'listen', 'type', 'listen', 'reverse', 'listen', 'gap'] },
+  mixto: { t: 'Mixto', icon: 'shuffle', d: 'De todo un poco', plan: ['meaning', 'listen', 'reverse', 'gap', 'build', 'meaning', 'type', 'gap', 'listenbuild', 'reverse'] },
+  oido: { t: 'Oído', icon: 'headphones', d: 'Sobre todo escuchar: elegir, ordenar y escribir lo que oyes', plan: ['listen', 'meaning', 'dictation', 'gap', 'listen', 'listenbuild', 'listen', 'reverse', 'dictation', 'listenbuild'] },
   frases: { t: 'Frases', icon: 'blocks', d: 'Sobre todo ordenar frases', plan: ['build', 'gap', 'build', 'meaning', 'build', 'reverse', 'build', 'gap', 'build', 'type'] },
   escritura: { t: 'Escritura', icon: 'keyboard', d: 'Sobre todo escribir', plan: ['type', 'reverse', 'type', 'gap', 'type', 'meaning', 'type', 'build', 'type', 'reverse'] },
   jefe: { t: 'Jefe final', icon: 'skull', d: '12 retos de todo el nivel', plan: ['gap', 'type', 'build', 'listen', 'reverse', 'gap', 'build', 'type', 'listen', 'reverse', 'gap', 'build'] },
 };
 const KIND_CYCLE = ['mixto', 'oido', 'frases', 'escritura'];
+/** Ejercicios que se resuelven de oído (sin voz en el dispositivo se cambian por su versión leída). */
+const AUDIO_TYPES = ['listen', 'dictation', 'listenbuild'];
+const DICTATION_MAX = 8;  // palabras como mucho para el dictado
+/** Contracciones: en el dictado da igual escribir «I'm» o «I am». */
+const CONTRACTIONS = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'], [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ve\b/g, ' have'], [/'ll\b/g, ' will'], [/'d\b/g, ' would']];
 
 function build(LEVELS, ANNEX = { units: [] }) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
@@ -255,10 +260,14 @@ function build(LEVELS, ANNEX = { units: [] }) {
   /** Ajusta el tipo si el ítem no lo admite (sin audio, sin hueco, frase larga…). */
   function makeEx(item, type, canSpeak = true) {
     if (type === 'listen' && !canSpeak) type = 'meaning';
+    if (type === 'dictation' && !canSpeak) type = 'build';
+    if (type === 'listenbuild' && !canSpeak) type = 'build';
+    if (type === 'dictation' && item.exEn.split(' ').length > DICTATION_MAX) type = 'listenbuild';
+    if (type === 'listenbuild' && item.exEn.split(' ').length > 9) type = canSpeak ? 'listen' : 'gap';
     if (type === 'gap' && !gapOf(item)) type = 'reverse';
     if (type === 'build' && item.exEn.split(' ').length > 9) type = 'gap';
     if (type === 'type' && item.en.split(' ').length > 3) type = 'reverse';
-    const correct = { meaning: item.es, build: item.exEn }[type] ?? item.en;
+    const correct = { meaning: item.es, build: item.exEn, listenbuild: item.exEn, dictation: item.exEn }[type] ?? item.en;
     return { item, type, correct };
   }
   function lessonPlan(unitId, { rng = Math.random, canSpeak = true } = {}) {
@@ -272,7 +281,7 @@ function build(LEVELS, ANNEX = { units: [] }) {
     return KINDS.mixto.plan.map((t, i) => makeEx(pool[i % pool.length], t, canSpeak));
   }
   function reviewPlan(keys, { rng = Math.random, canSpeak = true } = {}) {
-    const types = ['reverse', 'gap', 'listen', 'type', 'build', 'meaning'];
+    const types = ['reverse', 'gap', 'listen', 'type', 'build', 'meaning', 'dictation', 'listenbuild'];
     return shuffle(keys, rng).slice(0, 12).map((k, i) => makeEx(ITEM_BY_KEY[k], types[i % types.length], canSpeak));
   }
   function placementPlan({ rng = Math.random } = {}) {
@@ -288,13 +297,29 @@ function build(LEVELS, ANNEX = { units: [] }) {
     const extra = shuffle((ex.item.annex ? ANNEX_ITEMS : ITEMS).filter((x) => x.level === ex.item.level && x.key !== ex.item.key).flatMap((x) => x.exEn.split(' ')), rng).filter((w) => !words.includes(w)).slice(0, 2);
     return shuffle([...words, ...extra], rng);
   }
-  const isCorrect = (ex, value) => norm(value) === norm(ex.correct);
+  const unContract = (s) => CONTRACTIONS.reduce((t, [re, to]) => t.replace(re, to), norm(s)).replace(/\s+/g, ' ').trim();
+  /** En el dictado se perdonan mayúsculas, puntuación y contracciones; en el resto, mayúsculas y puntuación. */
+  const isCorrect = (ex, value) => (ex.type === 'dictation' ? unContract(value) === unContract(ex.correct) : norm(value) === norm(ex.correct));
+  /** Compara palabra a palabra lo escrito con la frase (para señalar dónde está el fallo del dictado). */
+  function wordDiff(value, correct) {
+    const a = unContract(value).split(' ').filter(Boolean);
+    const words = String(correct).split(' ');
+    const toks = words.flatMap((w, i) => unContract(w).split(' ').filter(Boolean).map((t) => ({ t, i })));
+    // Subsecuencia común más larga: las palabras bien escritas cuentan aunque falte o sobre alguna
+    const L = Array.from({ length: a.length + 1 }, () => new Array(toks.length + 1).fill(0));
+    for (let x = a.length - 1; x >= 0; x--) for (let y = toks.length - 1; y >= 0; y--) L[x][y] = a[x] === toks[y].t ? L[x + 1][y + 1] + 1 : Math.max(L[x + 1][y], L[x][y + 1]);
+    const hit = new Set();
+    for (let x = 0, y = 0; x < a.length && y < toks.length;) {
+      if (a[x] === toks[y].t) { hit.add(y); x++; y++; } else if (L[x + 1][y] >= L[x][y + 1]) x++; else y++;
+    }
+    return words.map((w, i) => ({ w, ok: toks.every((k, y) => k.i !== i || hit.has(y)) }));
+  }
   const xpFor = (combo) => XP_OK + (combo >= 3 ? XP_COMBO : 0);
 
-  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
+  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, AUDIO_TYPES, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
-    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, xpFor };
+    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor };
 }
 
 /* ── Perfil: nombre y rol de quien usa la app. Se guarda solo en su navegador y nunca se sincroniza. ── */

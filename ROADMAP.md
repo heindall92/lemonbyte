@@ -7,9 +7,9 @@
 - [x] Bienvenida con nombre y rol (estudiante, empleado…), guardados solo en el navegador.
 - [x] Ejercicios personalizados con ese nombre, sin datos del autor dentro del curso.
 
-## 0.5.0 · Escuchar más
-- [ ] Dictado: escuchar la frase y escribirla.
-- [ ] «Ordena lo que oyes» y velocidad lenta en todos los ejercicios de audio.
+## 0.5.0 · Escuchar más ✔
+- [x] Dictado: escuchar la frase y escribirla.
+- [x] «Ordena lo que oyes» y velocidad lenta en todos los ejercicios de audio.
 
 ## 0.6.0 · Lecturas y escucha larga
 - [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.

@@ -38,7 +38,7 @@ def answer(page, right=True):
     t, correct = ex["type"], ex["correct"]
     if t in ("meaning", "reverse", "listen", "gap"):
         page.evaluate("([c, right]) => [...document.querySelectorAll('#ex .opt')].find(b => (b.dataset.v.toLowerCase() === c.toLowerCase()) === right).click()", [correct, right])
-    elif t == "type":
+    elif t in ("type", "dictation"):
         page.fill("#typein", correct if right else "zzz")
         page.click("#check")
     else:
@@ -366,6 +366,48 @@ with sync_playwright() as p:
     page.wait_for_selector("#s-results .s-item")
     page.keyboard.press("Enter")
     check(page.locator("#v-annex").is_visible() and page.locator('#ax-route .st[aria-selected="true"]').get_attribute("data-ax") == "2", "buscar «boniato» lleva a su unidad del Anexo")
+
+    print("== Audio: dictado y «ordena lo que oyes»")
+    ac = browser.new_context(viewport={"width": 1280, "height": 900})
+    ac.add_init_script("window.__said = []; if (window.speechSynthesis) { window.speechSynthesis.speak = (u) => window.__said.push([u.text, u.rate]); }")
+    ap = ac.new_page()
+    ap.on("pageerror", lambda e: errores.append(str(e)))
+    ap.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
+    ap.goto(APP + "#labs")
+    ap.click('.lab[data-unit="a0-2"]')
+    check(ap.locator("#l-name").inner_text() == "Presentarte", "lab de oído del A0")
+    seen, n = {}, 0
+    while ap.locator("#v-lesson").is_visible() and n < 30:
+        ex = ap.evaluate("(() => { const e = window.__LEMONBYTE__.current(); return { type: e.type, correct: e.correct }; })()")
+        t = ex["type"]
+        if t == "dictation" and "dictation" not in seen:
+            seen[t] = True
+            ap.wait_for_timeout(350)
+            said = ap.evaluate("window.__said.at(-1)")
+            check(said and said[0] == ex["correct"], f"el dictado se oye solo al empezar ({said})")
+            ap.click(".speak.slow"); slow = ap.evaluate("window.__said.at(-1)")
+            check(slow[0] == ex["correct"] and slow[1] < 0.8, f"la tortuga la repite despacio ({slow[1]})")
+            check(ap.get_attribute("#typein", "aria-label") == "La frase que oyes, en inglés" and ap.locator("#ex .sent").count() == 0, "el dictado no enseña la frase escrita")
+            ap.fill("#typein", ex["correct"].replace("I am", "I'm").lower().rstrip(".?!") + "  ")
+            ap.click("#check"); ap.wait_for_selector("#sheet.show")
+            check("ok" in ap.get_attribute("#sheet", "class"), "acepta la frase sin mayúsculas ni punto final")
+        elif t == "dictation" and "dictation2" not in seen:
+            seen["dictation2"] = True
+            words = ex["correct"].split(" ")
+            ap.fill("#typein", " ".join(words[:-1]))
+            ap.click("#check"); ap.wait_for_selector("#sheet.show")
+            marks = ap.locator("#s-detail .diff mark").all_inner_texts()
+            check(marks == [words[-1]], f"en el fallo marca solo la palabra que falta ({marks})")
+        elif t == "listenbuild" and t not in seen:
+            seen[t] = True
+            ap.wait_for_timeout(350)
+            check(ap.evaluate("window.__said.at(-1)[0]") == ex["correct"] and ap.locator("#ex .sent").count() == 0, "«ordena lo que oyes» suena y no enseña la traducción")
+            answer(ap)
+        else:
+            answer(ap)
+        ap.click("#s-next"); n += 1
+    check("dictation" in seen and "listenbuild" in seen, f"el lab de oído trae dictado y «ordena lo que oyes» ({sorted(seen)})")
+    ac.close()
 
     print("== Bienvenida y perfil")
     wc = browser.new_context(viewport={"width": 1280, "height": 900})

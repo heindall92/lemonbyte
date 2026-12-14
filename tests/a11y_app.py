@@ -28,7 +28,7 @@ def solve(page, right=True):
     ex = page.evaluate("(() => { const e = window.__LEMONBYTE__.current(); return { type: e.type, correct: e.correct }; })()")
     if ex["type"] in ("meaning", "reverse", "listen", "gap"):
         page.evaluate("([c, r]) => [...document.querySelectorAll('#ex .opt')].find(b => (b.dataset.v.toLowerCase() === c.toLowerCase()) === r).click()", [ex["correct"], right])
-    elif ex["type"] == "type":
+    elif ex["type"] in ("type", "dictation"):
         page.fill("#typein", ex["correct"] if right else "zzz"); page.click("#check")
     elif right:
         for w in ex["correct"].split(" "):
@@ -64,6 +64,12 @@ def states(page, mobile):
     page.click("#d-home")
     page.click('.lab[data-unit="a0-2"]')
     solve(page, right=False); yield "hoja/fallo"
+    page.click("#quit")
+    page.click('.lab[data-unit="a0-6"]')  # lab de oído: dictado
+    while page.evaluate("window.__LEMONBYTE__.current().type") != "dictation":
+        solve(page); page.click("#s-next")
+    yield "ejercicio/dictation"
+    page.fill("#typein", "zzz"); page.click("#check"); yield "hoja/dictado fallado"
     page.click("#quit")
     nav("progress"); yield "progreso"
     if mobile:

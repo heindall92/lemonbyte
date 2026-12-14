@@ -371,7 +371,7 @@ function setProgress() {
   $('l-prog').setAttribute('aria-valuenow', Math.round(v * 100));
   $('combo').textContent = L.combo >= 3 ? `×${L.combo}` : '';
 }
-const KIND_TXT = { meaning: '¿Qué significa?', reverse: '¿Cómo se dice en inglés?', listen: 'Escucha y elige lo que oyes', gap: 'Completa la frase', build: 'Traduce ordenando las palabras', type: 'Escríbelo en inglés' };
+const KIND_TXT = { meaning: '¿Qué significa?', reverse: '¿Cómo se dice en inglés?', listen: 'Escucha y elige lo que oyes', gap: 'Completa la frase', build: 'Traduce ordenando las palabras', type: 'Escríbelo en inglés', dictation: 'Dictado: escribe la frase que oyes', listenbuild: 'Ordena lo que oyes' };
 function renderEx() {
   setProgress();
   const ex = L.queue[L.i];
@@ -385,16 +385,18 @@ function renderEx() {
   if (type === 'meaning') html += `<div class="prompt"><span class="big" lang="en">${esc(item.en)}</span>${speakBtn(item.en)}</div>`;
   if (type === 'reverse' || type === 'type') html += `<div class="prompt"><span class="big">${esc(item.es)}</span></div>`;
   if (type === 'listen') html += `<div class="prompt">${speakBtn(item.en, true)}${slowBtn(item.en)}</div>`;
+  if (type === 'dictation' || type === 'listenbuild') html += `<div class="prompt">${speakBtn(item.exEn, true)}${slowBtn(item.exEn)}</div><div class="hint">${type === 'dictation' ? `${item.exEn.split(' ').length} palabras. Mayúsculas, puntos y contracciones dan igual.` : 'Escúchala las veces que quieras; la tortuga la dice despacio.'}</div>`;
   if (type === 'gap') { const g = E.gapOf(item); html += `<div class="prompt"><span class="sent" lang="en">${esc(g.before)}<span class="blank"><span class="sr">hueco</span>&nbsp;&nbsp;&nbsp;</span>${esc(g.after)}</span></div><div class="hint">${esc(item.exEs)}</div>`; }
   const opts = E.optionsFor(ex);
   if (opts) html += `<div class="opts" role="group" aria-label="Opciones">${opts.map((o, k) => `<button class="opt press" type="button" data-v="${esc(o)}"${type === 'meaning' ? '' : ' lang="en"'}><span class="key" aria-hidden="true">${k + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
-  if (type === 'build') html += `<div class="prompt"><span class="sent">${esc(item.exEs)}</span></div><div class="tray" id="tray" role="group" aria-label="Tu frase" aria-live="polite"></div><div class="bank" id="bank" lang="en">${E.tilesFor(ex).map((w, k) => `<button class="tile press" type="button" data-k="${k}">${esc(w)}</button>`).join('')}</div><div class="ex-actions"><button class="btn primary press" id="check" type="button" disabled>Comprobar</button></div>`;
-  if (type === 'type') html += `<input class="type-in" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="Escribe en inglés…" aria-label="Tu respuesta en inglés"><div class="ex-actions"><button class="btn primary press" id="check" type="button" disabled>Comprobar</button></div>`;
+  if (type === 'build' || type === 'listenbuild') html += `${type === 'build' ? `<div class="prompt"><span class="sent">${esc(item.exEs)}</span></div>` : ''}<div class="tray" id="tray" role="group" aria-label="Tu frase" aria-live="polite"></div><div class="bank" id="bank" lang="en">${E.tilesFor(ex).map((w, k) => `<button class="tile press" type="button" data-k="${k}">${esc(w)}</button>`).join('')}</div><div class="ex-actions"><button class="btn primary press" id="check" type="button" disabled>Comprobar</button></div>`;
+  if (type === 'type' || type === 'dictation') html += `<input class="type-in" id="typein" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" placeholder="${type === 'dictation' ? 'Escribe lo que oyes…' : 'Escribe en inglés…'}" aria-label="${type === 'dictation' ? 'La frase que oyes, en inglés' : 'Tu respuesta en inglés'}"><div class="ex-actions"><button class="btn primary press" id="check" type="button" disabled>Comprobar</button></div>`;
   box.innerHTML = html;
   box.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => say(b.dataset.say, !!b.dataset.slow)));
   box.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(b.dataset.v, b)));
   if (type === 'listen') setTimeout(() => say(item.en), 250);
-  if (type === 'build') {
+  if (type === 'dictation' || type === 'listenbuild') setTimeout(() => say(item.exEn), 250);
+  if (type === 'build' || type === 'listenbuild') {
     const tray = $('tray'), check = $('check');
     const upd = () => { check.disabled = !tray.children.length; };
     $('bank').querySelectorAll('.tile').forEach((t) => t.addEventListener('click', () => {
@@ -406,7 +408,7 @@ function renderEx() {
     }));
     check.addEventListener('click', () => answer([...tray.children].map((c) => c.textContent).join(' ')));
   }
-  if (type === 'type') {
+  if (type === 'type' || type === 'dictation') {
     const inp = $('typein'), check = $('check');
     inp.addEventListener('input', () => { check.disabled = !inp.value.trim(); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && inp.value.trim() && !L.answered) { e.preventDefault(); answer(inp.value); } });
@@ -432,18 +434,19 @@ function answer(value, btn) {
     Sound.ok();
     L.ok++; L.combo++; L.best = Math.max(L.best, L.combo);
     if (L.mode !== 'placement') { const g = E.xpFor(L.combo); L.xp += g; xpPop(g, btn || $('check')); if (first) E.srs(S, ex.item.key, true, t); }
-    if (ex.type === 'listen') S.stats.listen++;
-    if (ex.type === 'build') S.stats.build++;
-    if (ex.type === 'type') S.stats.type++;
+    if (E.AUDIO_TYPES.includes(ex.type)) S.stats.listen++;
+    if (ex.type === 'build' || ex.type === 'listenbuild') S.stats.build++;
+    if (ex.type === 'type' || ex.type === 'dictation') S.stats.type++;
   } else {
     Sound.ko();
     L.combo = 0;
     if (first) L.firstWrong.add(L.i);
     if (L.mode !== 'placement') { E.srs(S, ex.item.key, false, t); L.queue.push({ ...ex, retried: true }); }
   }
-  if (!ok || ex.type !== 'listen') setTimeout(() => say(ex.type === 'build' ? ex.item.exEn : ex.item.en), 260);
+  const whole = ['build', 'listenbuild', 'dictation'].includes(ex.type);
+  if (!ok || !E.AUDIO_TYPES.includes(ex.type)) setTimeout(() => say(whole ? ex.item.exEn : ex.item.en), 260);
   setProgress();
-  showSheet(ok, ex);
+  showSheet(ok, ex, value);
 }
 function xpPop(n, anchor) {
   if (reduce.matches || !anchor) return;
@@ -453,11 +456,13 @@ function xpPop(n, anchor) {
   document.body.appendChild(p); setTimeout(() => p.remove(), 950);
 }
 const PRAISE = ['¡Bien!', '¡Exacto!', '¡Perfecto!', '¡Eso es!', '¡Exprimido!'];
-function showSheet(ok, ex) {
+function showSheet(ok, ex, value) {
   const s = $('sheet');
   s.className = 'sheet show ' + (ok ? 'ok' : 'ko');
   $('s-verdict').innerHTML = ok ? `${I('check')}${PRAISE[L.i % PRAISE.length]}` : `${I('x')}Casi`;
-  $('s-detail').innerHTML = (ok ? '' : `Respuesta: <b lang="${ex.type === 'meaning' ? 'es' : 'en'}">${esc(ex.correct)}</b><br>`) + `<span lang="en">${esc(ex.item.exEn)}</span> — ${esc(ex.item.exEs)}`;
+  // En el dictado fallado se marca qué palabras faltan o están mal escritas
+  const diff = !ok && ex.type === 'dictation' ? `<span class="diff" lang="en">${E.wordDiff(value || '', ex.correct).map((d) => (d.ok ? esc(d.w) : `<mark>${esc(d.w)}</mark>`)).join(' ')}</span><span class="sr"> Las palabras marcadas son las que faltan o están mal escritas.</span><br>` : '';
+  $('s-detail').innerHTML = (ok ? '' : diff || `Respuesta: <b lang="${ex.type === 'meaning' ? 'es' : 'en'}">${esc(ex.correct)}</b><br>`) + `<span lang="en">${esc(ex.item.exEn)}</span> — ${esc(ex.item.exEs)}`;
   $('s-next').focus({ preventScroll: true });
 }
 const hideSheet = () => { $('sheet').className = 'sheet'; };

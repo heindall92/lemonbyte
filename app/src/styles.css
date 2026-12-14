@@ -426,6 +426,8 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
 .verdict{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.03em}
 .sheet.ok .verdict{color:var(--ok)} .sheet.ko .verdict{color:var(--bad)}
 .verdict .ico{font-size:25px}
+.detail .diff{display:inline-block;margin-bottom:6px;font-weight:600;color:var(--ink)}
+.detail .diff mark{background:var(--bad-soft);text-decoration-color:var(--bad);color:inherit;border-radius:5px;padding:0 3px;text-decoration:underline wavy;text-underline-offset:3px}
 .detail{flex:1 1 260px;min-width:0;font-size:14.5px;color:var(--ink-2)}
 .detail b{color:var(--ink)}
 .sheet .btn{min-width:150px}
