@@ -33,8 +33,11 @@
 ## 0.8.1 · B2 general ✔
 - [x] 13 labs generales en lugar de los de pentest y GRC, siguiendo los temas del temario de B2 con frases propias.
 
-## 0.8.2 · C1 general y extras propios
-- [ ] 5 labs generales de C1, verbos irregulares (110) e inglés para el trabajo (entrevista, reuniones, correos) del archivo local, que es contenido propio.
+## 0.8.2 · C1 general ✔
+- [x] 5 labs generales de C1: el itinerario general queda completo (25 labs propios).
+
+## 0.8.3 · Extras propios del archivo local
+- [ ] Verbos irregulares (110) e inglés para el trabajo (entrevista, reuniones, correos), que son contenido propio.
 
 ## 0.9.0 · Lecturas y escucha larga
 - [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.

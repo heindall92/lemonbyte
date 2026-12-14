@@ -1,10 +1,11 @@
-/* LemonByte · nivel C1 · Dirección y matices
+/* LemonByte · nivel C1 · Dirección y matices (itinerario IT) / Matices y cultura (itinerario general)
+ * Los labs con track: 'it' o track: 'general' solo salen en ese itinerario; los demás, en los dos.
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
 (function (root) {
 'use strict';
-const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
-  { id: 'c1-1', es: 'Presentar a dirección', en: 'Presenting to the board', items: [
+const LEVEL = { id: 'C1', name: 'Dirección y matices', nameGeneral: 'Matices y cultura', diff: 5, units: [
+  { id: 'c1-1', track: 'it', es: 'Presentar a dirección', en: 'Presenting to the board', items: [
     ['bottom line', 'conclusión', 'The bottom line is that we are exposed.', 'La conclusión es que estamos expuestos.'],
     ['at a glance', 'de un vistazo', 'Here is our risk at a glance.', 'Aquí está nuestro riesgo de un vistazo.'],
     ['return on investment', 'retorno de la inversión', 'The return on investment is clear.', 'El retorno de la inversión es claro.'],
@@ -14,7 +15,17 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['roadmap', 'hoja de ruta', 'This is our roadmap for next year.', 'Esta es nuestra hoja de ruta para el año que viene.'],
     ['buy-in', 'respaldo', 'We need buy-in from the board.', 'Necesitamos el respaldo del consejo.'],
   ] },
-  { id: 'c1-2', es: 'Phrasal verbs técnicos', en: 'Technical phrasal verbs', items: [
+  { id: 'c1-g1', track: 'general', es: 'Argumentar por escrito', en: 'Writing an essay', items: [
+    ['furthermore', 'además', 'Furthermore, the plan would cost far less.', 'Además, el plan costaría mucho menos.'],
+    ['it could be argued that', 'podría argumentarse que', 'It could be argued that exams measure memory, not talent.', 'Podría argumentarse que los exámenes miden la memoria, no el talento.'],
+    ['by and large', 'en general', 'By and large, the critics liked the novel.', 'En general, a la crítica le gustó la novela.'],
+    ['nevertheless', 'aun así', 'It was expensive; nevertheless, it was worth every euro.', 'Fue caro; aun así, valió cada euro.'],
+    ['in conclusion', 'en conclusión', 'In conclusion, both sides have valid points.', 'En conclusión, las dos partes tienen argumentos válidos.'],
+    ['on balance', 'en definitiva', 'On balance, the advantages outweigh the drawbacks.', 'En definitiva, las ventajas pesan más que los inconvenientes.'],
+    ['it is widely believed that', 'se suele creer que', 'It is widely believed that reading improves empathy.', 'Se suele creer que leer mejora la empatía.'],
+    ['devil\'s advocate', 'abogado del diablo', 'Let me play devil\'s advocate for a moment.', 'Déjame hacer de abogado del diablo un momento.'],
+  ] },
+  { id: 'c1-2', track: 'it', es: 'Phrasal verbs técnicos', en: 'Technical phrasal verbs', items: [
     ['set up', 'configurar', 'We set up a new lab.', 'Configuramos un laboratorio nuevo.'],
     ['roll out', 'desplegar', 'We will roll out the patch on Friday.', 'Desplegaremos el parche el viernes.'],
     ['shut down', 'apagar', 'Shut down the server before the change.', 'Apaga el servidor antes del cambio.'],
@@ -23,6 +34,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['carry out', 'llevar a cabo', 'We will carry out a full assessment.', 'Llevaremos a cabo una evaluación completa.'],
     ['point out', 'señalar', 'I want to point out two risks.', 'Quiero señalar dos riesgos.'],
     ['rule out', 'descartar', 'We cannot rule out an insider.', 'No podemos descartar a alguien de dentro.'],
+  ] },
+  { id: 'c1-g2', track: 'general', es: 'Phrasal verbs del día a día', en: 'Everyday phrasal verbs', items: [
+    ['come across', 'encontrarse por casualidad', 'You might come across some old photos in that box.', 'Puede que te encuentres fotos antiguas en esa caja.'],
+    ['put off', 'aplazar', 'Stop trying to put off the dentist.', 'Deja de intentar aplazar el dentista.'],
+    ['run out of', 'quedarse sin', 'We\'ve run out of milk again.', 'Nos hemos vuelto a quedar sin leche.'],
+    ['come up with', 'idear', 'She always manages to come up with a solution.', 'Siempre consigue idear una solución.'],
+    ['turn down', 'rechazar', 'He had to turn down the offer.', 'Tuvo que rechazar la oferta.'],
+    ['get over', 'superar', 'It took her months to get over the break-up.', 'Tardó meses en superar la ruptura.'],
+    ['look forward to', 'tener ganas de', 'I look forward to seeing you again.', 'Tengo ganas de volver a verte.'],
+    ['figure out', 'averiguar', 'I can\'t figure out how this works.', 'No consigo averiguar cómo funciona esto.'],
   ] },
   { id: 'c1-3', es: 'Escribir con precisión', en: 'Writing with precision', items: [
     ['however', 'sin embargo', 'However, the risk remains high.', 'Sin embargo, el riesgo sigue siendo alto.'],
@@ -84,7 +105,7 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['spokesperson', 'portavoz', 'Only the spokesperson talks to the press.', 'Solo el portavoz habla con la prensa.'],
     ['reassure', 'tranquilizar', 'Our goal is to reassure clients.', 'Nuestro objetivo es tranquilizar a los clientes.'],
   ] },
-  { id: 'c1-9', es: 'Regulación europea', en: 'EU regulation', items: [
+  { id: 'c1-9', track: 'it', es: 'Regulación europea', en: 'EU regulation', items: [
     ['essential entity', 'entidad esencial', 'We are an essential entity under NIS2.', 'Somos una entidad esencial según NIS2.'],
     ['competent authority', 'autoridad competente', 'Notify the competent authority.', 'Notifica a la autoridad competente.'],
     ['early warning', 'alerta temprana', 'Send an early warning within 24 hours.', 'Envía una alerta temprana en 24 horas.'],
@@ -94,7 +115,17 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['supervisory', 'de supervisión', 'They have supervisory powers.', 'Tienen poderes de supervisión.'],
     ['penalty', 'sanción', 'The penalty can be very high.', 'La sanción puede ser muy alta.'],
   ] },
-  { id: 'c1-10', es: 'Gobierno de la IA', en: 'AI governance', items: [
+  { id: 'c1-g9', track: 'general', es: 'Sociedad y política', en: 'Society and politics', items: [
+    ['inequality', 'desigualdad', 'Inequality has grown in the last decade.', 'La desigualdad ha crecido en la última década.'],
+    ['a turning point', 'un punto de inflexión', 'That election was a turning point for the country.', 'Aquellas elecciones fueron un punto de inflexión para el país.'],
+    ['public opinion', 'opinión pública', 'The decision divided public opinion.', 'La decisión dividió a la opinión pública.'],
+    ['grassroots', 'de base', 'It started as a small grassroots movement.', 'Empezó como un pequeño movimiento de base.'],
+    ['stand up for', 'defender', 'You have to stand up for what you believe in.', 'Tienes que defender aquello en lo que crees.'],
+    ['the welfare state', 'el estado del bienestar', 'Who should pay for the welfare state?', '¿Quién debería pagar el estado del bienestar?'],
+    ['polarised', 'polarizado', 'Debate online has become very polarised.', 'El debate en internet se ha polarizado mucho.'],
+    ['turnout', 'participación electoral', 'Turnout was lower than expected.', 'La participación fue más baja de lo esperado.'],
+  ] },
+  { id: 'c1-10', track: 'it', es: 'Gobierno de la IA', en: 'AI governance', items: [
     ['AI system', 'sistema de IA', 'Each AI system needs an owner.', 'Cada sistema de IA necesita un responsable.'],
     ['high-risk', 'de alto riesgo', 'Hiring tools are high-risk.', 'Las herramientas de selección son de alto riesgo.'],
     ['human oversight', 'supervisión humana', 'Human oversight is mandatory.', 'La supervisión humana es obligatoria.'],
@@ -103,6 +134,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['training data', 'datos de entrenamiento', 'Document the training data.', 'Documenta los datos de entrenamiento.'],
     ['prompt injection', 'inyección de instrucciones', 'Prompt injection is hard to prevent.', 'La inyección de instrucciones es difícil de evitar.'],
     ['impact assessment', 'evaluación de impacto', 'Run an impact assessment first.', 'Haz primero una evaluación de impacto.'],
+  ] },
+  { id: 'c1-g10', track: 'general', es: 'Ciencia y ética', en: 'Science and ethics', items: [
+    ['a breakthrough', 'un gran avance', 'Scientists have made a breakthrough in cancer research.', 'Los científicos han logrado un gran avance en la investigación del cáncer.'],
+    ['ethical concerns', 'reparos éticos', 'The experiment raised serious ethical concerns.', 'El experimento planteó serios reparos éticos.'],
+    ['genetically modified', 'modificado genéticamente', 'Many people avoid genetically modified food.', 'Mucha gente evita los alimentos modificados genéticamente.'],
+    ['peer review', 'revisión por pares', 'The study hasn\'t passed peer review yet.', 'El estudio aún no ha pasado la revisión por pares.'],
+    ['a double-edged sword', 'un arma de doble filo', 'Social media is a double-edged sword.', 'Las redes sociales son un arma de doble filo.'],
+    ['cutting-edge', 'de vanguardia', 'The lab uses cutting-edge technology.', 'El laboratorio usa tecnología de vanguardia.'],
+    ['the scientific community', 'la comunidad científica', 'The scientific community welcomed the results.', 'La comunidad científica acogió bien los resultados.'],
+    ['far-reaching', 'de gran alcance', 'The discovery could have far-reaching consequences.', 'El descubrimiento podría tener consecuencias de gran alcance.'],
   ] },
   { id: 'c1-11', es: 'Estrategia y visión', en: 'Strategy and vision', items: [
     ['long-term', 'a largo plazo', 'We need a long-term view.', 'Necesitamos una visión a largo plazo.'],
@@ -134,7 +175,7 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['word of mouth', 'boca a boca', 'Most clients come by word of mouth.', 'La mayoría de clientes llega por el boca a boca.'],
     ['reach out', 'contactar', 'Feel free to reach out.', 'No dudes en contactarme.'],
   ] },
-  { id: 'c1-14', es: 'Redactar políticas', en: 'Writing policies', items: [
+  { id: 'c1-14', track: 'it', es: 'Redactar políticas', en: 'Writing policies', items: [
     ['shall', 'deberá', 'Users shall lock their screens.', 'Los usuarios deberán bloquear su pantalla.'],
     ['scope of this policy', 'alcance de esta política', 'The scope of this policy covers all staff.', 'El alcance de esta política cubre a todo el personal.'],
     ['exception', 'excepción', 'Any exception must be approved.', 'Toda excepción debe aprobarse.'],
@@ -143,6 +184,16 @@ const LEVEL = { id: 'C1', name: 'Dirección y matices', diff: 5, units: [
     ['effective date', 'fecha de entrada en vigor', 'The effective date is 1 January.', 'La fecha de entrada en vigor es el 1 de enero.'],
     ['breach of policy', 'incumplimiento de la política', 'A breach of policy may lead to sanctions.', 'El incumplimiento de la política puede conllevar sanciones.'],
     ['review cycle', 'ciclo de revisión', 'The review cycle is annual.', 'El ciclo de revisión es anual.'],
+  ] },
+  { id: 'c1-g14', track: 'general', es: 'Expresiones idiomáticas', en: 'Everyday idioms', items: [
+    ['a piece of cake', 'pan comido', 'The exam was a piece of cake.', 'El examen fue pan comido.'],
+    ['once in a blue moon', 'de higos a brevas', 'We only see each other once in a blue moon.', 'Nos vemos de higos a brevas.'],
+    ['a blessing in disguise', 'no hay mal que por bien no venga', 'Missing that train was a blessing in disguise.', 'Perder ese tren fue una suerte disfrazada de desgracia.'],
+    ['hit the nail on the head', 'dar en el clavo', 'You\'ve hit the nail on the head.', 'Has dado en el clavo.'],
+    ['under the weather', 'pachucho', 'I\'m feeling a bit under the weather today.', 'Hoy estoy un poco pachucho.'],
+    ['cost an arm and a leg', 'costar un ojo de la cara', 'That car must cost an arm and a leg.', 'Ese coche debe de costar un ojo de la cara.'],
+    ['spill the beans', 'irse de la lengua', 'Come on, spill the beans!', '¡Venga, cuéntalo todo!'],
+    ['the last straw', 'la gota que colma el vaso', 'Losing my keys was the last straw.', 'Perder las llaves fue la gota que colmó el vaso.'],
   ] },
   { id: 'c1-15', es: 'Phrasal verbs de reuniones', en: 'Meeting phrasal verbs', items: [
     ['bring up', 'sacar (un tema)', 'I want to bring up one issue.', 'Quiero sacar un tema.'],

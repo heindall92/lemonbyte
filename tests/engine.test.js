@@ -521,6 +521,8 @@ test('itinerarios: los dos tienen 100 labs, 752 expresiones y los mismos tamaño
   assert.equal(E.LEVELS[3].name, 'Tecnología y equipo');
   assert.deepEqual([EG.LEVELS[4].name, E.LEVELS[4].name], ['Opinar y contar', 'Pentest y cliente']);
   assert.equal(EG.contentOf(4).filter((u) => u.track === 'general').length, 13, 'B2: 13 labs generales (0.8.1)');
+  assert.deepEqual([EG.LEVELS[5].name, EG.contentOf(5).filter((u) => u.track === 'general').length], ['Matices y cultura', 5], 'C1: 5 labs generales (0.8.2)');
+  assert.deepEqual(EG.UNITS.filter((u) => u.track === 'general').length, 25, 'en total, 25 labs del itinerario general');
   assert.ok(!EG.BADGES.some((b) => b.id === 'pentester') && E.BADGES.some((b) => b.id === 'pentester'), '«Pentester bilingüe» solo en IT');
 });
 
