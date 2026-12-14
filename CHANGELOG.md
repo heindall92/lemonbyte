@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.0 · 2026-12-14 · Anexo
+
+- **Anexo en el lateral** (y en «Más» en el móvil): inglés general en nueve unidades que siguen el temario de un curso de secundaria: tecnología y rutinas, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios. Cada unidad tiene su chuleta de gramática en español (cuándo se usa, la forma, ejemplos con voz y el error típico), vocabulario por grupos con su voz, frases útiles y un lab de práctica de diez ejercicios.
+- Todo el contenido es propio de LemonByte: no reproduce textos, ejercicios ni imágenes de ningún libro.
+- El Anexo no cambia los 100 laboratorios ni las flags: cada unidad guarda su mejor acierto y cuántas veces se ha practicado (+20 XP la primera vez sin fallos). Sus expresiones entran en el repaso espaciado y en la búsqueda Ctrl K.
+- Pestañas de unidad con flechas, como los niveles. El progreso del Anexo se sanea al cargar, igual que el resto.
+- Pruebas: 6 nuevas del motor y del contenido (33 en total), 17 comprobaciones e2e nuevas (108 en total) y axe-core sin infracciones en 97 estados.
+
 ## 0.2.4 · 2026-10-19
 
 - **El cambio de tema vuelve a ser fluido.** La 0.2.3 lo hacía con View Transitions, que congelan la página en una captura y funden la vieja con la nueva: la barra de cristal perdía el desenfoque en vivo durante el fundido, se veían dos bolas en el interruptor y la barra parecía brincar. Además, el botón pulsado volvía de golpe de la escala 0,97. Ahora es un fundido CSS en vivo, como al principio, pero coordinado: durante el cambio todos los elementos (749 transiciones, con el fondo y la barra incluidos) pasan al tema nuevo a la vez, con la misma duración (0,32 s) y la misma curva, así que no reaparece el «cajón» de la 0.2.2. La bola se desliza con su muelle y el botón rebota al soltarlo. Con movimiento reducido el cambio es instantáneo.

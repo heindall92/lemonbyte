@@ -69,6 +69,12 @@ def states(page, mobile):
     else:
         nav("badges")
     yield "insignias"
+    if mobile:
+        page.click("#more-btn"); page.click('#more-pop [data-go="annex"]')
+    else:
+        nav("annex")
+    yield "anexo"
+    page.click('#ax-route .st[data-ax="5"]'); yield "anexo/unidad 6"
     page.click("#open-search"); page.fill("#s-input", "meeting"); yield "búsqueda"
     page.keyboard.press("Escape")
     page.click("#open-help")

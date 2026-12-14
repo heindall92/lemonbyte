@@ -2,10 +2,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { LEVELS } = require('../app/src/content/index.js');
+const { LEVELS, ANNEX } = require('../app/src/content/index.js');
 const { build } = require('../app/src/engine.js');
 
-const E = build(LEVELS);
+const E = build(LEVELS, ANNEX);
 const D = '2026-10-19';
 const seeded = (seed = 7) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const winAll = (S, list, acc = 80) => list.forEach((u) => E.scoreUnit(S, u.id, acc));
@@ -237,7 +237,7 @@ test('búsqueda: encuentra labs y expresiones sin acentos, en los dos idiomas', 
   assert.ok(E.search('informe').units.some((u) => u.id === 'b2-1'));
   assert.ok(E.search('reunion').items.some((it) => it.en === 'meeting'), 'sin tilde encuentra «reunión»');
   assert.ok(E.search('kick').items.some((it) => it.en === 'kick-off'));
-  assert.deepEqual(E.search('a'), { units: [], items: [] }, 'una letra no busca');
+  assert.deepEqual(E.search('a'), { units: [], annex: [], items: [] }, 'una letra no busca');
 });
 
 /* ── Saneado ── */
@@ -269,4 +269,92 @@ test('sanitize: el progreso de la versión anterior (HERMES 0.1) se conserva', (
   assert.deepEqual(S.units['a0-1'], { user: true, root: true, best: 100 });
   assert.equal(S.badges['first-flag'], D);
   assert.equal(S.daily.labs, 0);
+});
+
+/* ── Anexo ── */
+test('anexo: nueve unidades completas, sin tocar los 100 labs ni las 752 expresiones', () => {
+  assert.equal(E.ANNEX_UNITS.length, 9);
+  assert.equal(E.UNITS.length, 100);
+  assert.equal(E.ITEMS.length, 752);
+  assert.deepEqual(E.ANNEX_UNITS.map((u) => u.id), Array.from({ length: 9 }, (_, i) => `ax-${i + 1}`));
+  for (const u of E.ANNEX_UNITS) {
+    assert.ok(u.es && u.en && u.sum, u.id);
+    assert.equal(u.items.length, 10, `${u.id}: diez expresiones para los diez ejercicios`);
+    assert.ok(u.grammar.length >= 2, `${u.id}: al menos dos puntos de gramática`);
+    for (const g of u.grammar) {
+      assert.ok(g.t && g.when.length && g.form.length && g.ex.length && g.tip, `${u.id} · ${g.t}`);
+      for (const [k, v] of g.form) assert.ok(k && v, `${u.id} · ${g.t}: fila de forma completa`);
+      for (const [en, es] of g.ex) assert.ok(en && es, `${u.id} · ${g.t}: ejemplo con traducción`);
+    }
+    assert.ok(u.vocab.length >= 3 && u.vocab.every((v) => v.t && v.words.length >= 5), `${u.id}: vocabulario por grupos`);
+    assert.ok(u.phrases.length >= 3, `${u.id}: frases útiles`);
+  }
+});
+
+test('anexo: ningún texto lleva HTML y los asteriscos de resaltado van por parejas', () => {
+  const texts = [];
+  const walk = (v) => { if (typeof v === 'string') texts.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  walk(ANNEX);
+  for (const t of texts) {
+    assert.doesNotMatch(t, /[<>]/, t);
+    assert.equal((t.match(/\*/g) || []).length % 2, 0, `asteriscos desparejados: ${t}`);
+  }
+});
+
+test('anexo: expresiones sin repetir en su unidad, con el ejemplo que las contiene y una sola respuesta correcta', () => {
+  for (const u of E.ANNEX_UNITS) {
+    const items = E.ANNEX_ITEMS.filter((x) => x.unit === u.id);
+    assert.equal(new Set(items.map((x) => E.norm(x.en))).size, items.length, `${u.id} inglés`);
+    assert.equal(new Set(items.map((x) => x.es.toLowerCase())).size, items.length, `${u.id} español`);
+  }
+  assert.deepEqual(E.ANNEX_ITEMS.filter((it) => !E.gapOf(it)).map((it) => `${it.key} «${it.en}»`), []);
+  const rng = seeded(3);
+  for (const it of E.ANNEX_ITEMS) {
+    for (const t of ['meaning', 'reverse', 'listen', 'gap', 'build', 'type']) {
+      const ex = E.makeEx(it, t);
+      const opts = E.optionsFor(ex, rng);
+      if (opts) {
+        assert.equal(opts.filter((o) => E.norm(o) === E.norm(ex.correct)).length, 1, `${it.key} ${ex.type}`);
+        assert.ok(opts.every((o) => E.ANNEX_ITEMS.some((x) => x.unit === it.unit && (x.en === o || x.es === o))), `${it.key}: los distractores salen de la misma unidad`);
+      }
+      if (ex.type === 'build') {
+        const tiles = E.tilesFor(ex, rng);
+        for (const w of ex.correct.split(' ')) assert.ok(tiles.includes(w), `${it.key}: falta la ficha «${w}»`);
+      }
+    }
+  }
+});
+
+test('anexo: la práctica son los diez ejercicios del lab mixto con las expresiones de la unidad', () => {
+  const plan = E.annexPlan('ax-3', { rng: seeded() });
+  assert.equal(plan.length, 10);
+  assert.ok(plan.every((x) => x.item.unit === 'ax-3'));
+  assert.equal(new Set(plan.map((x) => x.item.key)).size, 10, 'cada expresión sale una vez');
+  assert.ok(E.annexPlan('ax-1', { canSpeak: false }).every((x) => x.type !== 'listen'), 'sin voz no hay escucha');
+});
+
+test('anexo: guarda el mejor acierto, cuenta las prácticas y da XP extra solo la primera vez sin fallos', () => {
+  const S = E.fresh();
+  assert.deepEqual(E.annexState(S, 'ax-2'), { best: 0, runs: 0 });
+  assert.deepEqual(E.scoreAnnex(S, 'ax-2', 60), { record: true, bonus: 0 });
+  assert.deepEqual(E.scoreAnnex(S, 'ax-2', 100), { record: true, bonus: E.XP_ROOT });
+  assert.deepEqual(E.scoreAnnex(S, 'ax-2', 100), { record: false, bonus: 0 });
+  assert.deepEqual(E.scoreAnnex(S, 'ax-2', 40), { record: false, bonus: 0 });
+  assert.deepEqual(E.annexState(S, 'ax-2'), { best: 100, runs: 4 });
+  assert.equal(E.unitState(S, 'a0-1').user, false, 'el Anexo no da flags de los labs');
+});
+
+test('anexo: sus expresiones entran en el repaso y en la búsqueda; el progreso manipulado se sanea', () => {
+  const S = E.fresh();
+  E.srs(S, 'ax-3:0', true, D);
+  assert.deepEqual(E.dueItems(S, E.addDays(D, 1)), ['ax-3:0']);
+  assert.equal(E.reviewPlan(['ax-3:0'])[0].item.unit, 'ax-3');
+  assert.equal(E.boxCounts(S).reduce((a, b) => a + b), 752, 'la memoria de Progreso sigue contando las 752 del curso');
+  const r = E.search('comida');
+  assert.ok(r.annex.some((u) => u.id === 'ax-3'));
+  assert.ok(E.search('boniato').items.some((it) => it.key.startsWith('ax-3:')));
+  const T = E.sanitize({ items: { 'ax-3:0': { box: 2, due: D }, 'ax-99:0': { box: 1, due: D } }, annex: { 'ax-1': { best: 900, runs: -3 }, 'ax-0': { best: 50 }, __proto__: { best: 1 } } });
+  assert.deepEqual(T.items, { 'ax-3:0': { box: 2, due: D } });
+  assert.deepEqual(T.annex, { 'ax-1': { best: 100, runs: 0 } });
+  assert.deepEqual(E.sanitize({}).annex, {});
 });

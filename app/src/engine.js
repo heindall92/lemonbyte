@@ -27,7 +27,7 @@ const KINDS = {
 };
 const KIND_CYCLE = ['mixto', 'oido', 'frases', 'escritura'];
 
-function build(LEVELS) {
+function build(LEVELS, ANNEX = { units: [] }) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
   const UNITS = [];
   LEVELS.forEach((L, li) => {
@@ -40,7 +40,12 @@ function build(LEVELS) {
   });
   const UNIT_BY_ID = Object.fromEntries(UNITS.map((u) => [u.id, u]));
   const ITEMS = UNITS.flatMap((u) => u.items.map((it, k) => ({ key: `${u.id}:${k}`, en: it[0], es: it[1], exEn: it[2], exEs: it[3], unit: u.id, level: u.level })));
-  const ITEM_BY_KEY = Object.fromEntries(ITEMS.map((x) => [x.key, x]));
+  /* ── Anexo: inglés general por unidades. No cuenta como laboratorio (los 100 labs no cambian), pero sus
+   *    expresiones entran en el repaso y en la búsqueda, y cada unidad guarda su mejor acierto. ── */
+  const ANNEX_UNITS = (ANNEX.units || []).map((u, ai) => ({ ...u, ai, level: u.id, kind: 'mixto', tier: 'media', annex: true }));
+  const ANNEX_BY_ID = Object.fromEntries(ANNEX_UNITS.map((u) => [u.id, u]));
+  const ANNEX_ITEMS = ANNEX_UNITS.flatMap((u) => u.items.map((it, k) => ({ key: `${u.id}:${k}`, en: it[0], es: it[1], exEn: it[2], exEs: it[3], unit: u.id, level: u.id, annex: true })));
+  const ITEM_BY_KEY = Object.fromEntries([...ITEMS, ...ANNEX_ITEMS].map((x) => [x.key, x]));
   const unitsOf = (li) => UNITS.filter((u) => u.li === li);
   const contentOf = (li) => UNITS.filter((u) => u.li === li && !u.boss);
   const bossOf = (li) => UNITS.find((u) => u.li === li && u.boss);
@@ -78,7 +83,7 @@ function build(LEVELS) {
   const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   /* ── Estado ── */
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
   /** Acepta lo que venga del almacenamiento o de la cuenta y devuelve un estado válido (lo desconocido se descarta). */
   function sanitize(raw) {
     const s = fresh();
@@ -92,6 +97,7 @@ function build(LEVELS) {
     for (const d of days) s.history[d] = num(raw.history[d], 100000);
     for (const [k, v] of Object.entries(raw.items || {})) if (ITEM_BY_KEY[k] && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
     for (const u of UNITS) { const v = raw.units && raw.units[u.id]; if (v && typeof v === 'object') s.units[u.id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
+    for (const u of ANNEX_UNITS) { const v = raw.annex && raw.annex[u.id]; if (v && typeof v === 'object') s.annex[u.id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000) }; }
     for (const b of BADGES) { const v = raw.badges && raw.badges[b.id]; if (isDay(v)) s.badges[b.id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
@@ -163,6 +169,14 @@ function build(LEVELS) {
     S.units[unitId] = st;
     return { newUser: st.user && !before.user, newRoot: st.root && !before.root, bonus: accuracy === 100 ? (u && u.boss ? XP_ROOT_BOSS : XP_ROOT) : 0 };
   }
+  /** Resultado de una práctica del Anexo: guarda el mejor acierto y cuántas veces se ha practicado. */
+  function scoreAnnex(S, id, accuracy) {
+    const before = S.annex[id] || { best: 0, runs: 0 };
+    const st = { best: Math.max(before.best, accuracy), runs: before.runs + 1 };
+    S.annex[id] = st;
+    return { record: accuracy > before.best, bonus: accuracy === 100 && before.best < 100 ? XP_ROOT : 0 };
+  }
+  const annexState = (S, id) => S.annex[id] || { best: 0, runs: 0 };
   /** Concede las insignias que se cumplen y devuelve las nuevas. `ctx`: hora del día y mejor combo de la sesión. */
   function award(S, today, extra = [], ctx = {}) {
     const got = [];
@@ -219,18 +233,19 @@ function build(LEVELS) {
   /** Búsqueda sin acentos en labs (nombre en español e inglés) y expresiones (inglés y español). */
   function search(q, limit = 8) {
     const t = fold(q);
-    if (t.length < 2) return { units: [], items: [] };
+    if (t.length < 2) return { units: [], annex: [], items: [] };
     const score = (s) => { const f = fold(s); return f.startsWith(t) ? 2 : f.includes(t) ? 1 : 0; };
     const units = UNITS.map((u) => ({ u, s: Math.max(score(u.es), score(u.en)) })).filter((x) => x.s).sort((a, b) => b.s - a.s || a.u.li - b.u.li).slice(0, limit).map((x) => x.u);
-    const items = ITEMS.map((it) => ({ it, s: Math.max(score(it.en), score(it.es)) })).filter((x) => x.s).sort((a, b) => b.s - a.s).slice(0, limit).map((x) => x.it);
-    return { units, items };
+    const annex = ANNEX_UNITS.map((u) => ({ u, s: Math.max(score(u.es), score(u.en)) })).filter((x) => x.s).sort((a, b) => b.s - a.s).slice(0, limit).map((x) => x.u);
+    const items = [...ITEMS, ...ANNEX_ITEMS].map((it) => ({ it, s: Math.max(score(it.en), score(it.es)) })).filter((x) => x.s).sort((a, b) => b.s - a.s).slice(0, limit).map((x) => x.it);
+    return { units, annex, items };
   }
 
   /* ── Ejercicios ── */
   function shuffle(a, rng = Math.random) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
   function distractors(item, field, n = 3, rng = Math.random) {
     const out = [], seen = new Set([norm(item[field])]);
-    for (const x of shuffle(ITEMS.filter((x) => x.key !== item.key && x.level === item.level), rng)) {
+    for (const x of shuffle((item.annex ? ANNEX_ITEMS : ITEMS).filter((x) => x.key !== item.key && x.level === item.level), rng)) {
       const v = norm(x[field]);
       if (!seen.has(v)) { seen.add(v); out.push(x[field]); }
       if (out.length === n) break;
@@ -251,6 +266,11 @@ function build(LEVELS) {
     const pool = u.boss ? shuffle(ITEMS.filter((x) => x.level === u.level), rng) : shuffle(ITEMS.filter((x) => x.unit === unitId), rng);
     return KINDS[u.kind].plan.map((t, i) => makeEx(pool[i % pool.length], t, canSpeak));
   }
+  /** Práctica de una unidad del Anexo: los diez ejercicios del lab mixto con las expresiones de la unidad. */
+  function annexPlan(id, { rng = Math.random, canSpeak = true } = {}) {
+    const pool = shuffle(ANNEX_ITEMS.filter((x) => x.unit === id), rng);
+    return KINDS.mixto.plan.map((t, i) => makeEx(pool[i % pool.length], t, canSpeak));
+  }
   function reviewPlan(keys, { rng = Math.random, canSpeak = true } = {}) {
     const types = ['reverse', 'gap', 'listen', 'type', 'build', 'meaning'];
     return shuffle(keys, rng).slice(0, 12).map((k, i) => makeEx(ITEM_BY_KEY[k], types[i % types.length], canSpeak));
@@ -265,13 +285,13 @@ function build(LEVELS) {
   }
   function tilesFor(ex, rng = Math.random) {
     const words = ex.item.exEn.split(' ');
-    const extra = shuffle(ITEMS.filter((x) => x.level === ex.item.level && x.key !== ex.item.key).flatMap((x) => x.exEn.split(' ')), rng).filter((w) => !words.includes(w)).slice(0, 2);
+    const extra = shuffle((ex.item.annex ? ANNEX_ITEMS : ITEMS).filter((x) => x.level === ex.item.level && x.key !== ex.item.key).flatMap((x) => x.exEn.split(' ')), rng).filter((w) => !words.includes(w)).slice(0, 2);
     return shuffle([...words, ...extra], rng);
   }
   const isCorrect = (ex, value) => norm(value) === norm(ex.correct);
   const xpFor = (combo) => XP_OK + (combo >= 3 ? XP_COMBO : 0);
 
-  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, BADGES, TIERS, KINDS, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
+  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
     norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, xpFor };
