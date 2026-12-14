@@ -146,9 +146,9 @@ function playTabIcon(el) {
 })();
 
 /* ═══ Navegación ═══ */
-const VIEWS = ['home', 'labs', 'progress', 'badges', 'annex', 'lesson', 'done'];
-const HASH = { home: 'inicio', labs: 'labs', progress: 'progreso', badges: 'insignias', annex: 'anexo' };
-const TITLE = { home: 'Inicio', labs: 'Laboratorios', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', lesson: 'Laboratorio', done: 'Resultado' };
+const VIEWS = ['home', 'labs', 'progress', 'badges', 'annex', 'profile', 'lesson', 'done'];
+const HASH = { home: 'inicio', labs: 'labs', progress: 'progreso', badges: 'insignias', annex: 'anexo', profile: 'perfil' };
+const TITLE = { home: 'Inicio', labs: 'Laboratorios', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', profile: 'Tu perfil', lesson: 'Laboratorio', done: 'Resultado' };
 let view = 'home', viewLevel = null;
 function show(v, { focus = true } = {}) {
   view = v;
@@ -182,6 +182,7 @@ function render(v = view) {
   if (v === 'progress') renderProgress();
   if (v === 'badges') renderBadges();
   if (v === 'annex') renderAnnex();
+  if (v === 'profile') renderProfile();
 }
 
 /* ═══ Elementos comunes ═══ */
@@ -302,6 +303,31 @@ function renderBadges() {
     const when = S.badges[bd.id], hide = SECRET.has(bd.id) && !when;
     return `<div class="card badge${hide ? ' secret' : ''}"><div class="bd${when ? ' got' : ''}">${I(when ? bd.icon : hide ? 'sparkles' : 'lock')}</div><div><b>${hide ? 'Insignia secreta' : esc(bd.t)}</b><span>${hide ? 'Sigue practicando para descubrirla.' : esc(bd.d)}</span>${when ? `<small>Conseguida el ${when.split('-').reverse().join('/')}</small>` : ''}</div></div>`;
   }).join('');
+}
+
+/* ═══ Perfil ═══ */
+const fmtDay = (d) => d.split('-').reverse().join('/');
+const avatarHtml = (cls = '') => { const ini = ENG.initials(PROFILE && PROFILE.name); return `<span class="pf-av ${cls}" aria-hidden="true">${ini ? esc(ini) : I('user-round')}</span>`; };
+function renderProfile() {
+  const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role], sm = E.summary(S, today());
+  $('h-profile').textContent = n ? `Hola, ${n}` : 'Tu perfil';
+  $('pf-hero').innerHTML = `${avatarHtml('xl')}<div class="pf-who"><p class="pf-name">${n ? esc(n) : '<span class="muted">Sin nombre todavía</span>'}</p><p class="pf-line">${r ? esc(r.t) : '<span class="muted">Elige tu rol abajo</span>'}</p><p class="pf-lv">${I('graduation-cap')}Nivel ${esc(sm.level)} · ${esc(sm.levelName)}</p></div>`;
+  $('pf-stats').innerHTML = [
+    ['XP', sm.xp], ['Racha', `${sm.streak}<small> ${sm.streak === 1 ? 'día' : 'días'}</small>`], ['User flags', `${sm.users}<small>/${sm.units}</small>`], ['Root flags', `${sm.roots}<small>/${sm.units}</small>`],
+    ['Insignias', `${sm.badges}<small>/${sm.badgesTotal}</small>`], ['Anexo dominado', `${sm.annexDone}<small>/${sm.annexTotal}</small>`], ['Expresiones vistas', `${sm.seen}<small>/${sm.items}</small>`],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const a = E.activity(S, today());
+  const sumTxt = a.total ? `${a.total} XP en ${a.active} ${a.active === 1 ? 'día' : 'días'} de las últimas ${a.weeks} semanas; ${a.goalDays} con la meta diaria cumplida y una mejor racha de ${a.best}.` : 'Sin actividad en las últimas 15 semanas.';
+  $('pf-heat').innerHTML = `<div class="heat" role="img" aria-label="${esc(sumTxt)}">${a.days.map((d) => `<i class="l${d.lvl}${d.future ? ' fut' : ''}" title="${d.future ? '' : `${fmtDay(d.day)}: ${d.xp} XP`}"></i>`).join('')}</div>
+    <div class="heat-leg" aria-hidden="true"><span>Menos</span>${[0, 1, 2, 3, 4].map((l) => `<i class="l${l}"></i>`).join('')}<span>Más</span></div>
+    <p class="pf-sum">${a.total ? esc(sumTxt) : 'Termina tu primer lab y aparecerá aquí.'}</p>`;
+  const got = BADGES.filter((b) => S.badges[b.id]).sort((x, y) => (S.badges[y.id] > S.badges[x.id] ? 1 : -1)).slice(0, 6);
+  $('pf-badges').innerHTML = got.length ? got.map((b) => `<li><span class="bd got">${I(b.icon)}</span><span><b>${esc(b.t)}</b><small>${fmtDay(S.badges[b.id])}</small></span></li>`).join('') : '<li class="pf-none">Todavía ninguna. La primera llega con tu primer lab.</li>';
+  if (!$('pf-form').contains(document.activeElement)) {
+    $('pf-in-name').value = n || '';
+    $('pf-form').querySelectorAll('input[name=pfrole]').forEach((i) => { i.checked = !!PROFILE && i.value === PROFILE.role; });
+  }
+  $('pf-clear').disabled = !(PROFILE && (PROFILE.name || PROFILE.role));
 }
 
 /* ═══ Anexo ═══ */
@@ -563,7 +589,7 @@ function openDialog(id) {
   if (first) first.focus(); // en el mismo instante: una tecla pulsada justo al abrir no se pierde
 }
 function closeDialog(id) { const w = $(id); if (w.hidden) return; w.hidden = true; if (lastFocus && document.contains(lastFocus)) lastFocus.focus(); }
-function closeDialogs() { ['search-dlg', 'help-dlg', 'welcome-dlg'].forEach((id) => { $(id).hidden = true; }); }
+function closeDialogs() { ['search-dlg', 'help-dlg', 'welcome-dlg', 'confirm-dlg'].forEach((id) => { $(id).hidden = true; }); }
 document.querySelectorAll('.dlg-wrap').forEach((w) => {
   w.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeDialog(w.id); });
   w.addEventListener('keydown', (e) => {
@@ -620,8 +646,17 @@ $('s-input').addEventListener('keydown', (e) => {
 function openSearch() { $('s-input').value = ''; renderSearch(); openDialog('search-dlg'); }
 
 /* Ayuda: el método se genera desde las constantes del motor */
+const GH = 'https://github.com/heindall92/', PAGES = 'https://heindall92.github.io/';
+const ECO_LABS = [
+  ['LemonByte', 'Este laboratorio de inglés para IT y ciberseguridad', null, GH + 'lemonbyte', true],
+  ['Megalodon', 'Wireshark sin conexión: capturas de un pentest y retos guiados', PAGES + 'megalodon/', GH + 'megalodon'],
+  ['Blue-Jr', 'Turnos de SOC de nivel 1 antes de tu primer empleo', PAGES + 'Blue-Jr/', GH + 'Blue-Jr'],
+  ['WhiteFox', 'Gestión de vulnerabilidades con un escáner al estilo de Nessus', PAGES + 'WhiteFox/', GH + 'WhiteFox'],
+  ['RiskManager-Jr', 'Auditar IA (LLM) y SaaS: OWASP LLM, NIST AI RMF, ISO/IEC 42001', null, GH + 'RiskManager-Jr'],
+  ['Atlas GRC', 'ISO/IEC 27001 desde cero, con simulacro de examen', PAGES + 'atlas-grc/', GH + 'atlas-grc'],
+  ['Astrolabio', 'Entrevistas con el método STAR', PAGES + 'astrolabio/', GH + 'astrolabio'],
+];
 const ECO = [
-  ['LemonByte', 'Este laboratorio de inglés', null, 'https://github.com/heindall92/lemonbyte', true],
   ['Rosetta Multinorma', '15 normas y leyes sobre 152 controles', 'https://heindall92.github.io/rosetta_multinorma/', 'https://github.com/heindall92/rosetta_multinorma'],
   ['CTEM-Nexus', 'Exposición y rutas de ataque', 'https://heindall92.github.io/ctem-nexus/', 'https://github.com/heindall92/ctem-nexus'],
   ['KAIROS', 'Continuidad: BIA, BCP y DRP', 'https://heindall92.github.io/kairos/dist/index.html', 'https://github.com/heindall92/kairos'],
@@ -634,6 +669,7 @@ const ECO = [
 function fillHelp() {
   document.querySelectorAll('[data-const="USER_FLAG"]').forEach((e) => { e.textContent = E.USER_FLAG; });
   document.querySelectorAll('[data-const="BOSS_GATE"]').forEach((e) => { e.textContent = Math.round(E.BOSS_GATE * 100); });
+  document.querySelectorAll('[data-const="DAILY_GOAL"]').forEach((e) => { e.textContent = E.DAILY_GOAL; });
   $('hp-metodo').innerHTML = `<h3>Cómo se calcula todo</h3>
     <div class="formula">
       <div><span>Acierto a la primera</span><b>${E.XP_OK} XP</b></div>
@@ -655,9 +691,11 @@ function fillHelp() {
     <h3>Los seis niveles</h3>
     <div class="formula">${LEVELS.map((Lv, li) => `<div><span>${Lv.id} · ${esc(Lv.name)}</span><b>${E.unitsOf(li).length} labs</b></div>`).join('')}</div>
     <p class="note">${I('flask-conical')}En total, ${UNITS.length} laboratorios y ${E.ITEMS.length} expresiones con su frase de ejemplo. Desde el B1, inglés de IT, ciberseguridad y GRC.</p>`;
-  $('eco').innerHTML = ECO.map(([n, d, app, code, self]) => `<div class="eco-item${self ? ' self' : ''}"><div><b>${n}</b><small>${d}</small></div>${app ? `<a href="${app}" target="_blank" rel="noopener noreferrer">Abrir</a>` : ''}<a href="${code}" target="_blank" rel="noopener noreferrer">Código</a></div>`).join('');
+  const eco = ([n, d, app, code, self]) => `<div class="eco-item${self ? ' self' : ''}"${self ? ' aria-current="page"' : ''}><div><b>${n}</b><small>${self ? 'Estás aquí · ' : ''}${d}</small></div>${app ? `<a href="${app}" target="_blank" rel="noopener noreferrer">Abrir<span class="sr"> ${n} (se abre en otra pestaña)</span></a>` : ''}<a href="${code}" target="_blank" rel="noopener noreferrer">Código<span class="sr"> de ${n} (se abre en otra pestaña)</span></a></div>`;
+  $('eco-labs').innerHTML = ECO_LABS.map(eco).join('');
+  $('eco').innerHTML = ECO.map(eco).join('');
 }
-const HELP_TABS = ['guia', 'metodo', 'labs', 'atajos', 'glosario', 'acerca'];
+const HELP_TABS = ['guia', 'metodo', 'labs', 'atajos', 'glosario', 'perfil', 'acerca'];
 function helpTab(name, focus) {
   HELP_TABS.forEach((t) => {
     const on = t === name, b = $('ht-' + t);
@@ -687,11 +725,24 @@ $('copy-mail').addEventListener('click', async () => {
 /* ═══ Perfil y bienvenida ═══ */
 const ROLES = ENG.ROLES;
 $('wl-roles').innerHTML = Object.entries(ROLES).map(([id, r]) => `<label class="wl-role"><input type="radio" name="role" value="${id}"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></label>`).join('');
+$('pf-roles').innerHTML = Object.entries(ROLES).map(([id, r]) => `<label class="wl-role"><input type="radio" name="pfrole" value="${id}"><b>${esc(r.t)}</b><small>${esc(r.d)}</small></label>`).join('');
+$('pf-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const role = ($('pf-form').querySelector('input[name=pfrole]:checked') || {}).value || '';
+  if (saveProfile({ name: $('pf-in-name').value, role })) { pref.set('lemonbyte-after-welcome', 'saved'); location.reload(); return; }
+  renderProfile(); toast(`${I('check')}Perfil guardado en este navegador`);
+});
+$('pf-clear').addEventListener('click', () => openDialog('confirm-dlg'));
+$('cf-ok').addEventListener('click', () => {
+  closeDialog('confirm-dlg');
+  if (saveProfile({ name: '', role: '' })) { pref.set('lemonbyte-after-welcome', 'cleared'); location.reload(); return; }
+  renderProfile(); toast(`${I('eraser')}Perfil vaciado. Tu progreso sigue intacto.`);
+});
 function profileUI() {
   const n = PROFILE && PROFILE.name, r = PROFILE && ROLES[PROFILE.role];
   $('pf-name').textContent = n ? `Hola, ${n}` : 'Tu perfil';
   $('pf-role').textContent = r ? r.t : 'Nombre y rol';
-  $('profile-btn').setAttribute('aria-label', `Tu perfil: ${n || 'sin nombre'}${r ? ', ' + r.t : ''}. Editar`);
+  $('profile-btn').setAttribute('aria-label', `Tu perfil: ${n || 'sin nombre'}${r ? ', ' + r.t : ''}`);
 }
 function openWelcome() {
   $('wl-name').value = (PROFILE && PROFILE.name) || '';
@@ -793,8 +844,6 @@ document.addEventListener('pointerdown', (e) => { if (!morePop.hidden && !e.targ
 document.addEventListener('click', (e) => {
   const g = e.target.closest('[data-go]');
   if (g) { e.preventDefault(); go(g.dataset.go); return; }
-  const pf = e.target.closest('[data-profile]');
-  if (pf) { closeMore(); openWelcome(); return; }
   const h = e.target.closest('[data-help]');
   if (h) { closeMore(); openHelp(h.dataset.help); return; }
   const ax = e.target.closest('[data-annex]');
@@ -921,7 +970,7 @@ function maybeWelcome() {
 }
 profileUI();
 const welcomed = pref.get('lemonbyte-after-welcome', ''); // recarga tras guardar el nombre: se recomienda, no se vuelve a preguntar
-if (welcomed) { pref.set('lemonbyte-after-welcome', ''); if (welcomed === 'saved') toast(`${I('check')}Perfil guardado`); else afterWelcome(welcomed); }
+if (welcomed) { pref.set('lemonbyte-after-welcome', ''); if (welcomed === 'saved') toast(`${I('check')}Perfil guardado en este navegador`); else if (welcomed === 'cleared') toast(`${I('eraser')}Perfil vaciado. Tu progreso sigue intacto.`); else afterWelcome(welcomed); }
 if (!$('intro').hidden) playIntro(); else if (!welcomed) maybeWelcome();
 connect();
 })();

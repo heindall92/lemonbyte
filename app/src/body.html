@@ -33,7 +33,7 @@
       <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
     </nav>
     <div class="side-foot">
-      <button class="profile-btn press" id="profile-btn" type="button" data-profile>{{i:user-round}}<span><b id="pf-name">Tu perfil</b><small id="pf-role">Nombre y rol</small></span></button>
+      <button class="profile-btn press" id="profile-btn" type="button" data-go="profile">{{i:user-round}}<span><b id="pf-name">Tu perfil</b><small id="pf-role">Nombre y rol</small></span></button>
       <div class="accents" role="group" aria-label="Color de acento">
         <span class="acc-k">{{i:palette}}<span>Acento</span></span>
         <div class="acc-dots" id="acc-dots"></div>
@@ -154,6 +154,51 @@
         <div id="ax-body" role="tabpanel" aria-labelledby="ax-tab"></div>
       </section>
 
+      <!-- PERFIL -->
+      <section class="view" id="v-profile" hidden aria-labelledby="h-profile">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:user-round}}<span>Tu perfil</span></div>
+          <h1 id="h-profile">Tu perfil</h1>
+          <p class="lede">Tu nombre, tu rol y todo lo que llevas exprimido. Se guarda solo en este navegador: nada sale de tu equipo.</p>
+        </div></div>
+        <div class="pf-grid">
+          <article class="card pf-card" aria-labelledby="pf-card-h">
+            <h2 class="sr" id="pf-card-h">Tarjeta del perfil</h2>
+            <div class="pf-hero" id="pf-hero"></div>
+            <dl class="pf-stats" id="pf-stats"></dl>
+            <div class="pf-block">
+              <div class="gc-h"><h3>{{i:calendar-days}}Actividad</h3><small>Últimas 15 semanas</small></div>
+              <div id="pf-heat"></div>
+            </div>
+            <div class="pf-block">
+              <div class="gc-h"><h3>{{i:award}}Últimas insignias</h3><a href="#insignias" data-go="badges" class="pf-more">Ver todas</a></div>
+              <ul class="pf-badges" id="pf-badges"></ul>
+            </div>
+          </article>
+          <div class="pf-side">
+            <form class="card pf-form" id="pf-form" novalidate aria-labelledby="pf-form-h">
+              <h2 id="pf-form-h">{{i:user-round-pen}}Edita tus datos</h2>
+              <label class="wl-label" for="pf-in-name">Nombre</label>
+              <input class="type-in" id="pf-in-name" name="name" type="text" maxlength="24" autocomplete="given-name" spellcheck="false" placeholder="Tu nombre (opcional)" aria-describedby="pf-in-name-d">
+              <small class="wl-d" id="pf-in-name-d">Sale en los ejercicios («My name is…») y forma tu avatar. En blanco, usamos «Alex». Si lo cambias, la página se recarga para rehacer los ejercicios; tu progreso no se toca.</small>
+              <fieldset class="wl-roles">
+                <legend class="wl-label">Rol</legend>
+                <div class="wl-grid" id="pf-roles"></div>
+              </fieldset>
+              <div class="pf-actions">
+                <button class="btn press" type="button" id="pf-clear">{{i:eraser}}Vaciar perfil</button>
+                <button class="btn primary press" type="submit" id="pf-save">{{i:save}}Guardar</button>
+              </div>
+            </form>
+            <article class="card pf-priv" aria-labelledby="pf-priv-h">
+              <h2 id="pf-priv-h">{{i:lock}}Tus datos</h2>
+              <p>Sin cuenta, sin servidor y sin analítica. Tu nombre y tu rol se quedan en este navegador y nunca se sincronizan. El progreso también vive aquí; si abres LemonByte como artifact de Claude, además se guarda en tu cuenta de claude.ai.</p>
+              <p class="note">{{i:info}}Vaciar el perfil borra solo el nombre y el rol. Tus labs, flags, XP e insignias se mantienen.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <!-- LECCIÓN -->
       <section class="view lesson-view" id="v-lesson" hidden aria-labelledby="l-name">
         <div class="lesson">
@@ -200,7 +245,7 @@
       <button type="button" class="press" data-go="badges">{{i:award}}Insignias</button>
       <button type="button" class="press" data-go="placement">{{i:gauge}}Prueba de nivel</button>
       <button type="button" class="press" data-go="annex">{{i:book-open}}Anexo</button>
-      <button type="button" class="press" data-profile>{{i:user-round}}Tu perfil</button>
+      <button type="button" class="press" data-go="profile">{{i:user-round}}Tu perfil</button>
       <button type="button" class="press" data-help="guia">{{i:circle-question-mark}}Ayuda</button>
       <div class="more-acc" role="group" aria-labelledby="acc-k-m">
         <span class="acc-k" id="acc-k-m">{{i:palette}}<span>Acento</span></span>
@@ -243,6 +288,19 @@
   </div>
 </div>
 
+<!-- Confirmación (vaciar el perfil) -->
+<div class="dlg-wrap" id="confirm-dlg" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg confirm" role="alertdialog" aria-modal="true" aria-labelledby="cf-h" aria-describedby="cf-p">
+    <h2 id="cf-h">¿Vaciar tu perfil?</h2>
+    <p id="cf-p">Se borran tu nombre y tu rol de este navegador. Tus labs, flags, XP e insignias se mantienen. Los ejercicios volverán a usar «Alex».</p>
+    <div class="wl-actions">
+      <button class="btn press" type="button" data-close id="cf-no">Cancelar</button>
+      <button class="btn danger press" type="button" id="cf-ok">{{i:eraser}}Sí, vaciar</button>
+    </div>
+  </div>
+</div>
+
 <!-- Búsqueda tipo Spotlight -->
 <div class="dlg-wrap" id="search-dlg" hidden>
   <div class="scrim" data-close></div>
@@ -267,6 +325,7 @@
       <button role="tab" type="button" id="ht-labs" aria-controls="hp-labs" aria-selected="false" tabindex="-1">{{i:flask-conical}}Laboratorios</button>
       <button role="tab" type="button" id="ht-atajos" aria-controls="hp-atajos" aria-selected="false" tabindex="-1">{{i:keyboard}}Atajos</button>
       <button role="tab" type="button" id="ht-glosario" aria-controls="hp-glosario" aria-selected="false" tabindex="-1">{{i:book-a}}Glosario</button>
+      <button role="tab" type="button" id="ht-perfil" aria-controls="hp-perfil" aria-selected="false" tabindex="-1">{{i:user-round}}Perfil</button>
       <button role="tab" type="button" id="ht-acerca" aria-controls="hp-acerca" aria-selected="false" tabindex="-1">{{i:info}}Acerca de</button>
     </div>
     <div class="help-body" tabindex="0" aria-label="Contenido de la ayuda">
@@ -278,6 +337,8 @@
           <li><b>Consigue las flags.</b> La <em>user flag</em> llega con un <span data-const="USER_FLAG"></span> % de acierto a la primera; la <em>root flag</em>, sin ningún fallo.</li>
           <li><b>Derrota al jefe.</b> Con el <span data-const="BOSS_GATE"></span> % de los labs del nivel superados se abre el jefe final: doce retos de todo el nivel. Vencerlo abre el nivel siguiente.</li>
           <li><b>Repasa.</b> Lo que aprendes vuelve en el repaso justo antes de que se te olvide.</li>
+          <li><b>Refuerza con el Anexo.</b> Nueve unidades de inglés general, cada una con su chuleta de gramática, vocabulario con voz y un lab de práctica.</li>
+          <li><b>Entrena el oído.</b> En el dictado escuchas una frase y la escribes; en «Ordena lo que oyes» la montas con fichas. Si fallas, se marca la palabra exacta.</li>
         </ol>
         <p class="note">{{i:volume-2}}Escucha cada palabra con el altavoz, o despacio con la tortuga. Los efectos de acierto y fallo se apagan desde la barra superior.</p>
       </div>
@@ -312,14 +373,30 @@
           <dt>Racha</dt><dd>Días seguidos con al menos un lab o repaso terminado.</dd>
         </dl>
       </div>
+      <div role="tabpanel" id="hp-perfil" aria-labelledby="ht-perfil" class="hp" hidden>
+        <h3>Tu perfil</h3>
+        <p>La primera vez, LemonByte te pregunta tu nombre y qué te trae por aquí. Las dos respuestas son opcionales y se cambian cuando quieras desde <b>Tu perfil</b>, abajo en la barra lateral (o en <b>Más</b> en el móvil).</p>
+        <dl class="glossary">
+          <dt>Nombre</dt><dd>Sale en los ejercicios en lugar de un nombre inventado («My name is…», la firma de un correo) y forma las iniciales de tu avatar. Solo admite letras, espacios, guiones y apóstrofos, hasta 24. En blanco, los ejercicios usan «Alex».</dd>
+          <dt>Rol</dt><dd>Estudiante, trabajo en IT, busco trabajo o aprendo por mi cuenta. Decide por dónde te propone empezar la primera vez: el Anexo, la prueba de nivel, los laboratorios o el inicio.</dd>
+          <dt>Tarjeta</dt><dd>Tu nivel abierto, XP, racha, labs con user flag y root flag, insignias, unidades dominadas del Anexo y expresiones vistas.</dd>
+          <dt>Actividad</dt><dd>Quince semanas de XP por día. Cuanto más intenso el color, más cerca o más allá de la meta diaria de <span data-const="DAILY_GOAL"></span> XP.</dd>
+        </dl>
+        <h3>Privacidad</h3>
+        <p>El perfil se guarda en el almacenamiento de este navegador y nunca se envía ni se sincroniza. Si cambias el nombre, la página se recarga para rehacer los ejercicios; tu progreso no se toca. <b>Vaciar perfil</b> borra el nombre y el rol, y deja intactos tus labs, flags, XP e insignias.</p>
+        <p><button class="btn sm press" type="button" data-go="profile" data-close>{{i:user-round}}Ir a tu perfil</button></p>
+      </div>
       <div role="tabpanel" id="hp-acerca" aria-labelledby="ht-acerca" class="hp" hidden>
         <div class="author">
           <span class="avatar" aria-hidden="true">YR</span>
           <div>
             <b>Yoandy Ramírez Delgado</b>
-            <small>Pentester · AI Security · GRC · eJPTv2 · Máster en Ciberseguridad e IA</small>
+            <small>Junior Pentester · eJPTv2 · AI Governance (ISO 42001) · SysAdmin</small>
             <div class="author-links">
               <a class="btn sm press" href="https://github.com/heindall92" target="_blank" rel="noopener noreferrer">{{i:github}}GitHub</a>
+              <a class="btn sm press" href="https://www.linkedin.com/in/yoandyrd92/" target="_blank" rel="noopener noreferrer">{{i:linkedin}}LinkedIn</a>
+              <a class="btn sm press" href="https://yoandyramirez.com" target="_blank" rel="noopener noreferrer">{{i:globe}}Portafolio</a>
+              <a class="btn sm press" href="https://profile.hackthebox.com/profile/019c5812-b4ca-7315-b12f-14db6d2b42fa" target="_blank" rel="noopener noreferrer">{{i:target}}Hack The Box</a>
               <span class="mail"><span class="mono" id="mail">yoandyramirezdelgado@gmail.com</span><button class="btn sm press" type="button" id="copy-mail">{{i:mail}}Copiar correo</button></span>
             </div>
           </div>
@@ -328,7 +405,17 @@
         <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>{{version}}</b>, licencia GPLv2.</p>
         <p><button class="btn sm press" type="button" id="replay-intro">{{i:play}}Ver la intro</button></p>
         <p class="note">{{i:info}}Proyecto independiente. No está afiliado ni respaldado por el Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box. Las flags y las máquinas son un guiño a las plataformas de pentesting.</p>
-        <h3>Ecosistema</h3>
+        <h3>Privacidad</h3>
+        <p>Sin servidor, sin analítica y sin cookies. Tu progreso, tu perfil y tus ajustes viven en el almacenamiento de este navegador. La voz la pone tu dispositivo: ningún audio sale de él.</p>
+        <h3>Licencias</h3>
+        <ul class="ab-list">
+          <li>Código y contenido de LemonByte: © Yoandy Ramírez Delgado, bajo GPLv2.</li>
+          <li>Iconos <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC) y animaciones de iconos de AnimateIcons (MIT).</li>
+          <li>Fuentes Mona Sans y JetBrains Mono, bajo SIL Open Font License 1.1.</li>
+        </ul>
+        <h3>Laboratorios del autor</h3>
+        <div class="eco" id="eco-labs"></div>
+        <h3>Herramientas GRC y de seguridad</h3>
         <div class="eco" id="eco"></div>
         <h3>¿Sigues con dudas?</h3>
         <div class="support">

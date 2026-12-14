@@ -523,6 +523,57 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
 .glossary{margin:0;display:grid;gap:4px}
 .glossary dt{font-weight:700;margin-top:10px}
 .glossary dd{margin:0;color:var(--ink-2)}
+/* ═══ Perfil ═══ */
+.pf-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+.pf-side{display:grid;gap:14px}
+.pf-hero{display:flex;gap:16px;align-items:center}
+.pf-av{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:800 16px var(--mono);flex:none}
+.pf-av.xl{width:76px;height:76px;border-radius:24px;font-size:26px}
+.pf-av .ico{font-size:.95em}
+.pf-who{min-width:0}
+.pf-who p{margin:0}
+.pf-name{font-size:22px;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pf-line{color:var(--ink-2);font-size:14.5px;margin-top:2px!important}
+.pf-lv{display:inline-flex;align-items:center;gap:6px;margin-top:8px!important;font:600 12.5px var(--mono);color:var(--accent)}
+.muted{color:var(--ink-3)}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 0}
+.pf-stats div{padding:10px 12px;border-radius:14px;background:var(--fill)}
+.pf-stats dt{font-size:12px;color:var(--ink-3)}
+.pf-stats dd{margin:4px 0 0;font:800 20px var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pf-stats dd small{font-size:12px;font-weight:600;color:var(--ink-3)}
+.pf-block{margin-top:20px}
+.pf-block .gc-h h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
+.pf-more{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none}
+.pf-more:hover{text-decoration:underline}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;max-width:520px}
+.heat i,.heat-leg i{display:block;aspect-ratio:1;border-radius:3px;background:var(--fill-2)}
+.heat i.fut{background:transparent;outline:1px dashed var(--line-2);outline-offset:-1px}
+.heat i.l1,.heat-leg i.l1{background:color-mix(in oklab,var(--accent) 28%,transparent)}
+.heat i.l2,.heat-leg i.l2{background:color-mix(in oklab,var(--accent) 52%,transparent)}
+.heat i.l3,.heat-leg i.l3{background:color-mix(in oklab,var(--accent) 76%,transparent)}
+.heat i.l4,.heat-leg i.l4{background:var(--accent)}
+.heat-leg{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
+.heat-leg i{width:11px}
+.pf-sum{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.pf-badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-badges li{display:flex;align-items:center;gap:10px;min-width:0}
+.pf-badges .bd{width:38px;height:38px;border-radius:12px}
+.pf-badges b{display:block;font-size:13.5px}
+.pf-badges small{display:block;font:600 11px var(--mono);color:var(--ink-3)}
+.pf-badges .pf-none{grid-column:1/-1;font-size:13.5px;color:var(--ink-3)}
+.pf-form{display:grid;gap:8px}
+.pf-form h2,.pf-priv h2{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 4px}
+.pf-form .wl-grid{grid-template-columns:1fr}
+.pf-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pf-priv p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.pf-priv .note{margin:0}
+.btn.danger{background:var(--bad);color:var(--surface)}
+.dlg.confirm{width:min(440px,100%);padding:24px;gap:10px}
+.dlg.confirm h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.dlg.confirm p{margin:0;color:var(--ink-2)}
+.ab-list{margin:0 0 6px;padding-left:20px;color:var(--ink-2)}
+.ab-list li{margin:4px 0}
+.ab-list a{color:var(--accent)}
 .tier-list{display:grid;gap:8px;margin-bottom:14px}
 .tier-list div{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--ink-2)}
 .author{display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:18px;background:var(--surface-2);margin-bottom:6px}
@@ -591,6 +642,9 @@ a.cell:hover,button.cell:hover{transform:scale(1.15)}
   .ex{padding:22px 18px;min-height:0}
   .lab.boss{grid-template-columns:1fr}
   .eco{grid-template-columns:1fr}
+  .pf-grid{grid-template-columns:1fr}
+  .pf-stats{grid-template-columns:repeat(2,1fr)}
+  .pf-badges{grid-template-columns:1fr}
   .box-row{grid-template-columns:96px 1fr 38px}
   .bottom{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;border-radius:24px;
     background:color-mix(in oklab,var(--surface) 94%,transparent);border:1px solid var(--line-2);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--shadow-lg)}

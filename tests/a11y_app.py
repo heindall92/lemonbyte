@@ -45,7 +45,7 @@ def states(page, mobile):
     page.keyboard.press("Escape"); page.wait_for_timeout(650)
     page.goto(APP + "&welcome"); page.wait_for_selector("#welcome-dlg:not([hidden])")
     yield "bienvenida"
-    page.click('.wl-role:has(input[value="otro"])'); page.click("#wl-skip"); page.wait_for_timeout(300)
+    page.click('#wl-roles .wl-role:has(input[value="otro"])'); page.click("#wl-skip"); page.wait_for_timeout(300)
     yield "inicio"
     nav("labs"); yield "laboratorios"
     page.click('#route .st[data-level="3"]'); yield "nivel bloqueado"
@@ -84,10 +84,20 @@ def states(page, mobile):
         nav("annex")
     yield "anexo"
     page.click('#ax-route .st[data-ax="5"]'); yield "anexo/unidad 6"
+    if mobile:
+        page.click("#more-btn"); page.click('#more-pop [data-go="profile"]')
+    else:
+        page.click("#profile-btn")
+    page.wait_for_selector("#v-profile:not([hidden])"); yield "perfil"
+    page.fill("#pf-in-name", "Ana"); page.click('#pf-roles .wl-role:has(input[value="it"])'); page.click("#pf-save")
+    page.wait_for_timeout(800); page.wait_for_selector("#v-profile:not([hidden])"); yield "perfil/con nombre"
+    page.click("#pf-clear"); page.wait_for_selector("#confirm-dlg:not([hidden])"); yield "perfil/vaciar"
+    page.keyboard.press("Escape")
+    page.wait_for_function("!document.querySelector('.toast')", timeout=8000)  # el aviso de «guardado» se desvanece: axe no mide colores a medio fundido
     page.click("#open-search"); page.fill("#s-input", "meeting"); yield "búsqueda"
     page.keyboard.press("Escape")
     page.click("#open-help")
-    for t in ["guia", "metodo", "labs", "atajos", "glosario", "acerca"]:
+    for t in ["guia", "metodo", "labs", "atajos", "glosario", "perfil", "acerca"]:
         page.click(f"#ht-{t}"); yield f"ayuda/{t}"
     page.keyboard.press("Escape")
 

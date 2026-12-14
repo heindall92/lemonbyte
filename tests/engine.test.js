@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LEVELS, ANNEX } = require('../app/src/content/index.js');
-const { build, personalize, cleanName, cleanProfile, ROLES, DEFAULT_NAME } = require('../app/src/engine.js');
+const { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME } = require('../app/src/engine.js');
 
 const E = build(LEVELS, ANNEX);
 const D = '2026-10-19';
@@ -435,4 +435,45 @@ test('audio: wordDiff marca solo las palabras que faltan o están mal, aunque so
   assert.deepEqual(marks('I really like the plot', 'I like the plot.'), []);
   assert.deepEqual(marks('I the plot', 'I like the plot.'), ['like']);
   assert.deepEqual(marks('', 'Hi there.'), ['Hi', 'there.']);
+});
+
+/* ── Página «Tu perfil» ── */
+test('perfil: iniciales del avatar, saneadas y de como mucho dos palabras', () => {
+  assert.equal(initials('maría josé pérez'), 'MJ');
+  assert.equal(initials('Ana-Lucía'), 'AL');
+  assert.equal(initials("o'neil"), 'O');
+  assert.equal(initials('Ñoño'), 'Ñ');
+  assert.equal(initials(''), '');
+  assert.equal(initials(null), '');
+  assert.equal(initials('<img src=x>'), 'IS', 'los símbolos se descartan antes de sacar iniciales');
+});
+
+test('perfil: la actividad son 15 semanas de lunes a domingo, con intensidad según la meta diaria', () => {
+  const S = E.fresh(); // 2026-10-19 es lunes
+  Object.assign(S.history, { [D]: 2 * E.DAILY_GOAL, '2026-10-18': E.DAILY_GOAL, '2026-10-17': E.DAILY_GOAL - 1, '2026-10-15': 1, '2026-06-01': 999 });
+  const a = E.activity(S, D);
+  assert.equal(a.days.length, 105);
+  assert.equal(new Date(a.days[0].day + 'T00:00:00Z').getUTCDay(), 1, 'empieza en lunes');
+  assert.equal(a.days.at(-1).day, '2026-10-25', 'acaba el domingo de esta semana');
+  assert.ok(a.days.filter((d) => d.future).every((d) => d.day > D && d.xp === 0), 'los días que faltan de la semana no cuentan');
+  const lv = Object.fromEntries(a.days.map((d) => [d.day, d.lvl]));
+  assert.deepEqual([lv[D], lv['2026-10-18'], lv['2026-10-17'], lv['2026-10-15'], lv['2026-10-16']], [4, 3, 2, 1, 0]);
+  assert.equal(a.active, 4, 'lo de fuera de las 15 semanas no entra');
+  assert.equal(a.total, 2 * E.DAILY_GOAL + E.DAILY_GOAL + E.DAILY_GOAL - 1 + 1);
+  assert.equal(a.goalDays, 2);
+  assert.equal(a.best, 3, 'mejor racha dentro del periodo');
+  assert.equal(E.activity(E.fresh(), D).total, 0);
+});
+
+test('perfil: el resumen cuenta flags, insignias, Anexo dominado y expresiones vistas', () => {
+  const S = E.fresh();
+  const z = E.summary(S, D);
+  assert.deepEqual([z.xp, z.users, z.roots, z.badges, z.annexDone, z.seen, z.level], [0, 0, 0, 0, 0, 0, 'A0']);
+  assert.equal(z.units, 100); assert.equal(z.items, 752); assert.equal(z.annexTotal, 9); assert.equal(z.badgesTotal, E.BADGES.length);
+  E.scoreUnit(S, E.unitsOf(0)[0].id, 100);
+  E.scoreAnnex(S, 'ax-1', 100); E.scoreAnnex(S, 'ax-2', 90);
+  E.srs(S, E.ITEMS[0].key, true, D);
+  S.badges['first-flag'] = D;
+  const s = E.summary(S, D);
+  assert.deepEqual([s.users, s.roots, s.annexDone, s.seen, s.badges], [1, 1, 1, 1, 1]);
 });
