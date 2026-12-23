@@ -80,7 +80,7 @@ const LEVEL = { id: 'A0', name: 'Primeros pasos', diff: 1, units: [
     ['jacket', 'chaqueta', 'Take a jacket, it is cold.', 'Coge una chaqueta, hace frío.'],
     ['trousers', 'pantalones', 'My trousers are black.', 'Mis pantalones son negros.'],
     ['dress', 'vestido', 'She has a blue dress.', 'Ella tiene un vestido azul.'],
-    ['hat', 'gorra / sombrero', 'He always wears a hat.', 'Él siempre lleva gorra.'],
+    ['hat', 'sombrero', 'He always wears a hat.', 'Él siempre lleva sombrero.'],
     ['wear', 'llevar puesto', 'I wear jeans at home.', 'Llevo vaqueros en casa.'],
     ['size', 'talla', 'What size are you?', '¿Qué talla tienes?'],
   ] },

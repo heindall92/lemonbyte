@@ -24,6 +24,8 @@ const icon = (n) => {
 };
 // Los iconos que pide ui.js con I('...') también tienen que existir
 for (const m of read('src', 'ui.js').matchAll(/I\('([a-z0-9-]+)'\)/g)) icon(m[1]);
+const screens = read('src', 'pantallas.js');
+for (const m of (screens + read('src', 'content', 'trabajo.js')).matchAll(/(?:I\(|icon: |^\s*[a-z]+: \[)'([a-z0-9-]+)'/gm)) icon(m[1]);
 
 const css = read('src', 'styles.css')
   .replace('/*__FONT_SANS__*/', () => b64('mona-sans-latin-wght-normal.woff2'))
@@ -37,9 +39,12 @@ const js = [
   `window.LEMONBYTE_ICONS = ${JSON.stringify(ICONS)};`,
   ...LEVEL_FILES.map((f) => read('src', 'content', f + '.js')),
   read('src', 'content', 'anexo.js'),
+  read('src', 'content', 'lecturas.js'),
+  read('src', 'content', 'trabajo.js'),
+  read('src', 'i18n.js'),
   read('vendor', 'animateicons.js'),
   read('src', 'engine.js'),
-  read('src', 'ui.js'),
+  read('src', 'ui.js').replace('/*__PANTALLAS__*/', () => screens).replace("'__VERSION__'", () => JSON.stringify(pkg.version)),
 ].join('\n').replace(/<\/script/gi, '<\\/script');
 if (/\{\{|\/\*__/.test(body + css)) throw new Error('Quedan marcadores sin sustituir');
 

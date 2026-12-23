@@ -1,7 +1,7 @@
 # Hoja de ruta
 
 ## 0.3.0 · Anexo ✔
-- [x] Inglés general en nueve unidades con gramática, vocabulario y práctica.
+- [x] Inglés general en nueve unidades con gramática, vocabulario y práctica (y desde 0.8.3, cinco de verbos irregulares).
 
 ## 0.4.0 · Para cualquiera ✔
 - [x] Bienvenida con nombre y rol (estudiante, empleado…), guardados solo en el navegador.
@@ -36,20 +36,25 @@
 ## 0.8.2 · C1 general ✔
 - [x] 5 labs generales de C1: el itinerario general queda completo (25 labs propios).
 
-## 0.8.3 · Extras propios del archivo local
-- [ ] Verbos irregulares (110) e inglés para el trabajo (entrevista, reuniones, correos), que son contenido propio.
+## 0.8.3 · Verbos irregulares ✔
+- [x] Los 110 verbos irregulares de tu archivo en cinco unidades nuevas del Anexo, agrupados por cómo cambian, con voz y un lab de práctica por unidad.
 
-## 0.9.0 · Lecturas y escucha larga
-- [ ] Una lectura corta por nivel (un correo, un fragmento de informe, una política) con preguntas de comprensión.
-- [ ] Jefes finales con un caso narrado: una llamada con el cliente o una reunión con el comité.
+## 0.8.4 · Inglés para el trabajo ✔ (dentro de 0.9.0)
+- [x] Entrevista (20 preguntas), frases de reuniones (50), correos (6) y vocabulario del CV, que son contenido propio del archivo local.
+
+## 0.9.0 · Lecturas, trabajo, plan e idioma ✔
+- [x] Dos lecturas por nivel e itinerario (correos, conversaciones, informes, una política) con preguntas de comprensión, también solo de oído.
+- [x] Plan de estudio con calendario y recordatorio `.ics`.
+- [x] Interfaz también en inglés, para todos los niveles.
+- [x] Exportar e importar el progreso en JSON (formato `yrd-ecosistema`).
+- [x] Grabarse en las preguntas de entrevista y en las frases de trabajo.
 
 ## 0.10.0 · Hablar
+- [ ] Jefes finales con un caso narrado: una llamada con el cliente o una reunión con el comité.
 - [ ] Modo «shadowing»: escuchar, repetir en voz alta y autoevaluarse.
 - [ ] Simulacro de entrevista de pentester con preguntas y respuestas modelo.
 
-## 0.11.0 · Interfaz y ecosistema
-- [ ] Interfaz también en inglés para quien ya va por B2.
-- [ ] Exportar e importar el progreso en JSON (formato `yrd-ecosistema`).
+## 0.11.0 · Ecosistema
 - [ ] Laboratorios de vocabulario enlazados desde las demás herramientas (por ejemplo, el glosario de Rosetta).
 
 Cada versión sale en su propia rama `version/X.Y.Z` con una PR hacia `main`, con las pruebas y axe en verde.

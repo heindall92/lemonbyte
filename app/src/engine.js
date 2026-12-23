@@ -9,6 +9,10 @@ const BOSS_GATE = 0.75;              // fracción de labs del nivel con user fla
 const DAILY_GOAL = 50;               // XP de la meta diaria
 const XP_OK = 10, XP_COMBO = 2, XP_ROOT = 20, XP_ROOT_BOSS = 50;
 const HISTORY_DAYS = 120;
+const PLAN_PACE = [2, 4];            // labs por sesión: hasta 2, holgado; hasta 4, exigente; más, poco realista
+const BACKUP = { format: 'yrd-ecosistema', tool: 'lemonbyte', type: 'progreso', max: 1048576 }; // copia de seguridad: sobre común del ecosistema
+/** Propiedad propia: las claves de un progreso importado («__proto__», «toString»…) no pueden colarse por el prototipo. */
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** Dificultad dentro de cada nivel: el primer tercio es fácil, el segundo medio, el resto difícil; el jefe, insane. */
 const TIERS = {
@@ -34,7 +38,7 @@ const CONTRACTIONS = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\
 
 /** `ALL` son los niveles con los dos itinerarios: sanitize() conserva el progreso de los labs del otro
  *  itinerario aunque no se jueguen ahora, para que cambiar de rol no borre nada. */
-function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
+function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READS = READS) {
   /* ── Labs: los del contenido más un jefe final por nivel ── */
   const UNITS = [];
   LEVELS.forEach((L, li) => {
@@ -53,6 +57,9 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   const ANNEX_BY_ID = Object.fromEntries(ANNEX_UNITS.map((u) => [u.id, u]));
   const ANNEX_ITEMS = ANNEX_UNITS.flatMap((u) => u.items.map((it, k) => ({ key: `${u.id}:${k}`, en: it[0], es: it[1], exEn: it[2], exEs: it[3], unit: u.id, level: u.id, annex: true })));
   const ITEM_BY_KEY = Object.fromEntries([...ITEMS, ...ANNEX_ITEMS].map((x) => [x.key, x]));
+  /* ── Lecturas: un texto y una conversación por nivel. Tampoco cuentan como laboratorio. ── */
+  const READ_BY_ID = Object.fromEntries(READS.map((x) => [x.id, x]));
+  const KEEP_READS = new Set(ALL_READS.map((x) => x.id));
   const unitsOf = (li) => UNITS.filter((u) => u.li === li);
   const contentOf = (li) => UNITS.filter((u) => u.li === li && !u.boss);
   const bossOf = (li) => UNITS.find((u) => u.li === li && u.boss);
@@ -95,7 +102,7 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   /* ── Estado ── */
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, reads: {}, work: {}, plan: null, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
   /** Acepta lo que venga del almacenamiento o de la cuenta y devuelve un estado válido (lo desconocido se descarta). */
   function sanitize(raw) {
     const s = fresh();
@@ -107,13 +114,24 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
     if (raw.streak && isDay(raw.streak.last)) s.streak = { count: num(raw.streak.count, 100000), last: raw.streak.last };
     const days = Object.keys(raw.history && typeof raw.history === 'object' ? raw.history : {}).filter(isDay).sort().slice(-HISTORY_DAYS);
     for (const d of days) s.history[d] = num(raw.history[d], 100000);
-    for (const [k, v] of Object.entries(raw.items || {})) if ((ITEM_BY_KEY[k] || KEEP_ITEMS.has(k)) && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
+    for (const [k, v] of Object.entries(raw.items || {})) if ((has(ITEM_BY_KEY, k) || KEEP_ITEMS.has(k)) && v && isDay(v.due)) s.items[k] = { box: Math.min(5, num(v.box)), due: v.due };
     for (const id of KEEP_UNITS) { const v = raw.units && raw.units[id]; if (v && typeof v === 'object') s.units[id] = { user: v.user === true, root: v.root === true, best: Math.min(100, num(v.best)) }; }
     for (const u of ANNEX_UNITS) { const v = raw.annex && raw.annex[u.id]; if (v && typeof v === 'object') s.annex[u.id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000) }; }
+    for (const id of KEEP_READS) { const v = raw.reads && raw.reads[id]; if (v && typeof v === 'object') s.reads[id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000), ear: v.ear === true }; }
+    for (const [k, v] of Object.entries(raw.work || {})) if (/^q1?\d$/.test(k) && v && typeof v === 'object') s.work[k] = { ok: v.ok === true, n: num(v.n, 100000) };
+    s.plan = cleanPlan(raw.plan);
     for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
     return s;
+  }
+
+  /** Plan de estudio válido o null: nivel que se quiere terminar, fecha y días de la semana (0 = lunes). */
+  function cleanPlan(p) {
+    if (!p || typeof p !== 'object' || !isDay(p.date) || addDays(p.date, 0) !== p.date || !Array.isArray(p.days)) return null;
+    const target = ALL.findIndex((L) => L.id === p.target);
+    const days = [...new Set(p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+    return target < 0 || !days.length ? null : { target: ALL[target].id, date: p.date, days };
   }
 
   /* ── Progreso y desbloqueo ── */
@@ -130,10 +148,12 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
   }
   /** Un lab se puede jugar si su nivel está abierto y, si es el jefe, si se ha ganado el acceso. */
   const canPlay = (S, u) => u.li <= maxOpenLevel(S) && (!u.boss || bossOpen(S, u.li) || u.li < maxOpenLevel(S));
-  const dueItems = (S, today) => Object.entries(S.items).filter(([k, v]) => ITEM_BY_KEY[k] && v.due <= today).map(([k]) => k);
+  const dueItems = (S, today) => Object.entries(S.items).filter(([k, v]) => has(ITEM_BY_KEY, k) && v.due <= today).map(([k]) => k);
   function nextUnit(S) {
-    const open = maxOpenLevel(S);
-    for (let li = 0; li <= open; li++) {
+    const open = maxOpenLevel(S), base = Math.min(S.unlocked || 0, open);
+    // Quien ha hecho la prueba de nivel empieza en el nivel que le salió; los anteriores quedan para después
+    const order = [...LEVELS.keys()].filter((li) => li >= base && li <= open).concat([...LEVELS.keys()].filter((li) => li < base));
+    for (const li of order) {
       const c = contentOf(li).find((u) => !unitState(S, u.id).user);
       if (c && !levelDone(S, li)) return c;
       const b = bossOf(li);
@@ -346,6 +366,103 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
     const done = tasks.filter((t) => t.done).length;
     return { tasks, done, total: tasks.length, xp: d.xp, status: done === tasks.length ? 'done' : done || d.xp ? 'doing' : 'todo' };
   }
+  /** Resultado de una lectura: guarda el mejor acierto, cuántas veces y si alguna fue solo escuchando (con la user flag). */
+  function scoreRead(S, id, accuracy, ear) {
+    const before = readState(S, id);
+    S.reads[id] = { best: Math.max(before.best, accuracy), runs: before.runs + 1, ear: before.ear || (!!ear && accuracy >= USER_FLAG) };
+    return { record: accuracy > before.best, bonus: accuracy === 100 && before.best < 100 ? XP_ROOT : 0 };
+  }
+  const readState = (S, id) => S.reads[id] || { best: 0, runs: 0, ear: false };
+
+  /* ── Preguntas de entrevista: te evalúas tú, así que la XP solo cuenta la primera vez que te sale ── */
+  const workState = (S, i) => S.work['q' + i] || { ok: false, n: 0 };
+  function scoreWork(S, i, ok) {
+    const b = workState(S, i);
+    S.work['q' + i] = { ok: b.ok || !!ok, n: b.n + 1 };
+    return ok && !b.ok ? XP_OK : 0;
+  }
+
+  /* ── Plan de estudio: reparte los labs que faltan entre los días que has elegido ── */
+  const weekday = (iso) => (new Date(iso + 'T12:00:00').getDay() + 6) % 7; // lunes = 0
+  function studyDays(plan, from, to) {
+    const out = [];
+    for (let d = from; d <= to && out.length < 1500; d = addDays(d, 1)) if (plan.days.includes(weekday(d))) out.push(d);
+    return out;
+  }
+  /** Labs sin user flag desde tu punto de partida (la prueba de nivel) hasta el nivel objetivo, en orden. */
+  function pendingUnits(S, target) {
+    const to = LEVELS.findIndex((L) => L.id === target), base = Math.min(S.unlocked || 0, to);
+    return UNITS.filter((u) => u.li >= base && u.li <= to && !levelDone(S, u.li) && !unitState(S, u.id).user);
+  }
+  function studyPlan(S, today) {
+    const plan = S.plan;
+    if (!plan) return null;
+    const left = pendingUnits(S, plan.target);
+    // El día en que ya has terminado un lab no se vuelve a contar: su trabajo está hecho
+    const doneToday = S.daily.day === today && S.daily.labs > 0;
+    const dates = studyDays(plan, doneToday ? addDays(today, 1) : today, plan.date);
+    const n = left.length, k = dates.length, by = {};
+    dates.forEach((d, i) => { const part = left.slice(Math.round((i * n) / k), Math.round(((i + 1) * n) / k)).map((u) => u.id); if (part.length) by[d] = part; });
+    const pace = k ? n / k : Infinity;
+    const status = !n ? 'done' : !k ? 'late' : pace <= PLAN_PACE[0] ? 'ok' : pace <= PLAN_PACE[1] ? 'tight' : 'hard';
+    // Fecha con la que saldría a dos labs por sesión
+    let suggest = null;
+    if (status === 'hard' || status === 'late') { let need = Math.ceil(n / PLAN_PACE[0]), d = doneToday ? addDays(today, 1) : today; while (need) { if (plan.days.includes(weekday(d)) && !--need) break; d = addDays(d, 1); } suggest = d; }
+    return { left: n, sessions: k, max: k ? Math.ceil(pace) : 0, status, by, dates, suggest };
+  }
+  /** Mes para el calendario: semanas de lunes a domingo con la XP, lo planificado y los repasos que vencen cada día. */
+  function monthView(S, today, ym) {
+    const first = ym + '-01', start = addDays(first, -weekday(first)), by = (studyPlan(S, today) || { by: {} }).by, due = {};
+    for (const [k, v] of Object.entries(S.items)) if (has(ITEM_BY_KEY, k)) { const d = v.due < today ? today : v.due; due[d] = (due[d] || 0) + 1; }
+    const days = [];
+    for (let i = 0; i < 42; i++) { const day = addDays(start, i); if (i >= 28 && i % 7 === 0 && day.slice(0, 7) !== ym) break; days.push({ day, in: day.slice(0, 7) === ym, xp: S.history[day] || 0, due: day >= today ? due[day] || 0 : 0, labs: by[day] || [], end: !!S.plan && S.plan.date === day }); }
+    return days;
+  }
+  /** Recordatorio para el calendario del dispositivo (iCalendar, RFC 5545): un aviso de día completo, repetido hasta la fecha. */
+  function planIcs(S, today, { summary, description }) {
+    const dates = S.plan ? studyDays(S.plan, today, S.plan.date) : [];
+    if (!dates.length) return '';
+    const flat = (d) => d.replace(/-/g, ''), txt = (v) => String(v).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+    const BY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+    // Líneas de 75 octetos como mucho: se pliegan sin partir un carácter
+    const fold = (l) => { const out = []; let cur = '', n = 0; for (const c of l) { const b = c.codePointAt(0) < 128 ? 1 : c.codePointAt(0) < 2048 ? 2 : c.codePointAt(0) < 65536 ? 3 : 4; if (n + b > 74) { out.push(cur); cur = ' '; n = 1; } cur += c; n += b; } out.push(cur); return out.join('\r\n'); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LemonByte//Plan//ES', 'BEGIN:VEVENT', `UID:lemonbyte-plan-${flat(S.plan.date)}@lemonbyte`, `DTSTAMP:${flat(today)}T000000Z`, `DTSTART;VALUE=DATE:${flat(dates[0])}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${S.plan.days.map((d) => BY[d]).join(',')};UNTIL=${flat(S.plan.date)}`, `SUMMARY:${txt(summary)}`, `DESCRIPTION:${txt(description)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  }
+
+  /* ── Copia de seguridad ── */
+  /** El sobre lleva solo el progreso: el nombre y el rol no salen del navegador ni siquiera aquí. */
+  const makeBackup = (S, version, now) => ({ format: BACKUP.format, version: 1, origen: { herramienta: BACKUP.tool, version, generado: now }, tipo: BACKUP.type, proyecto: 'LemonByte', datos: [JSON.parse(JSON.stringify(S))] });
+  /** Lee una copia. Devuelve { ok, state, when } o { ok: false, why } con why: 'big', 'json', 'other' (otra herramienta) o 'empty'. */
+  function readBackup(text) {
+    if (String(text).length > BACKUP.max) return { ok: false, why: 'big' };
+    let raw;
+    try { raw = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { return { ok: false, why: 'json' }; }
+    if (!raw || typeof raw !== 'object' || raw.format !== BACKUP.format || !raw.origen || raw.origen.herramienta !== BACKUP.tool || raw.tipo !== BACKUP.type) return { ok: false, why: 'other' };
+    const state = sanitize(Array.isArray(raw.datos) ? raw.datos[0] : null);
+    if (!state.xp && !state.plan && !state.unlocked && !['items', 'units', 'annex', 'reads', 'work'].some((k) => Object.keys(state[k]).length)) return { ok: false, why: 'empty' };
+    const when = String(raw.origen.generado || '').slice(0, 10);
+    return { ok: true, state, when: isDay(when) ? when : '' };
+  }
+  /** Une dos progresos quedándose con lo mejor de cada uno. La XP no se suma: dos copias del mismo progreso la contarían dos veces. */
+  function mergeProgress(a, b) {
+    const s = sanitize(a), o = sanitize(b), max = Math.max;
+    s.xp = max(s.xp, o.xp); s.unlocked = max(s.unlocked, o.unlocked); s.updatedAt = max(s.updatedAt, o.updatedAt);
+    if (o.daily.day > s.daily.day) s.daily = o.daily;
+    else if (o.daily.day === s.daily.day) s.daily = { day: s.daily.day, xp: max(s.daily.xp, o.daily.xp), labs: max(s.daily.labs, o.daily.labs) };
+    if (o.streak.last > s.streak.last || (o.streak.last === s.streak.last && o.streak.count > s.streak.count)) s.streak = o.streak;
+    for (const [d, xp] of Object.entries(o.history)) s.history[d] = max(s.history[d] || 0, xp);
+    for (const [k, v] of Object.entries(o.items)) { const c = s.items[k]; if (!c || v.box > c.box || (v.box === c.box && v.due > c.due)) s.items[k] = v; }
+    for (const [k, v] of Object.entries(o.units)) { const c = s.units[k] || { best: 0 }; s.units[k] = { user: !!c.user || v.user, root: !!c.root || v.root, best: max(c.best, v.best) }; }
+    for (const [k, v] of Object.entries(o.annex)) { const c = s.annex[k] || { best: 0, runs: 0 }; s.annex[k] = { best: max(c.best, v.best), runs: max(c.runs, v.runs) }; }
+    for (const [k, v] of Object.entries(o.reads)) { const c = readState(s, k); s.reads[k] = { best: max(c.best, v.best), runs: max(c.runs, v.runs), ear: c.ear || v.ear }; }
+    for (const [k, v] of Object.entries(o.work)) { const c = s.work[k] || { ok: false, n: 0 }; s.work[k] = { ok: c.ok || v.ok, n: max(c.n, v.n) }; }
+    for (const [k, d] of Object.entries(o.badges)) if (!s.badges[k] || d < s.badges[k]) s.badges[k] = d;
+    for (const k of Object.keys(s.stats)) s.stats[k] = max(s.stats[k], o.stats[k]);
+    s.plan = s.plan || o.plan;
+    return sanitize(s);
+  }
+
   /** Resumen del perfil: lo conseguido en todo el curso, en números. */
   function summary(S, today) {
     const st = UNITS.map((u) => unitState(S, u.id)), open = maxOpenLevel(S);
@@ -358,10 +475,11 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS) {
     };
   }
 
-  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, BADGES, TIERS, KINDS, AUDIO_TYPES, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
+  return { LEVELS, UNITS, UNIT_BY_ID, ITEMS, ITEM_BY_KEY, ANNEX_UNITS, ANNEX_BY_ID, ANNEX_ITEMS, scoreAnnex, annexState, annexPlan, READS, READ_BY_ID, scoreRead, readState, scoreWork, workState, BADGES, TIERS, KINDS, AUDIO_TYPES, BOXES, USER_FLAG, BOSS_GATE, DAILY_GOAL, PLAN_PACE, XP_OK, XP_COMBO, XP_ROOT, XP_ROOT_BOSS,
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
-    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary, dayPlan };
+    norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary, dayPlan,
+    studyPlan, monthView, planIcs, makeBackup, readBackup, mergeProgress };
 }
 
 /* ── Perfil: nombre y rol de quien usa la app. Se guarda solo en su navegador y nunca se sincroniza. ── */
@@ -401,7 +519,10 @@ function forTrack(levels, track) {
   return levels.map((L) => ({ ...L, name: t === 'general' && L.nameGeneral ? L.nameGeneral : L.name, units: L.units.filter((u) => !u.track || u.track === t) }));
 }
 
-const API = { build, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack };
+/** Lecturas del itinerario: las comunes (A0–A2) y, desde el B1, las suyas. */
+const forReads = (reads, track) => reads.filter((x) => !x.track || x.track === (track === 'it' ? 'it' : 'general'));
+
+const API = { build, forReads, personalize, cleanName, cleanProfile, initials, ROLES, DEFAULT_NAME, TRACKS, trackOf, forTrack };
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 else root.LemonByteEngine = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
