@@ -28,17 +28,7 @@
   --r:22px; --side-w:256px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#08090c; --surface:#121419; --surface-2:#191c23; --surface-glass:rgba(18,20,25,.78);
-  --fill:rgba(255,255,255,.06); --fill-2:rgba(255,255,255,.1);
-  --ink:#eef1f6; --ink-2:#c4cad5; --ink-3:#99a1af;
-  --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.07);
-  --accent:#6b9bff; --accent-ink:#041226;
-  --zest:#ffe01a; --zest-2:#4a4200; --zest-ink:#1c1600; --zest-glow:rgba(255,224,26,.35); --zest-ring:#ffe01a; --leaf:#4cc96a;
-  --ok:#3ecf7f; --bad:#ff7a7f;
-  --t-facil:#3ecf7f; --t-media:#ffa14a; --t-dificil:#ff7a7f; --t-insane:#b79bff;
-  --shadow:none; --shadow-lg:0 30px 80px -20px rgba(0,0,0,.8);
-  color-scheme:dark}}
+/* Se empieza siempre en claro, diga lo que diga el sistema; el oscuro se elige y se recuerda */
 :root[data-theme="dark"]{
   --bg:#08090c; --surface:#121419; --surface-2:#191c23; --surface-glass:rgba(18,20,25,.78);
   --fill:rgba(255,255,255,.06); --fill-2:rgba(255,255,255,.1);
@@ -57,14 +47,6 @@
 :root[data-accent="orquidea"]{--accent:#5b35f0;--accent-ink:#fff}
 :root[data-accent="verde"]{--accent:#1a6b36;--accent-ink:#fff}
 :root[data-accent="rojo"]{--accent:#b3141a;--accent-ink:#fff}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"])[data-accent="rosa"]{--accent:#ff7ab8;--accent-ink:#3b0620}
-  :root:not([data-theme="light"])[data-accent="solar"]{--accent:#ffb020;--accent-ink:#2a1600}
-  :root:not([data-theme="light"])[data-accent="glaciar"]{--accent:#5ee7f5;--accent-ink:#042028}
-  :root:not([data-theme="light"])[data-accent="orquidea"]{--accent:#b79bff;--accent-ink:#1a0838}
-  :root:not([data-theme="light"])[data-accent="verde"]{--accent:#5aa86a;--accent-ink:#06210f}
-  :root:not([data-theme="light"])[data-accent="rojo"]{--accent:#ff6b6b;--accent-ink:#2a0808}
-}
 :root[data-theme="dark"][data-accent="rosa"]{--accent:#ff7ab8;--accent-ink:#3b0620}
 :root[data-theme="dark"][data-accent="solar"]{--accent:#ffb020;--accent-ink:#2a1600}
 :root[data-theme="dark"][data-accent="glaciar"]{--accent:#5ee7f5;--accent-ink:#042028}
@@ -575,7 +557,7 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 /* Pestañas líquidas: liquid-tabs de Pin UI (MIT, © Rachit Thakur), en vanilla.
    El cuerpo y la pestaña activa son dos formas bajo un filtro «goo», así que la pestaña es parte
    del cuerpo, como la de una carpeta; la franja gris queda fuera del filtro, debajo. */
-.tabs{position:relative;display:flex;gap:2px;padding:6px 10px 0;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--surface-2) calc(100% - 5px),var(--surface) 0);isolation:isolate}
+.tabs{position:relative;display:flex;gap:2px;padding:6px 10px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:linear-gradient(var(--surface-2) calc(100% - 5px),var(--surface) 0);isolation:isolate}
 .tabs::-webkit-scrollbar{display:none}
 .lt-goo{position:absolute;left:0;top:0;bottom:0;z-index:-1;pointer-events:none;filter:url(#lt-goo-f)}
 .lt-body{position:absolute;left:0;right:0;bottom:-2px;height:12px;border-radius:16px 16px 0 0;background:var(--surface)}
@@ -589,7 +571,9 @@ a.cell,button.cell{transition:transform .16s var(--ease-out)}
 .tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
 @media (prefers-reduced-motion:reduce){.lt-blob{transition:none}}
 @media (forced-colors:active){.lt-goo{display:none}.tabs button[aria-selected="true"]{outline:2px solid Highlight;outline-offset:-4px}}
-.help-body{overflow:auto;padding:22px 24px}
+/* Solo se encoge el contenido: con overflow, las pestañas perdían su altura mínima y salían cortadas */
+.help-head,.tabs,.help-foot{flex:none}
+.help-body{position:relative;flex:1 1 auto;min-height:0;overflow:auto;padding:22px 24px}
 .hp h3{font-size:16px;letter-spacing:-.02em;margin:18px 0 10px}
 .hp h3:first-child{margin-top:0}
 .hp p{color:var(--ink-2);margin:0 0 12px;font-size:15px}
@@ -1008,6 +992,80 @@ button.cal-lab{cursor:pointer}
 .s-head:has(#s-label:empty):has(#s-act:empty){display:none}
 
 @media (max-width:359px){.wk-tabs button{padding:0 6px;font-size:12.5px}}
+
+/* ═══ Mi meta ═══ */
+#gl-body{display:grid;gap:14px}
+#gl-body>.kpis{margin:0}
+#gl-body p{margin:0;color:var(--ink-2);font-size:15px}
+#gl-body .card{min-width:0}
+.gl-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.gl-2>.card,.gl-scale,.gl-skills{display:grid;gap:12px;align-content:start}
+#gl-body .pt-head small{font:600 12px var(--mono);color:var(--ink-3);text-align:right}
+.gl-hero{display:flex;align-items:center;gap:16px;border-color:color-mix(in oklab,var(--ok) 45%,var(--line))}
+.gl-hero.bad{border-color:color-mix(in oklab,var(--bad) 45%,var(--line))}
+.gl-hero>div{flex:1;min-width:0}
+.gl-hero h2{margin:0 0 4px;font-size:20px}
+.gl-hero .btn{flex:none}
+.gl-ico{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:16px;background:var(--ok-soft);color:var(--ok);font-size:24px}
+.gl-hero.bad .gl-ico{background:var(--bad-soft);color:var(--bad)}
+.linkish{border:0;background:none;padding:0;min-height:24px;font:inherit;font-weight:650;color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gs{padding:0 14px 6px 0}
+.gs-ticks{position:relative;height:28px}
+.gs-ticks b{position:absolute;transform:translateX(-50%);font:700 12px/22px var(--mono);color:var(--ink-3);padding:0 5px;border-radius:7px}
+.gs-ticks b.tg{background:var(--ink);color:var(--bg)}
+.gs-track{position:relative;height:10px;border-radius:10px;background:var(--fill-2)}
+.gs-track i{display:block;height:100%;min-width:4px;border-radius:10px;background:var(--accent)}
+.gs-me{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent)}
+.gw{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding-top:22px}
+.gw>div{display:grid;gap:6px;justify-items:center}
+.gw-c{display:flex;align-items:flex-end;width:100%;height:112px;border-bottom:2px solid var(--line)}
+.gw-c i{display:block;width:100%;height:calc(var(--h)*100%);border-radius:7px 7px 0 0;background:var(--accent)}
+.gw-c i.met{background:var(--ok)} .gw-c i.low{background:color-mix(in oklab,var(--bad) 70%,var(--surface))}
+.gw small{font:600 11px var(--mono);color:var(--ink-3)}
+.gw-line{position:absolute;left:0;right:0;top:calc(22px + (1 - var(--y))*112px);border-top:1.5px dashed var(--ink-3);z-index:1;pointer-events:none}
+.gw-line em{position:absolute;right:0;bottom:3px;font:700 11px var(--mono);color:var(--ink);background:var(--surface);padding:1px 5px;border-radius:5px}
+.gl-off{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line-2);font-size:14.5px;color:var(--ink-2)}
+.gl-off>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gl-off .type-in{width:92px;height:44px;font-size:16px;border-radius:13px;padding:0 12px}
+#gl-body .gl-small{font-size:13px;color:var(--ink-3)}
+.gl-met{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.gl-met>div{padding:12px 14px;border-radius:14px;background:var(--fill)}
+.gl-met dt{font-size:13px;color:var(--ink-2)}
+.gl-met dd{margin:4px 0 2px;font:800 21px var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gl-met dd.d{margin:0;font:inherit;letter-spacing:0;font-size:12.5px;color:var(--ink-2);line-height:1.3}
+.gk{display:grid;gap:10px}
+.gk-r{display:grid;grid-template-columns:170px 1fr 92px;align-items:center;gap:12px;font-size:14px;color:var(--ink-2)}
+.gk-r b{font:600 12px var(--mono);text-align:right;color:var(--ink)}
+.gk-t{height:10px;border-radius:10px;background:var(--fill-2);overflow:hidden}
+.gk-t i{display:block;height:100%;width:calc(var(--v)*100%);border-radius:10px;background:var(--accent)}
+.gk-r.weak .gk-t i{background:var(--bad)}
+.gl-sw{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.gl-sw>div{padding:16px;border-radius:16px;background:var(--ok-soft)}
+.gl-sw>.bad{background:var(--bad-soft)}
+.gl-sw h3,.gl-how h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:15px}
+.gl-sw .ok h3 .ico{color:var(--ok)} .gl-sw .bad h3 .ico{color:var(--bad)}
+.gl-sw ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px;color:var(--ink-2)}
+.gl-sw b{color:var(--ink)} .gl-sw .linkish{color:var(--ink)}
+.gl-split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gl-split button{display:flex;align-items:center;gap:9px;min-height:48px;padding:8px 12px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.gl-split span{flex:1;min-width:0;line-height:1.2} .gl-split .ico{color:var(--accent);font-size:17px;flex:none}
+.gl-split b{font:700 12.5px var(--mono);white-space:nowrap}
+.gl-checks{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.gl-checks li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--fill)}
+.gl-checks li>div{flex:1;min-width:0;display:grid} .gl-checks b{font-size:14.5px} .gl-checks small{font-size:13px;color:var(--ink-2)}
+.gl-checks li>.ico{font-size:19px;color:var(--ink-3);flex:none} .gl-checks li.ok>.ico{color:var(--ok)}
+.gl-how{display:grid;gap:10px;justify-items:start;padding:16px;border-radius:16px;border:1px solid var(--line)}
+.gl-how h3{margin:0}
+.gl-det summary{display:flex;align-items:center;gap:9px;font-weight:650;cursor:pointer;list-style:none;min-height:28px}
+.gl-det summary::-webkit-details-marker{display:none}
+.gl-det>div{display:grid;gap:10px;margin-top:14px;max-width:72ch}
+.pl-hours{display:grid;gap:4px}
+.pl-hours input{width:100%;height:28px;accent-color:var(--accent);cursor:pointer}
+.pl-hours output{font:600 13px var(--mono);color:var(--ink-2)}
+@media (hover:hover) and (pointer:fine){.gl-split button:hover{background:var(--fill-2)}}
+@media (max-width:1100px){.gl-2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:767px){.gl-hero{flex-wrap:wrap}.gl-hero>div{flex-basis:200px}.gl-sw,.gl-split{grid-template-columns:minmax(0,1fr)}.gk-r{grid-template-columns:1fr auto}.gk-t{grid-column:1/-1;grid-row:2}.gw{gap:5px}.gw small{font-size:10px;letter-spacing:-.04em}}
+@media (forced-colors:active){.gs-track i,.gs-me,.gw-c i,.gk-t i{forced-color-adjust:none}}
 </style>
 
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -1048,6 +1106,7 @@ button.cal-lab{cursor:pointer}
       <a href="#trabajo" data-go="work" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg><span>Trabajo</span></a>
       <a href="#anexo" data-go="annex" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></svg><span>Anexo</span><em class="count" id="n-annex"></em></a>
       <span class="nav-h" aria-hidden="true">Tu avance</span>
+      <a href="#meta" data-go="goal" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mi meta</span></a>
       <a href="#plan" data-go="plan" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></svg><span>Tu plan</span></a>
       <a href="#progreso" data-go="progress" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><span>Progreso</span></a>
       <a href="#insignias" data-go="badges" class="press"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><span>Insignias</span><em class="count" id="n-badges"></em></a>
@@ -1269,6 +1328,8 @@ button.cal-lab{cursor:pointer}
               <label class="wl-label" for="pl-date">Para el día</label>
               <input class="type-in pl-date" id="pl-date" type="date" required>
               <fieldset class="wl-roles"><legend class="wl-label">Días que estudio</legend><div class="pl-chips" id="pl-days"></div></fieldset>
+              <label class="wl-label" for="pl-hours">Horas que puedo estudiar por semana</label>
+              <div class="pl-hours"><input id="pl-hours" type="range" min="1" max="40" step="1" value="5" aria-describedby="pl-hours-d"><output id="pl-hours-d" for="pl-hours"></output></div>
               <p class="pl-err" id="pl-err" role="alert" hidden></p>
               <div class="pf-actions">
                 <button class="btn press" type="button" id="pl-clear"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Quitar el plan</span></button>
@@ -1277,6 +1338,16 @@ button.cal-lab{cursor:pointer}
             </form>
           </div>
         </div>
+      </section>
+
+      <!-- MI META -->
+      <section class="view" id="v-goal" hidden aria-labelledby="h-goal">
+        <div class="page-h"><div>
+          <div class="eyebrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mi meta</span></div>
+          <h1 id="h-goal"></h1>
+          <p class="lede" id="gl-lede"></p>
+        </div></div>
+        <div id="gl-body"></div>
       </section>
 
       <!-- PERFIL -->
@@ -1364,7 +1435,7 @@ button.cal-lab{cursor:pointer}
           </div>
         </div>
       </section>
-      <p class="foot">LemonByte v0.9.0 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
+      <p class="foot">LemonByte v0.10.0 · Sin anuncios ni seguimiento · El audio usa las voces de tu dispositivo · <a href="https://github.com/heindall92/lemonbyte" target="_blank" rel="noopener noreferrer">Código abierto</a></p>
     </main>
   </div>
 
@@ -1378,6 +1449,7 @@ button.cal-lab{cursor:pointer}
     <div class="more-pop" id="more-pop" hidden>
       <button type="button" class="press" data-go="reads"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M8 11h8"/><path d="M8 7h6"/></svg>Lecturas</button>
       <button type="button" class="press" data-go="work"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></svg>Trabajo</button>
+      <button type="button" class="press" data-go="goal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Mi meta</button>
       <button type="button" class="press" data-go="plan"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></svg>Tu plan</button>
       <button type="button" class="press" data-go="badges"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg>Insignias</button>
       <button type="button" class="press" data-go="placement"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>Prueba de nivel</button>
@@ -1456,7 +1528,7 @@ button.cal-lab{cursor:pointer}
   <div class="dlg help" role="dialog" aria-modal="true" aria-labelledby="help-h">
     <div class="help-head">
       <img class="logo-img" src="data:image/webp;base64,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" alt="" width="42" height="42">
-      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.9.0</small></div>
+      <div><h2 id="help-h">Centro de ayuda</h2><small>LemonByte Cyber English · v0.10.0</small></div>
       <button class="icon-btn press" type="button" data-close aria-label="Cerrar la ayuda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <svg class="sr-defs" aria-hidden="true" width="0" height="0"><defs><filter id="lt-goo-f" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/></filter></defs></svg>
@@ -1483,6 +1555,7 @@ button.cal-lab{cursor:pointer}
           <li><b>Lee y escucha textos enteros.</b> En <em>Lecturas</em> hay correos, llamadas, informes y artículos con preguntas. Con «Solo escuchar», el texto queda tapado hasta que terminas.</li>
           <li><b>Prepara la entrevista.</b> En <em>Trabajo</em> contestas en voz alta, te grabas y te comparas con una respuesta modelo. También hay frases para reuniones, correos y currículum.</li>
           <li><b>Ponte una fecha.</b> En <em>Tu plan</em> eliges un nivel, un día y cuándo estudias; el calendario reparte los labs y te enseña los repasos que vienen.</li>
+          <li><b>Mira si llegas.</b> <em>Mi meta</em> compara las horas que estudias con las que necesitas, estima tu nivel y te dice qué destreza reforzar.</li>
           <li><b>Entrena el oído.</b> En el dictado escuchas una frase y la escribes; en «Ordena lo que oyes» la montas con fichas. Si fallas, se marca la palabra exacta.</li>
         </ol>
         <p class="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>Escucha cada palabra con el altavoz, o despacio con la tortuga. Los efectos de acierto y fallo se apagan desde la barra superior.</p>
@@ -1550,7 +1623,7 @@ button.cal-lab{cursor:pointer}
           </div>
         </div>
         <h3>Sobre LemonByte</h3>
-        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.9.0</b>, licencia GPLv2.</p>
+        <p>LemonByte es un laboratorio de inglés para IT y ciberseguridad, de código abierto, que funciona en un solo fichero HTML, sin servidor, sin cuentas obligatorias y sin seguimiento. Versión <b>0.10.0</b>, licencia GPLv2.</p>
         <p><button class="btn sm press" type="button" id="replay-intro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>Ver la intro</button></p>
         <p class="note"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>Proyecto independiente. No está afiliado ni respaldado por el Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box. Las flags y las máquinas son un guiño a las plataformas de pentesting.</p>
         <h3>Privacidad</h3>
@@ -1580,7 +1653,7 @@ button.cal-lab{cursor:pointer}
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script>
-window.LEMONBYTE_ICONS = {"citrus":"<path d=\"M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z\"/><path d=\"M19.65 15.66A8 8 0 0 1 8.35 4.34\"/><path d=\"m14 10-5.5 5.5\"/><path d=\"M14 17.85V10H6.15\"/>","shuffle":"<path d=\"m18 14 4 4-4 4\"/><path d=\"m18 2 4 4-4 4\"/><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\"/><path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\"/><path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\"/>","skull":"<path d=\"m12.5 17-.5-1-.5 1h1z\"/><path d=\"M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/>","flask-conical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","rocket":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","sunrise":"<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>","moon-star":"<path d=\"M18 5h4\"/><path d=\"M20 3v4\"/><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","panel-left":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","volume-x":"<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\"/><path d=\"m16.5 14.5 5-5\"/><path d=\"m16.5 9.5 5 5\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","github":"<path d=\"M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4\"/><path d=\"M9 18c-4.51 2-5-2-7-2\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","keyboard":"<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","book-a":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/><path d=\"m8 13 4-7 4 7\"/><path d=\"M9.1 11h5.7\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>","zap":"<path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","blocks":"<path d=\"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2\"/><rect x=\"14\" y=\"2\" width=\"8\" height=\"8\" rx=\"1\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","turtle":"<path d=\"m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z\"/><path d=\"M4.82 7.9 8 10\"/><path d=\"M15.18 7.9 12 10\"/><path d=\"M16.93 10H20a2 2 0 0 1 0 4H2\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","life-buoy":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.93 4.93 4.24 4.24\"/><path d=\"m14.83 9.17 4.24-4.24\"/><path d=\"m14.83 14.83 4.24 4.24\"/><path d=\"m9.17 14.83-4.24 4.24\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>","code":"<path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","bug":"<path d=\"M12 20v-9\"/><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M21 21a4 4 0 0 0-3.81-4\"/><path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/><path d=\"M22 13h-4\"/><path d=\"M3 21a4 4 0 0 1 3.81-4\"/><path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/><path d=\"M6 13H2\"/><path d=\"m8 2 1.88 1.88\"/><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","eraser":"<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\"/><path d=\"m5.082 11.09 8.828 8.828\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","user-round-pen":"<path d=\"M2 21a8 8 0 0 1 10.821-7.487\"/><path d=\"M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/>","linkedin":"<path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z\"/><rect width=\"4\" height=\"12\" x=\"2\" y=\"9\"/><circle cx=\"4\" cy=\"4\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","ear":"<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\"/>","newspaper":"<path d=\"M15 18h-5\"/><path d=\"M18 14h-8\"/><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/><rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","book-text":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/><path d=\"M8 11h8\"/><path d=\"M8 7h6\"/>","calendar-plus":"<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>","list-restart":"<path d=\"M21 5H3\"/><path d=\"M7 12H3\"/><path d=\"M7 19H3\"/><path d=\"M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14\"/><path d=\"M11 10v4h4\"/>","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" /><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","cpu":"<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />","coffee":"<path d=\"M10 2v2\" /><path d=\"M14 2v2\" /><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /><path d=\"M6 2v2\" />","mic":"<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />"};
+window.LEMONBYTE_ICONS = {"citrus":"<path d=\"M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z\"/><path d=\"M19.65 15.66A8 8 0 0 1 8.35 4.34\"/><path d=\"m14 10-5.5 5.5\"/><path d=\"M14 17.85V10H6.15\"/>","shuffle":"<path d=\"m18 14 4 4-4 4\"/><path d=\"m18 2 4 4-4 4\"/><path d=\"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22\"/><path d=\"M2 6h1.972a4 4 0 0 1 3.6 2.2\"/><path d=\"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45\"/>","skull":"<path d=\"m12.5 17-.5-1-.5 1h1z\"/><path d=\"M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"12\" r=\"1\"/>","flask-conical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","rocket":"<path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\"/><path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09\"/><path d=\"M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z\"/><path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05\"/>","layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","sunrise":"<path d=\"M12 2v8\"/><path d=\"m4.93 10.93 1.41 1.41\"/><path d=\"M2 18h2\"/><path d=\"M20 18h2\"/><path d=\"m19.07 10.93-1.41 1.41\"/><path d=\"M22 22H2\"/><path d=\"m8 6 4-4 4 4\"/><path d=\"M16 18a4 4 0 0 0-8 0\"/>","moon-star":"<path d=\"M18 5h4\"/><path d=\"M20 3v4\"/><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","panel-left":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/>","search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","circle-question-mark":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","refresh-cw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\"/><circle cx=\"12\" cy=\"8\" r=\"6\"/>","chart-column":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","volume-x":"<path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\"/><path d=\"m16.5 14.5 5-5\"/><path d=\"m16.5 9.5 5 5\"/>","palette":"<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\"/><circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\"/><circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>","x":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","check":"<path d=\"M20 6 9 17l-5-5\"/>","github":"<path d=\"M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4\"/><path d=\"M9 18c-4.51 2-5-2-7-2\"/>","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>","external-link":"<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>","info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","keyboard":"<path d=\"M10 8h.01\"/><path d=\"M12 12h.01\"/><path d=\"M14 8h.01\"/><path d=\"M16 12h.01\"/><path d=\"M18 8h.01\"/><path d=\"M6 8h.01\"/><path d=\"M7 16h10\"/><path d=\"M8 12h.01\"/><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z\"/>","book-a":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/><path d=\"m8 13 4-7 4 7\"/><path d=\"M9.1 11h5.7\"/>","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/>","flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\"/><path d=\"M5 21h14\"/>","play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","arrow-right":"<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>","chevron-left":"<path d=\"m15 18-6-6 6-6\"/>","chevron-right":"<path d=\"m9 18 6-6-6-6\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>","trophy":"<path d=\"M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2\"/><path d=\"M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2\"/><path d=\"M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3\"/>","zap":"<path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\"/>","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","headphones":"<path d=\"M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3\"/>","blocks":"<path d=\"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2\"/><rect x=\"14\" y=\"2\" width=\"8\" height=\"8\" rx=\"1\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","turtle":"<path d=\"m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z\"/><path d=\"M4.82 7.9 8 10\"/><path d=\"M15.18 7.9 12 10\"/><path d=\"M16.93 10H20a2 2 0 0 1 0 4H2\"/>","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>","cloud-off":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","sparkles":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\"/><path d=\"M20 2v4\"/><path d=\"M22 4h-4\"/><circle cx=\"4\" cy=\"20\" r=\"2\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","life-buoy":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.93 4.93 4.24 4.24\"/><path d=\"m14.83 9.17 4.24-4.24\"/><path d=\"m14.83 14.83 4.24 4.24\"/><path d=\"m9.17 14.83-4.24 4.24\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/>","code":"<path d=\"m16 18 6-6-6-6\"/><path d=\"m8 6-6 6 6 6\"/>","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>","calculator":"<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\"/><line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\"/><path d=\"M16 10h.01\"/><path d=\"M12 10h.01\"/><path d=\"M8 10h.01\"/><path d=\"M12 14h.01\"/><path d=\"M8 14h.01\"/><path d=\"M12 18h.01\"/><path d=\"M8 18h.01\"/>","bug":"<path d=\"M12 20v-9\"/><path d=\"M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z\"/><path d=\"M14.12 3.88 16 2\"/><path d=\"M21 21a4 4 0 0 0-3.81-4\"/><path d=\"M21 5a4 4 0 0 1-3.55 3.97\"/><path d=\"M22 13h-4\"/><path d=\"M3 21a4 4 0 0 1 3.81-4\"/><path d=\"M3 5a4 4 0 0 0 3.55 3.97\"/><path d=\"M6 13H2\"/><path d=\"m8 2 1.88 1.88\"/><path d=\"M9 7.13V6a3 3 0 1 1 6 0v1.13\"/>","user-round":"<circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/>","globe":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>","eraser":"<path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\"/><path d=\"m5.082 11.09 8.828 8.828\"/>","calendar-days":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M8 13h.01\"/><path d=\"M12 13h.01\"/><path d=\"M16 13h.01\"/><path d=\"M8 17h.01\"/><path d=\"M12 17h.01\"/><path d=\"M16 17h.01\"/>","save":"<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\"/><path d=\"M7 3v4a1 1 0 0 0 1 1h7\"/>","user-round-pen":"<path d=\"M2 21a8 8 0 0 1 10.821-7.487\"/><path d=\"M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/><circle cx=\"10\" cy=\"8\" r=\"5\"/>","linkedin":"<path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z\"/><rect width=\"4\" height=\"12\" x=\"2\" y=\"9\"/><circle cx=\"4\" cy=\"4\" r=\"2\"/>","trash-2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","list-checks":"<path d=\"M13 5h8\"/><path d=\"M13 12h8\"/><path d=\"M13 19h8\"/><path d=\"m3 17 2 2 4-4\"/><path d=\"m3 7 2 2 4-4\"/>","calendar-check":"<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"m9 15 2 2 4-4\"/>","upload":"<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>","download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","ear":"<path d=\"M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0\"/><path d=\"M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4\"/>","message-circle":"<path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"/>","file-text":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>","phone":"<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>","clipboard-list":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","undo-2":"<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\"/>","newspaper":"<path d=\"M15 18h-5\"/><path d=\"M18 14h-8\"/><path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/><rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>","megaphone":"<path d=\"M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z\"/><path d=\"M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14\"/><path d=\"M8 6v8\"/>","pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","book-text":"<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20\"/><path d=\"M8 11h8\"/><path d=\"M8 7h6\"/>","calendar-plus":"<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>","list-restart":"<path d=\"M21 5H3\"/><path d=\"M7 12H3\"/><path d=\"M7 19H3\"/><path d=\"M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14\"/><path d=\"M11 10v4h4\"/>","video":"<path d=\"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5\" /><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\" />","cpu":"<path d=\"M12 20v2\" /><path d=\"M12 2v2\" /><path d=\"M17 20v2\" /><path d=\"M17 2v2\" /><path d=\"M2 12h2\" /><path d=\"M2 17h2\" /><path d=\"M2 7h2\" /><path d=\"M20 12h2\" /><path d=\"M20 17h2\" /><path d=\"M20 7h2\" /><path d=\"M7 20v2\" /><path d=\"M7 2v2\" /><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\" /><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\" />","coffee":"<path d=\"M10 2v2\" /><path d=\"M14 2v2\" /><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /><path d=\"M6 2v2\" />","mic":"<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />","square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /><path d=\"M9 18h6\" /><path d=\"M10 22h4\" />","trending-up":"<path d=\"M16 7h6v6\"/><path d=\"m22 7-8.5 8.5-5-5L2 17\"/>","trending-down":"<path d=\"M16 17h6v-6\"/><path d=\"m22 17-8.5-8.5-5 5L2 7\"/>","hourglass":"<path d=\"M5 22h14\"/><path d=\"M5 2h14\"/><path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\"/><path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\"/>","plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>","circle":"<circle cx=\"12\" cy=\"12\" r=\"10\"/>","book-open-text":"<path d=\"M12 5v16\"/><path d=\"M16 13h2\"/><path d=\"M16 9h2\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/><path d=\"M6 13h2\"/><path d=\"M6 9h2\"/>","notebook-pen":"<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>"};
 /* LemonByte · nivel A0 · Primeros pasos
  * Cada expresión: [inglés, español, ejemplo en inglés, ejemplo en español].
  * El ejemplo en inglés contiene la expresión tal cual (el ejercicio «Completa la frase» la convierte en hueco). */
@@ -3852,6 +3925,9 @@ const DICT = {
   'Anexo': 'Annex',
   'Tu avance': 'Your progress',
   'Tu plan': 'Your plan',
+  'Mi meta': 'My goal',
+  'Horas que puedo estudiar por semana': 'Hours I can study each week',
+  '<b>Mira si llegas.</b> <em>Mi meta</em> compara las horas que estudias con las que necesitas, estima tu nivel y te dice qué destreza reforzar.': '<b>See if you will make it.</b> <em>My goal</em> compares the hours you study with the hours you need, estimates your level and tells you which skill to work on.',
   'Progreso': 'Progress',
   'Insignias': 'Badges',
   'Prueba de nivel': 'Placement test',
@@ -4241,6 +4317,21 @@ const BACKUP = { format: 'yrd-ecosistema', tool: 'lemonbyte', type: 'progreso', 
 /** Propiedad propia: las claves de un progreso importado («__proto__», «toString»…) no pueden colarse por el prototipo. */
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
+/* Meta: horas de estudio acumuladas, de media, para alcanzar cada nivel. Son las «guided learning hours» que publica
+   Cambridge English (A1 90-100, A2 180-200, B1 350-400, B2 500-600, C1 700-800, C2 1000-1200), por su punto medio.
+   https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours · Es una media, no una regla. */
+const CEFR = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const CEFR_HOURS = { A0: 0, A1: 95, A2: 190, B1: 375, B2: 550, C1: 750, C2: 1100 };
+/** Hora de la escala a la que se termina cada nivel de la app. El A0 es la primera mitad del camino al A1. */
+const LEVEL_END = { A0: 45, A1: 95, A2: 190, B1: 375, B2: 550, C1: 750 };
+const TIME_DAYS = 800, TIME_MAX = 86400;
+/** Las seis destrezas de los exámenes, con su peso en la semana ideal. */
+const SKILLS = { listen: 0.2, read: 0.15, grammar: 0.2, vocab: 0.2, write: 0.1, speak: 0.15 };
+const SKILL_OF = { meaning: 'vocab', reverse: 'vocab', listen: 'listen', listenbuild: 'listen', dictation: 'write', type: 'write', gap: 'grammar', build: 'grammar' };
+const SKILL_MIN = 15;                // respuestas que hacen falta para valorar una destreza
+/** Examen de Cambridge de cada nivel objetivo; `page` es su página oficial de preparación, con modelos gratuitos. */
+const EXAMS = { A2: { name: 'A2 Key', page: 'key', use: false }, B1: { name: 'B1 Preliminary', page: 'preliminary', use: false }, B2: { name: 'B2 First', page: 'first', use: true }, C1: { name: 'C1 Advanced', page: 'advanced', use: true } };
+
 /** Dificultad dentro de cada nivel: el primer tercio es fácil, el segundo medio, el resto difícil; el jefe, insane. */
 const TIERS = {
   facil: { t: 'Fácil', d: 'Para entrar en calor' },
@@ -4326,15 +4417,15 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
   /* ── Fechas (día local, AAAA-MM-DD) ── */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return dayOf(d); };
+  const num = (v, max = 1e9) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
   const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   /* ── Estado ── */
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, reads: {}, work: {}, plan: null, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, reads: {}, work: {}, plan: null, goal: null, time: {}, off: {}, skills: {}, placed: null, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
   /** Acepta lo que venga del almacenamiento o de la cuenta y devuelve un estado válido (lo desconocido se descarta). */
   function sanitize(raw) {
     const s = fresh();
     if (!raw || typeof raw !== 'object') return s;
-    const num = (v, max = 1e9) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
     s.updatedAt = num(raw.updatedAt, 8.64e15);
     s.xp = num(raw.xp);
     if (raw.daily && isDay(raw.daily.day)) s.daily = { day: raw.daily.day, xp: num(raw.daily.xp), labs: num(raw.daily.labs, 1000) };
@@ -4347,6 +4438,10 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     for (const id of KEEP_READS) { const v = raw.reads && raw.reads[id]; if (v && typeof v === 'object') s.reads[id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000), ear: v.ear === true }; }
     for (const [k, v] of Object.entries(raw.work || {})) if (/^q1?\d$/.test(k) && v && typeof v === 'object') s.work[k] = { ok: v.ok === true, n: num(v.n, 100000) };
     s.plan = cleanPlan(raw.plan);
+    s.goal = s.plan && cleanGoal(raw.goal, s.plan.target);
+    for (const [k, max] of [['time', TIME_MAX], ['off', 1440]]) for (const d of Object.keys(raw[k] && typeof raw[k] === 'object' ? raw[k] : {}).filter(isDay).sort().slice(-TIME_DAYS)) { const v = num(raw[k][d], max); if (v) s[k][d] = v; }
+    for (const id of Object.keys(SKILLS)) { const v = raw.skills && raw.skills[id]; if (v && typeof v === 'object') { const total = num(v.total); if (total) s.skills[id] = { ok: Math.min(total, num(v.ok)), total }; } }
+    if (raw.placed && isDay(raw.placed.day)) s.placed = { day: raw.placed.day, reached: num(raw.placed.reached, LEVELS.length) };
     for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
@@ -4359,6 +4454,12 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     const target = ALL.findIndex((L) => L.id === p.target);
     const days = [...new Set(p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
     return target < 0 || !days.length ? null : { target: ALL[target].id, date: p.date, days };
+  }
+
+  /** Desde cuándo cuenta la meta, dónde estabas y cuántas horas por semana te propones. Va siempre con un plan. */
+  function cleanGoal(g, target) {
+    if (!g || typeof g !== 'object' || g.target !== target || !isDay(g.start) || addDays(g.start, 0) !== g.start) return null;
+    return { target, start: g.start, pos0: num(g.pos0, 2000), weekly: Math.min(40, Math.max(1, num(g.weekly) || 5)) };
   }
 
   /* ── Progreso y desbloqueo ── */
@@ -4657,6 +4758,84 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
       `RRULE:FREQ=WEEKLY;BYDAY=${S.plan.days.map((d) => BY[d]).join(',')};UNTIL=${flat(S.plan.date)}`, `SUMMARY:${txt(summary)}`, `DESCRIPTION:${txt(description)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
 
+  /* ── Mi meta: horas de estudio, nivel estimado, ritmo y destrezas. Todo sale de datos medidos, con reglas que se pueden explicar ── */
+  const diffDays = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  const weekOf = (d) => addDays(d, -weekday(d));
+  const addTime = (S, today, secs) => { S.time[today] = Math.min(TIME_MAX, (S.time[today] || 0) + Math.round(secs)); };
+  const logOffline = (S, today, min) => { if (min > 0) S.off[today] = Math.min(1440, (S.off[today] || 0) + Math.round(min)); };
+  function recordSkill(S, id, ok, total = 1) {
+    if (!has(SKILLS, id)) return;
+    const t = S.skills[id] || { ok: 0, total: 0 };
+    S.skills[id] = { ok: t.ok + (ok === true ? 1 : +ok), total: t.total + total };
+  }
+  const dayMinutes = (S, d) => (S.time[d] || 0) / 60 + (S.off[d] || 0);
+  const hoursBetween = (S, from, to) => [...new Set([...Object.keys(S.time), ...Object.keys(S.off)])].filter((d) => d >= from && d <= to).reduce((n, d) => n + dayMinutes(S, d), 0) / 60;
+  const studiedDays = (S, today, n = 28) => Array.from({ length: n }, (_, i) => addDays(today, -i)).filter((d) => dayMinutes(S, d) >= 5).length;
+  /** Las últimas n semanas, de lunes a domingo; la última es la actual. */
+  const weekHours = (S, today, n = 8) => Array.from({ length: n }, (_, i) => { const from = addDays(weekOf(today), (i - n + 1) * 7); return { from, hours: hoursBetween(S, from, addDays(from, 6)), now: i === n - 1 }; });
+  /** Posición en la escala de horas. Los niveles que saltó la prueba cuentan enteros. En los demás, la mitad la dan los labs
+   *  (sin vencer al jefe, como mucho nueve décimas partes de esa mitad) y la otra mitad, las horas estudiadas: cien labs
+   *  cortos no equivalen por sí solos a cientos de horas de inglés. */
+  function scalePos(S) {
+    const base = Math.max(S.unlocked || 0, S.placed ? S.placed.reached : 0);
+    let hours = hoursBetween(S, '0000-00-00', '9999-99-99'), pos = 0, from = 0;
+    LEVELS.forEach((L, li) => {
+      const span = LEVEL_END[L.id] - from; from = LEVEL_END[L.id];
+      if (li < base) { pos += span; return; }
+      const list = contentOf(li), labs = levelDone(S, li) ? 1 : 0.9 * (userCount(S, list) / list.length), used = Math.min(span / 2, hours);
+      hours -= used;
+      pos += (span / 2) * labs + used;
+    });
+    return Math.round(pos * 10) / 10;
+  }
+  function cefrAt(pos) {
+    let i = 0;
+    CEFR.forEach((c, k) => { if (pos >= CEFR_HOURS[c]) i = k; });
+    const next = CEFR[i + 1] || null, a = CEFR_HOURS[CEFR[i]];
+    return { cefr: CEFR[i], next, frac: next ? (pos - a) / (CEFR_HOURS[next] - a) : 1, toNext: next ? CEFR_HOURS[next] - pos : 0 };
+  }
+  /** Guarda el plan. La meta empieza hoy si es nueva o cambia el nivel; cambiar solo la fecha o los días no borra lo andado. */
+  function setPlan(S, today, plan, weekly) {
+    S.plan = plan;
+    if (!plan) { S.goal = null; return; }
+    const same = S.goal && S.goal.target === plan.target;
+    S.goal = { target: plan.target, start: same ? S.goal.start : today, pos0: same ? S.goal.pos0 : scalePos(S), weekly: weekly || (S.goal ? S.goal.weekly : 5) };
+  }
+  /** Informe de la meta. `ratio` es lo que te cuesta cada hora de la escala, suavizado con 30 h «de media» para que no salte. */
+  function goalReport(S, today) {
+    const pos = scalePos(S), cur = cefrAt(pos);
+    const days = studiedDays(S, today);
+    if (!S.plan || !S.goal) return { pos, cur, days, goal: null };
+    const g = { ...S.goal, date: S.plan.date }, target = LEVEL_END[g.target], left = Math.max(0, target - pos);
+    const studied = hoursBetween(S, g.start, today), gained = Math.max(0, pos - g.pos0), measured = studied >= 5;
+    const ratio = measured ? Math.min(3, Math.max(0.5, (studied + 30) / (gained + 30))) : 1;
+    const need = left * ratio, daysLeft = diffDays(today, g.date), required = need / Math.max(1, daysLeft / 7);
+    const since = diffDays(g.start, today) + 1, win = Math.min(28, Math.max(1, since)), enough = since >= 7;
+    const pace = (hoursBetween(S, addDays(today, 1 - win), today) / win) * 7, basis = enough ? pace : g.weekly; // la primera semana se valora tu propósito
+    const weeks = basis > 0 ? need / basis : Infinity, finish = weeks < 520 ? addDays(today, Math.ceil(weeks * 7)) : '';
+    const status = !left ? 'done' : daysLeft < 0 ? 'late' : basis >= required * 1.15 ? 'ahead' : basis >= required * 0.9 ? 'ontrack' : 'behind';
+    return { pos, cur, goal: g, target, left, studied, gained, measured, ratio, need, daysLeft, required, enough, pace, basis, finish, status, extra: Math.max(0, required - basis), days, hard: required > 25 };
+  }
+  function learnMetrics(S) {
+    const skills = Object.keys(SKILLS).map((id) => { const v = S.skills[id] || { ok: 0, total: 0 }; return { id, ...v, pct: v.total ? Math.round((v.ok / v.total) * 100) : null }; });
+    const all = skills.reduce((a, k) => [a[0] + k.ok, a[1] + k.total], [0, 0]), boxes = Object.entries(S.items).filter(([k]) => has(ITEM_BY_KEY, k)).map(([, v]) => v.box);
+    const rated = skills.filter((k) => k.total >= SKILL_MIN);
+    return { skills, accuracy: all[1] >= 20 ? Math.round((all[0] / all[1]) * 100) : null, retention: boxes.length >= 10 ? Math.round((boxes.filter((b) => b >= 3).length / boxes.length) * 100) : null, shaky: boxes.filter((b) => b <= 1).length, seen: boxes.length,
+      strong: rated.filter((k) => k.pct >= 80).sort((a, b) => b.pct - a.pct), weak: rated.filter((k) => k.pct < 70).sort((a, b) => a.pct - b.pct), untested: skills.filter((k) => k.total < SKILL_MIN) };
+  }
+  /** Minutos por destreza para una semana: más para lo flojo, menos para lo dominado. */
+  function weeklySplit(S, hours) {
+    const w = learnMetrics(S).skills.map((k) => [k.id, SKILLS[k.id] * (k.total < SKILL_MIN ? 1 : k.pct < 60 ? 1.6 : k.pct < 70 ? 1.3 : k.pct >= 85 ? 0.8 : 1)]), sum = w.reduce((n, x) => n + x[1], 0);
+    return w.map(([id, x]) => ({ id, min: Math.round(((x / sum) * hours * 60) / 5) * 5 }));
+  }
+  /** Lista de comprobación antes del examen oficial del nivel objetivo (null si ese nivel no tiene). */
+  function examReady(S, today, target) {
+    if (!has(EXAMS, target)) return null;
+    const m = learnMetrics(S), li = LEVELS.findIndex((L) => L.id === target), days = studiedDays(S, today);
+    const checks = [['level', scalePos(S) >= CEFR_HOURS[target]], ['boss', levelDone(S, li)], ['placement', !!S.placed && diffDays(S.placed.day, today) <= 30], ['skills', m.skills.every((k) => k.total >= 30 && k.pct >= 75)], ['days', days >= 16]].map(([id, ok]) => ({ id, ok }));
+    return { ...EXAMS[target], target, li, checks, done: checks.filter((c) => c.ok).length, ready: checks.every((c) => c.ok) };
+  }
+
   /* ── Copia de seguridad ── */
   /** El sobre lleva solo el progreso: el nombre y el rol no salen del navegador ni siquiera aquí. */
   const makeBackup = (S, version, now) => ({ format: BACKUP.format, version: 1, origen: { herramienta: BACKUP.tool, version, generado: now }, tipo: BACKUP.type, proyecto: 'LemonByte', datos: [JSON.parse(JSON.stringify(S))] });
@@ -4667,7 +4846,7 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     try { raw = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { return { ok: false, why: 'json' }; }
     if (!raw || typeof raw !== 'object' || raw.format !== BACKUP.format || !raw.origen || raw.origen.herramienta !== BACKUP.tool || raw.tipo !== BACKUP.type) return { ok: false, why: 'other' };
     const state = sanitize(Array.isArray(raw.datos) ? raw.datos[0] : null);
-    if (!state.xp && !state.plan && !state.unlocked && !['items', 'units', 'annex', 'reads', 'work'].some((k) => Object.keys(state[k]).length)) return { ok: false, why: 'empty' };
+    if (!state.xp && !state.plan && !state.unlocked && !['items', 'units', 'annex', 'reads', 'work', 'time', 'off'].some((k) => Object.keys(state[k]).length)) return { ok: false, why: 'empty' };
     const when = String(raw.origen.generado || '').slice(0, 10);
     return { ok: true, state, when: isDay(when) ? when : '' };
   }
@@ -4686,7 +4865,10 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     for (const [k, v] of Object.entries(o.work)) { const c = s.work[k] || { ok: false, n: 0 }; s.work[k] = { ok: c.ok || v.ok, n: max(c.n, v.n) }; }
     for (const [k, d] of Object.entries(o.badges)) if (!s.badges[k] || d < s.badges[k]) s.badges[k] = d;
     for (const k of Object.keys(s.stats)) s.stats[k] = max(s.stats[k], o.stats[k]);
-    s.plan = s.plan || o.plan;
+    if (!s.plan) { s.plan = o.plan; s.goal = o.goal; }
+    for (const k of ['time', 'off']) for (const [d, v] of Object.entries(o[k])) s[k][d] = max(s[k][d] || 0, v);
+    for (const [k, v] of Object.entries(o.skills)) if (!s.skills[k] || v.total > s.skills[k].total) s.skills[k] = v;
+    if (o.placed && (!s.placed || o.placed.day > s.placed.day)) s.placed = o.placed;
     return sanitize(s);
   }
 
@@ -4706,6 +4888,7 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
     norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary, dayPlan,
+    CEFR, CEFR_HOURS, LEVEL_END, SKILL_OF, SKILL_MIN, EXAMS, diffDays, addTime, logOffline, recordSkill, dayMinutes, weekHours, scalePos, cefrAt, setPlan, goalReport, learnMetrics, weeklySplit, examReady,
     studyPlan, monthView, planIcs, makeBackup, readBackup, mergeProgress };
 }
 
@@ -4922,9 +5105,9 @@ function playTabIcon(el) {
 })();
 
 /* ═══ Navegación ═══ */
-const VIEWS = ['home', 'labs', 'reads', 'reader', 'work', 'plan', 'progress', 'badges', 'annex', 'profile', 'lesson', 'done'];
-const HASH = { home: 'inicio', labs: 'labs', reads: 'lecturas', work: 'trabajo', plan: 'plan', progress: 'progreso', badges: 'insignias', annex: 'anexo', profile: 'perfil' };
-const TITLE = { home: 'Inicio', labs: 'Laboratorios', reads: 'Lecturas', reader: 'Lectura', work: 'Trabajo', plan: 'Tu plan', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', profile: 'Tu perfil', lesson: 'Laboratorio', done: 'Resultado' };
+const VIEWS = ['home', 'labs', 'reads', 'reader', 'work', 'goal', 'plan', 'progress', 'badges', 'annex', 'profile', 'lesson', 'done'];
+const HASH = { home: 'inicio', labs: 'labs', reads: 'lecturas', work: 'trabajo', goal: 'meta', plan: 'plan', progress: 'progreso', badges: 'insignias', annex: 'anexo', profile: 'perfil' };
+const TITLE = { home: 'Inicio', labs: 'Laboratorios', reads: 'Lecturas', reader: 'Lectura', work: 'Trabajo', goal: 'Mi meta', plan: 'Tu plan', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', profile: 'Tu perfil', lesson: 'Laboratorio', done: 'Resultado' };
 let view = 'home', viewLevel = null;
 function show(v, { focus = true } = {}) {
   view = v;
@@ -4968,6 +5151,7 @@ function render(v = view) {
   if (v === 'reads') renderReads();
   if (v === 'work') renderWork();
   if (v === 'plan') renderPlanView();
+  if (v === 'goal') renderGoal();
   if (v === 'profile') renderProfile();
 }
 
@@ -5066,6 +5250,7 @@ function renderPlan() {
   $('pt-bar').dataset.done = p.status === 'done';
   const st = $('pt-status'); st.dataset.s = p.status; st.textContent = { todo: tr('Por hacer', 'To do'), doing: tr('En curso', 'In progress'), done: tr('Hecho', 'Done') }[p.status];
   $('goal-t').textContent = p.xp >= E.DAILY_GOAL ? `${p.xp} XP · ${tr('meta cumplida', 'goal reached')}` : `${p.xp} / ${E.DAILY_GOAL} XP`;
+  $('pt-goal').dataset.go = S.plan ? 'goal' : 'plan'; $('pt-goal').setAttribute('href', S.plan ? '#meta' : '#plan');
   $('pt-goal').innerHTML = `${I('calendar-check')}<span>${esc(planLine())}</span>${I('chevron-right')}`;
   // Lo recién hecho se marca un instante después de pintar, para que se vea el relleno y la marca
   const news = [...$('pt-list').querySelectorAll('.pt-row[data-done="false"]')].filter((b) => planSeen[b.dataset.task]);
@@ -5290,6 +5475,7 @@ function answer(value, btn) {
   const ex = L.queue[L.i];
   const ok = E.isCorrect(ex, value);
   const first = !ex.retried;
+  if (first && L.mode !== 'placement') E.recordSkill(S, E.SKILL_OF[ex.type], ok);
   const t = today();
   $('ex').querySelectorAll('.opt').forEach((b) => { b.disabled = true; if (E.norm(b.dataset.v) === E.norm(ex.correct)) b.classList.add('right'); });
   if (btn && !ok) btn.classList.add('wrong');
@@ -5404,6 +5590,7 @@ function finishPlacement() {
   const t = today();
   const { reached, open } = E.placementLevel(L.results);
   S.unlocked = Math.max(S.unlocked || 0, open);
+  S.placed = { day: t, reached };
   const nb = E.award(S, t, ['placement'], { hour: new Date().getHours() });
   persist();
   $('trophy').className = 'trophy'; $('trophy').innerHTML = I('gauge');
@@ -5456,7 +5643,7 @@ document.querySelectorAll('.dlg-wrap').forEach((w) => {
 const RECENT_KEY = 'lemonbyte-recent', RECENT_MAX = 6;
 const recents = () => { try { const v = JSON.parse(pref.get(RECENT_KEY, '[]')); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch { return []; } };
 const setRecents = (a) => pref.set(RECENT_KEY, JSON.stringify(a.slice(0, RECENT_MAX)));
-const QUICK = { home: ['house', 'Inicio'], labs: ['flask-conical', 'Laboratorios'], reads: ['book-text', 'Lecturas'], work: ['briefcase', 'Trabajo'], plan: ['calendar-check', 'Tu plan'], review: ['refresh-cw', 'Repaso'], progress: ['chart-column', 'Progreso'], badges: ['award', 'Insignias'], placement: ['gauge', 'Prueba de nivel'], annex: ['book-open', 'Anexo'], profile: ['user-round', 'Tu perfil'] };
+const QUICK = { home: ['house', 'Inicio'], labs: ['flask-conical', 'Laboratorios'], reads: ['book-text', 'Lecturas'], work: ['briefcase', 'Trabajo'], goal: ['target', 'Mi meta'], plan: ['calendar-check', 'Tu plan'], review: ['refresh-cw', 'Repaso'], progress: ['chart-column', 'Progreso'], badges: ['award', 'Insignias'], placement: ['gauge', 'Prueba de nivel'], annex: ['book-open', 'Anexo'], profile: ['user-round', 'Tu perfil'] };
 /** Cada resultado es un objeto con su id estable (para los recientes), su baldosa y su destino. */
 function sEntry(id) {
   const [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
@@ -5768,8 +5955,7 @@ if (pref.get('lemonbyte-side', 'o') === 'c') app.classList.add('collapsed');
 $('toggle-side').addEventListener('click', toggleSide);
 
 const themeBtn = $('theme');
-const sysDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sysDark.matches);
+const isDark = () => document.documentElement.dataset.theme === 'dark'; // sin elegir nada, claro
 { const t = pref.get('lemonbyte-theme', ''); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; }
 const themeUI = () => { themeBtn.setAttribute('aria-checked', isDark()); };
 /* El tema cambia con un solo fundido: la clase .theme-anim da a todos los elementos la misma transición de
@@ -5821,7 +6007,6 @@ themeBtn.addEventListener('click', (e) => {
   if (!byKeyboard && !reduce.matches && document.startViewTransition) themeDrop(apply);
   else switchTheme(apply);
 });
-if (sysDark.addEventListener) sysDark.addEventListener('change', () => switchTheme(() => {}));
 
 const ACCENTS = [['azul', 'Azul eléctrico', '#3f7bff'], ['rosa', 'Rosa', '#e3478f'], ['solar', 'Solar', '#e79a12'], ['glaciar', 'Glaciar', '#1fb8cc'], ['orquidea', 'Orquídea', '#8a68ff'], ['verde', 'Verde bosque', '#3d9152'], ['rojo', 'Rojo', '#e04848']];
 // La misma paleta en el lateral (escritorio) y en el menú «Más» (móvil, donde no hay lateral)
@@ -6119,6 +6304,7 @@ $('rd-qs').addEventListener('click', (e) => {
   if (R.ans[i] !== null) return;
   const right = R.x.q[i][1][0], ok = R.opts[i][k] === right;
   R.ans[i] = R.opts[i][k];
+  E.recordSkill(S, R.ear ? 'listen' : 'read', ok);
   if (ok) { Sound.ok(); xpPop(E.XP_OK, b); } else Sound.ko();
   if (finished()) endRead();
   renderQ(i);
@@ -6251,7 +6437,7 @@ function renderPlanSum() {
 }
 $('pl-sum').addEventListener('click', (e) => {
   const s = e.target.closest('[data-suggest]');
-  if (s) { S.plan = { ...S.plan, date: s.dataset.suggest }; planSaved(); return; }
+  if (s) { E.setPlan(S, today(), { ...S.plan, date: s.dataset.suggest }); planSaved(); return; }
   if (e.target.closest('[data-ics]')) {
     const ics = E.planIcs(S, today(), { summary: tr(`LemonByte: inglés ${S.plan.target}`, `LemonByte: ${S.plan.target} English`), description: tr('Tu sesión de inglés. Abre LemonByte y mira «Tu plan» para ver qué labs tocan.', 'Your English session. Open LemonByte and check “Your plan” to see which labs to do.') });
     download('lemonbyte-plan.ics', ics, 'text/calendar');
@@ -6266,6 +6452,7 @@ function fillPlanForm(force) {
   planChips(p.target, p.days);
   $('pl-date').value = p.date;
   $('pl-date').min = today(); $('pl-date').max = E.addDays(today(), 1095);
+  $('pl-hours').value = S.goal ? S.goal.weekly : 5; hoursOut();
   $('pl-clear').disabled = !S.plan;
   $('pl-err').hidden = true;
 }
@@ -6283,11 +6470,11 @@ $('pl-form').addEventListener('submit', (e) => {
   err.hidden = !bad;
   $('pl-date').toggleAttribute('aria-invalid', !!bad && bad[1] === $('pl-date'));
   if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
-  S.plan = p;
+  E.setPlan(S, today(), p, Math.min(40, Math.max(1, Math.round(+$('pl-hours').value) || 5)));
   planSaved();
   toast(`${I('calendar-check')}${tr('Plan guardado', 'Plan saved')}`);
 });
-$('pl-clear').addEventListener('click', () => confirmDo({ title: tr('¿Quitar el plan?', 'Remove the plan?'), text: tr('Se borran el objetivo, la fecha y los días. Tu progreso no cambia.', 'The goal, the date and the days are deleted. Your progress does not change.'), ok: tr('Sí, quitar', 'Yes, remove it'), icon: 'trash-2' }, () => { S.plan = null; planSaved(); $('pl-levels').querySelector('input').focus(); }));
+$('pl-clear').addEventListener('click', () => confirmDo({ title: tr('¿Quitar el plan?', 'Remove the plan?'), text: tr('Se borran el objetivo, la fecha y los días. Tu progreso no cambia.', 'The goal, the date and the days are deleted. Your progress does not change.'), ok: tr('Sí, quitar', 'Yes, remove it'), icon: 'trash-2' }, () => { E.setPlan(S, today(), null); planSaved(); $('pl-levels').querySelector('input').focus(); }));
 
 /* ═══ Copia del progreso ═══ */
 function download(name, text, type) {
@@ -6295,7 +6482,7 @@ function download(name, text, type) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.10.0";
 const backupText = () => JSON.stringify(E.makeBackup(S, APP_VERSION, new Date().toISOString()), null, 1);
 $('cp-save').addEventListener('click', () => { download(`lemonbyte-progreso-${today()}.json`, backupText(), 'application/json'); toast(`${I('download')}${tr('Copia descargada', 'Copy downloaded')}`); });
 $('cp-copy').addEventListener('click', async () => {
@@ -6532,6 +6719,7 @@ $('wk-body').addEventListener('click', async (e) => {
   if ('wshow' in d) { wShown = true; renderWork(); $('wk-body').querySelector('.wk-model button').focus({ preventScroll: true }); return; }
   if (d.wrate) {
     const xp = E.scoreWork(S, wQ, d.wrate === '1'), t = today();
+    E.recordSkill(S, 'speak', d.wrate === '1');
     if (xp) { E.grantXp(S, xp, t); xpPop(xp, b); Sound.ok(); }
     E.touchStreak(S, t);
     const nb = E.award(S, t, [], {});
@@ -6546,6 +6734,143 @@ $('wk-body').addEventListener('click', async (e) => {
     toast(ok ? `${I('copy')}${tr('Correo copiado', 'Email copied')}` : `${I('x')}${tr('El navegador no deja copiar: selecciónalo a mano', 'The browser does not allow copying: select it by hand')}`);
   }
 });
+
+/* ═══ Mi meta (0.10.0) ═══
+   Traída de la versión local del autor: horas de estudio, nivel estimado, ritmo, destrezas y examen oficial. El objetivo y
+   la fecha son los de «Tu plan», para que solo haya una meta. Los cálculos están en engine.js (goalReport y compañía). */
+const SKILL_UI = {
+  listen: ['headphones', 'Comprensión auditiva', 'Listening', 'Haz labs de tipo Oído y lecturas en «Solo escuchar».', 'Do Listening labs and readings in “Listen only”.', 'reads'],
+  read: ['book-open-text', 'Comprensión lectora', 'Reading', 'Haz una lectura cada semana y busca en el texto la prueba de cada respuesta.', 'Do one reading a week and find the evidence for each answer in the text.', 'reads'],
+  grammar: ['blocks', 'Gramática', 'Grammar', 'Lee la chuleta del Anexo y haz labs de tipo Frases.', 'Read the notes in the Annex and do Sentences labs.', 'annex'],
+  vocab: ['book-a', 'Vocabulario', 'Vocabulary', 'Repasa todos los días: cinco minutos diarios rinden más que una hora el domingo.', 'Review every day: five minutes a day beats an hour on Sunday.', 'labs'],
+  write: ['notebook-pen', 'Expresión escrita', 'Writing', 'Haz labs de Escritura y adapta los correos de «Trabajo».', 'Do Writing labs and adapt the emails in “Work”.', 'work'],
+  speak: ['mic', 'Expresión oral', 'Speaking', 'Contesta en voz alta las preguntas de entrevista, grábate y compara.', 'Answer the interview questions out loud, record yourself and compare.', 'work'],
+};
+const skName = (id) => tr(SKILL_UI[id][1], SKILL_UI[id][2]);
+const fmtH = (x) => (Math.round(x * 10) / 10).toLocaleString(locale(), { maximumFractionDigits: 1 });
+const perDay = (h) => Math.round((h * 60) / 7);
+const span = (days) => { const d = Math.abs(days), n = d < 14 ? d : d < 60 ? Math.round(d / 7) : Math.round(d / 30.4); return d < 14 ? tr(`${n} ${n === 1 ? 'día' : 'días'}`, `${n} ${n === 1 ? 'day' : 'days'}`) : d < 60 ? tr(`${n} semanas`, `${n} weeks`) : tr(`${n} meses`, `${n} months`); };
+const GOAL_ST = {
+  done: ['trophy', 'ok', 'Has llegado a tu nivel objetivo', 'You have reached your target level'],
+  ahead: ['trending-up', 'ok', 'Vas por delante', 'You are ahead'],
+  ontrack: ['circle-check', 'ok', 'Vas en tiempo', 'You are on track'],
+  behind: ['trending-down', 'bad', 'Necesitas más horas', 'You need more hours'],
+  late: ['hourglass', 'bad', 'El plazo ha terminado', 'Your deadline has passed'],
+};
+function goalText(r) {
+  const g = r.goal, plan = r.enough ? '' : tr(' (son las que te has propuesto; a partir del séptimo día se mira lo que estudias de verdad)', ' (what you set yourself; from day seven it looks at what you really study)');
+  if (r.status === 'done') return tr('Has superado todos los labs del nivel y le has dedicado las horas. Elige el siguiente objetivo cuando quieras.', 'You have cleared every lab in the level and put in the hours. Choose your next goal whenever you like.');
+  if (r.status === 'late') return tr(`La fecha era el ${shortDay(g.date)} y faltan unas ${Math.ceil(r.need)} horas. Pon una fecha nueva.`, `The date was ${shortDay(g.date)} and about ${Math.ceil(r.need)} hours are left. Set a new date.`);
+  const both = tr(`Necesitas ${fmtH(r.required)} h por semana y estudias ${fmtH(r.basis)} h${plan}.`, `You need ${fmtH(r.required)} h a week and you study ${fmtH(r.basis)} h${plan}.`);
+  if (r.status === 'ahead') return `${both} ${tr(`A este ritmo llegarías hacia el ${shortDay(r.finish)}, ${span(E.diffDays(r.finish, g.date))} antes.`, `At this pace you would get there around ${shortDay(r.finish)}, ${span(E.diffDays(r.finish, g.date))} early.`)}`;
+  if (r.status === 'ontrack') return `${both} ${tr(`Sigue así para llegar el ${shortDay(g.date)}.`, `Keep it up to get there by ${shortDay(g.date)}.`)}`;
+  return `${both} ${tr(`Añade unas ${fmtH(r.extra)} h por semana, unos ${perDay(r.extra)} minutos más al día.`, `Add about ${fmtH(r.extra)} h a week, some ${perDay(r.extra)} more minutes a day.`)}${r.hard ? ` ${tr('Más de 25 horas por semana cuesta mantenerlas: es mejor alargar la fecha.', 'More than 25 hours a week is hard to keep up: a later date is better.')}` : ''}`;
+}
+const goalHead = (t, small) => `<div class="pt-head"><h2>${t}</h2>${small ? `<small>${small}</small>` : ''}</div>`;
+function scaleCard(r) {
+  const max = E.CEFR_HOURS.C2, x = (h) => `${((h / max) * 100).toFixed(2)}%`, c = r.cur, tgt = r.goal && r.goal.target;
+  const where = c.next ? tr(`<b>${c.cefr}</b> · llevas el ${Math.floor(c.frac * 100)} % del camino hacia ${c.next}.`, `<b>${c.cefr}</b> · you are ${Math.floor(c.frac * 100)}% of the way to ${c.next}.`) : `<b>${c.cefr}</b>`;
+  return `<article class="card gl-scale">${goalHead(tr('Tu nivel estimado', 'Your estimated level'), tr(`${Math.round(r.pos)} de ${max} horas de la escala`, `${Math.round(r.pos)} of ${max} hours on the scale`))}<p>${where}</p>
+    <div class="gs" role="img" aria-label="${tr(`Escala de A0 a C2: estás en ${c.cefr}`, `Scale from A0 to C2: you are at ${c.cefr}`)}${tgt ? tr(` y tu objetivo es ${tgt}`, ` and your goal is ${tgt}`) : ''}"><div class="gs-ticks">${E.CEFR.slice(1).map((k) => `<b class="${k === tgt ? 'tg' : ''}" style="left:${x(E.CEFR_HOURS[k])}">${k}</b>`).join('')}</div><div class="gs-track"><i style="width:${x(r.pos)}"></i><span class="gs-me" style="left:${x(r.pos)}"></span></div></div>
+    ${S.placed ? '' : `<p class="note">${I('gauge')}<span>${tr('¿Ya sabías inglés? Haz la prueba de nivel y la estimación empezará desde ahí.', 'Did you already know some English? Take the placement test and the estimate will start from there.')} <button type="button" class="linkish" data-go="placement">${tr('Hacer la prueba', 'Take the test')}</button></span></p>`}</article>`;
+}
+function weekCard(r) {
+  const weeks = E.weekHours(S, today(), 8), req = r.goal ? r.required : 0, top = Math.max(req, 1, ...weeks.map((w) => w.hours)), now = weeks[7].hours, last = weeks[6];
+  const short = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
+  const msg = !r.goal || E.addDays(last.from, 6) < r.goal.start ? '' : last.hours >= req * 0.9 ? tr(`La semana pasada estudiaste ${fmtH(last.hours)} h: cumpliste. `, `Last week you studied ${fmtH(last.hours)} h: you made it. `) : tr(`La semana pasada estudiaste ${fmtH(last.hours)} h de ${fmtH(req)}. `, `Last week you studied ${fmtH(last.hours)} h of ${fmtH(req)}. `);
+  return `<article class="card gl-week">${goalHead(tr('Seguimiento semanal', 'Week by week'), r.goal ? tr(`esta semana: ${fmtH(now)} de ${fmtH(req)} h`, `this week: ${fmtH(now)} of ${fmtH(req)} h`) : '')}
+    <p>${msg}${tr(`Has estudiado ${r.days} de los últimos 28 días.`, `You have studied on ${r.days} of the last 28 days.`)}</p>
+    ${weeks.some((w) => w.hours) ? `<div class="gw" role="img" aria-label="${tr('Horas por semana, de la más antigua a la actual: ', 'Hours a week, oldest to current: ')}${weeks.map((w) => fmtH(w.hours)).join('; ')}">${req ? `<span class="gw-line" style="--y:${(req / top).toFixed(3)}"><em>${tr(`${fmtH(req)} h necesarias`, `${fmtH(req)} h needed`)}</em></span>` : ''}${weeks.map((w) => `<div><span class="gw-c"><i class="${!w.hours ? '' : w.hours >= req * 0.9 ? 'met' : w.now ? 'now' : 'low'}" style="--h:${(w.hours / top).toFixed(3)}" title="${fmtH(w.hours)} h"></i></span><small>${w.now ? tr('Esta', 'Now') : short(w.from)}</small></div>`).join('')}</div>` : ''}
+    <form class="gl-off" id="gl-off"><label for="gl-min">${tr('¿Has estudiado fuera de aquí (clases, libros, series en inglés)? Apúntalo:', 'Have you studied elsewhere (classes, books, series in English)? Write it down:')}</label><div><input class="type-in" id="gl-min" type="number" inputmode="numeric" min="5" max="600" step="5" value="30"><span>${tr('minutos hoy', 'minutes today')}</span><button type="submit" class="btn sm press">${I('plus')}${tr('Añadir', 'Add')}</button></div></form>
+    <p class="gl-small">${S.off[today()] ? tr(`Hoy llevas ${S.off[today()]} minutos apuntados. `, `You have written down ${S.off[today()]} minutes today. `) : ''}${tr('El tiempo en labs, lecturas y «Trabajo» se cuenta solo mientras lo usas.', 'Time in labs, readings and “Work” is counted automatically while you use them.')}</p></article>`;
+}
+function metricsCard(r, m) {
+  const box = ([k, v, d]) => `<div><dt>${k}</dt><dd>${v === null ? '—' : v}</dd><dd class="d">${d}</dd></div>`;
+  return `<article class="card">${goalHead(tr('Cómo aprendes', 'How you learn'))}<dl class="gl-met">${[
+    [tr('Acierto', 'Accuracy'), m.accuracy === null ? null : `${m.accuracy} %`, m.accuracy === null ? tr('aparece con 20 respuestas', 'shows up after 20 answers') : tr('a la primera', 'first time')],
+    [tr('Constancia', 'Consistency'), `${Math.round((r.days / 28) * 100)} %`, tr(`${r.days} de 28 días con estudio`, `${r.days} of 28 days with study`)],
+    [tr('Retención', 'Retention'), m.retention === null ? null : `${m.retention} %`, tr('expresiones en la caja 3 o más', 'expressions in box 3 or higher')],
+    [tr('Por afianzar', 'Still shaky'), m.shaky, tr(`de ${m.seen} expresiones vistas`, `of ${m.seen} expressions seen`)],
+    [tr('Velocidad', 'Speed'), r.measured ? `${Math.round(100 / r.ratio)} %` : null, r.measured ? tr('de la velocidad media', 'of the average speed') : tr('aparece con 5 h de estudio', 'shows up after 5 h of study')],
+    [tr('Horas con la meta', 'Hours on this goal'), fmtH(r.studied || 0), r.goal ? tr(`desde el ${shortDay(r.goal.start)}`, `since ${shortDay(r.goal.start)}`) : tr('sin meta todavía', 'no goal yet')],
+  ].map(box).join('')}</dl></article>`;
+}
+const goLink = (id) => `<button type="button" class="linkish" data-go="${SKILL_UI[id][5]}" aria-label="${tr('Practicar', 'Practise')}: ${skName(id)}">${tr('Practicar', 'Practise')}</button>`;
+const skillBars = (m, li) => `<div class="gk">${m.skills.map((k) => `<div class="gk-r${k.total >= E.SKILL_MIN && k.pct < 70 ? ' weak' : ''}"><span>${skName(k.id)}</span><span class="gk-t"><i style="--v:${((k.pct || 0) / 100).toFixed(2)}"></i></span><b>${k.total ? `${k.pct} % · ${k.total}` : tr('sin datos', 'no data')}</b></div>`).join('')}</div>
+    <div class="gl-sw"><div class="ok"><h3>${I('trending-up')}${tr('Fuertes', 'Strong')}</h3>${m.strong.length ? `<ul>${m.strong.map((k) => `<li><b>${skName(k.id)}</b> · ${k.pct} %</li>`).join('')}</ul>` : `<p>${tr('Todavía ninguna destreza pasa del 80 %.', 'No skill is above 80% yet.')}</p>`}</div>
+      <div class="bad"><h3>${I('trending-down')}${tr('A mejorar', 'To improve')}</h3>${m.weak.length || m.untested.length ? `<ul>${m.weak.map((k) => li(k)).join('')}${m.untested.map((k) => li(k, true)).join('')}</ul>` : `<p>${tr('Ninguna destreza por debajo del 70 %.', 'No skill is below 70%.')}</p>`}</div></div>`;
+function skillsCard(m) {
+  const li = (k, few) => `<li><b>${skName(k.id)}</b> · ${few ? tr(`poca práctica (${k.total} ${k.total === 1 ? 'respuesta' : 'respuestas'})`, `little practice (${k.total} ${k.total === 1 ? 'answer' : 'answers'})`) : `${k.pct} %`}. ${tr(SKILL_UI[k.id][3], SKILL_UI[k.id][4])} ${goLink(k.id)}</li>`;
+  return `<article class="card gl-skills">${goalHead(tr('Puntos fuertes y débiles', 'Strengths and weaknesses'), tr('% de acierto · respuestas', '% right · answers'))}
+    ${m.skills.some((k) => k.total) ? skillBars(m, li) : `<p>${tr('Haz un lab o una lectura y aquí verás en qué vas bien y qué te conviene reforzar.', 'Do a lab or a reading and you will see here what you are good at and what to work on.')}</p>`}</article>`;
+}
+function idealCard(r) {
+  const hrs = Math.max(r.status === 'late' ? 0 : r.required, r.goal.weekly), n = S.plan.days.length;
+  return `<article class="card">${goalHead(tr('Tu semana ideal', 'Your ideal week'), tr(`${fmtH(hrs)} h en ${n} ${n === 1 ? 'día' : 'días'}`, `${fmtH(hrs)} h over ${n} ${n === 1 ? 'day' : 'days'}`))}<p>${tr(`Unos ${Math.round((hrs * 60) / n)} minutos cada día que estudias. Lo más flojo recibe más tiempo.`, `About ${Math.round((hrs * 60) / n)} minutes each study day. Weaker skills get more time.`)}</p>
+    <div class="gl-split">${E.weeklySplit(S, hrs).map((k) => `<button type="button" class="press" data-go="${SKILL_UI[k.id][5]}">${I(SKILL_UI[k.id][0])}<span>${skName(k.id)}</span><b>${k.min} min</b></button>`).join('')}</div></article>`;
+}
+function examCard(r, m) {
+  const x = E.examReady(S, today(), r.goal.target);
+  if (!x) return `<article class="card">${goalHead(tr('Examen oficial', 'Official exam'))}<p>${tr('El primer examen de Cambridge para adultos es el del A2. Cuando tu objetivo sea A2 o más, aquí verás qué te falta para presentarte.', 'The first Cambridge exam for adults is the A2 one. When your goal is A2 or higher, you will see here what you still need.')}</p></article>`;
+  const c = r.cur, txt = {
+    level: [tr(`Tu nivel estimado llega a ${x.target}`, `Your estimated level reaches ${x.target}`), tr(`Ahora: ${c.cefr}`, `Now: ${c.cefr}`), 'labs'],
+    boss: [tr(`Vencer al jefe final del ${x.target}`, `Beat the final boss of ${x.target}`), tr('Es el nivel que prepara este examen', 'This is the level that prepares you for the exam'), 'labs'],
+    placement: [tr('Hacer la prueba de nivel en los últimos 30 días', 'Take the placement test in the last 30 days'), S.placed ? tr(`Última: ${shortDay(S.placed.day)}`, `Last one: ${shortDay(S.placed.day)}`) : tr('Todavía no la has hecho', 'You have not taken it yet'), 'placement'],
+    skills: [tr('Las seis destrezas al 75 % o más', 'All six skills at 75% or more'), tr(`${m.skills.filter((k) => k.total >= 30 && k.pct >= 75).length} de 6, con 30 respuestas en cada una`, `${m.skills.filter((k) => k.total >= 30 && k.pct >= 75).length} of 6, with 30 answers in each`), ''],
+    days: [tr('Estudiar 4 días por semana durante un mes', 'Study 4 days a week for a month'), tr(`${r.days} días en las últimas 4 semanas`, `${r.days} days in the last 4 weeks`), ''],
+  };
+  const parts = x.target === 'A2' ? tr('lectura y escritura, comprensión auditiva y expresión oral', 'reading and writing, listening and speaking') : x.use ? tr('lectura y uso del inglés, escritura, comprensión auditiva y expresión oral', 'reading and use of English, writing, listening and speaking') : tr('lectura, escritura, comprensión auditiva y expresión oral', 'reading, writing, listening and speaking');
+  return `<article class="card gl-exam">${goalHead(`${tr('Examen oficial', 'Official exam')}: ${x.name}`, tr(`${x.done} de ${x.checks.length} listos`, `${x.done} of ${x.checks.length} ready`))}<p>${tr('Partes', 'Papers')}: ${parts}.</p>
+    <ul class="gl-checks">${x.checks.map(({ id, ok }) => `<li class="${ok ? 'ok' : ''}">${I(ok ? 'circle-check' : 'circle')}<div><b>${txt[id][0]}<span class="sr">${ok ? tr(' (listo)', ' (ready)') : tr(' (pendiente)', ' (to do)')}</span></b><small>${txt[id][1]}</small></div>${!ok && txt[id][2] ? `<button type="button" class="btn sm press" data-go="${txt[id][2]}" aria-label="${tr('Ir', 'Go')}: ${txt[id][0]}">${tr('Ir', 'Go')}</button>` : ''}</li>`).join('')}</ul>
+    <div class="gl-how"><h3>${I(x.ready ? 'trophy' : 'compass')}${x.ready ? tr('Estás listo para probar un examen de muestra', 'You are ready to try a sample test') : tr('Cómo llegar al certificado', 'How to get the certificate')}</h3><p>${tr('Completa la lista, haz un examen de muestra oficial con el tiempo real y, si lo apruebas con holgura, reserva en un centro autorizado. Cambridge publica modelos gratuitos.', 'Complete the list, do an official sample test against the clock and, if you pass comfortably, book at an authorised centre. Cambridge publishes free samples.')}</p>
+      <a class="btn sm press" href="https://www.cambridgeenglish.org/exams-and-tests/qualifications/${x.page}/preparation/" target="_blank" rel="noopener noreferrer">${I('external-link')}${tr('Modelos oficiales', 'Official samples')}</a></div></article>`;
+}
+const howCard = () => `<details class="card gl-det"><summary>${I('calculator')}${tr('¿Cómo se calcula?', 'How is this worked out?')}</summary><div>
+  <p>${tr('Cambridge publica cuántas horas de estudio hacen falta, de media y desde cero: A1 unas 95, A2 190, B1 375, B2 550, C1 750 y C2 1100. Cada persona va a su ritmo.', 'Cambridge publishes how many hours of study it takes on average, from scratch: A1 about 95, A2 190, B1 375, B2 550, C1 750 and C2 1100. Everyone has their own pace.')}</p>
+  <p>${tr('<b>Tu posición.</b> En cada nivel, la mitad la dan los labs superados y la otra mitad las horas que estudias, aquí o fuera. Los cien labs de LemonByte solos no equivalen a 750 horas de inglés: por eso conviene apuntar las clases, los libros y las series. La prueba de nivel da por hechos los niveles anteriores.', '<b>Your position.</b> In each level, half comes from the labs you clear and half from the hours you study, here or elsewhere. LemonByte’s hundred labs are not worth 750 hours of English on their own, so it pays to write down classes, books and series. The placement test counts earlier levels as done.')}</p>
+  <p>${tr('<b>Tu velocidad.</b> Con 5 horas de estudio se compara lo que avanzas en la escala con lo que estudias, y las horas que faltan se ajustan.', '<b>Your speed.</b> After 5 hours of study, your progress on the scale is compared with the time you put in, and the hours left are adjusted.')}</p>
+  <p>${tr('<b>El ritmo.</b> La primera semana se valoran las horas que te propones; después, la media de las últimas cuatro semanas. Vas en tiempo si llegas al 90 % de lo necesario.', '<b>Your pace.</b> In the first week it looks at the hours you set yourself; after that, at the average of the last four weeks. You are on track at 90% of what you need.')}</p>
+  <p>${tr(`<b>Las destrezas.</b> Cuenta el primer intento de cada ejercicio, y hacen falta ${E.SKILL_MIN} respuestas para valorar una. En expresión oral te evalúas tú. Es una orientación, no un diagnóstico oficial.`, `<b>Skills.</b> Only your first try at each exercise counts, and it takes ${E.SKILL_MIN} answers to rate one. For speaking, you rate yourself. This is guidance, not an official assessment.`)}</p></div></details>`;
+
+function renderGoal() {
+  // Quien ya tenía un plan de la 0.9.0 empieza a contar la meta el día en que la abre
+  if (S.plan && !S.goal) { E.setPlan(S, today(), S.plan); persist(); }
+  const r = E.goalReport(S, today()), m = E.learnMetrics(S), g = r.goal;
+  $('h-goal').textContent = g ? tr(`${g.target} antes del ${shortDay(g.date)}`, `${g.target} by ${shortDay(g.date)}`) : tr('Ponte una meta de inglés', 'Set yourself an English goal');
+  $('gl-lede').textContent = g ? `${tr(`Empezaste el ${shortDay(g.start)} en ${E.cefrAt(g.pos0).cefr}.`, `You started on ${shortDay(g.start)} at ${E.cefrAt(g.pos0).cefr}.`)} ${r.daysLeft >= 0 ? tr(`${r.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${r.daysLeft} días`}.`, `${r.daysLeft === 1 ? '1 day' : `${r.daysLeft} days`} left.`) : ''}`
+    : tr('Elige a qué nivel quieres llegar y cuándo. LemonByte calcula las horas que necesitas cada semana y te dice si vas bien.', 'Choose the level you want and when. LemonByte works out the hours you need each week and tells you if you are doing well.');
+  const edit = `<button type="button" class="btn ${g ? '' : 'primary '}press" data-gl-edit>${I('target')}${g ? tr('Cambiar la meta', 'Change the goal') : tr('Poner mi meta', 'Set my goal')}</button>`;
+  let head = '';
+  if (g) {
+    const [ic, cls, es, en] = GOAL_ST[r.status], kpi = (k, v, d, z) => `<div class="card kpi${z ? ' zest' : ''}"><span>${k}</span><b>${v}</b><span>${d}</span></div>`;
+    head = `<article class="card gl-hero ${cls}"><span class="gl-ico" aria-hidden="true">${I(ic)}</span><div><h2>${tr(es, en)}</h2><p>${goalText(r)}</p></div>${edit}</article>
+      <div class="kpis">${kpi(tr('Nivel estimado', 'Estimated level'), r.cur.cefr, r.cur.next ? tr(`${Math.floor(r.cur.frac * 100)} % hacia ${r.cur.next}`, `${Math.floor(r.cur.frac * 100)}% towards ${r.cur.next}`) : '', true)}${kpi(tr('Horas que faltan', 'Hours left'), Math.ceil(r.need), tr(`para terminar el ${g.target}`, `to finish ${g.target}`))}${kpi(tr('Necesitas', 'You need'), fmtH(r.status === 'late' ? 0 : r.required), tr('h por semana', 'h a week'))}${kpi(r.enough ? tr('Tu ritmo real', 'Your real pace') : tr('Te has propuesto', 'You set yourself'), fmtH(r.basis), r.enough ? tr(`h por semana (propósito: ${g.weekly})`, `h a week (you set: ${g.weekly})`) : tr('h por semana', 'h a week'))}</div>`;
+  } else head = `<div class="gl-start">${edit}</div>`;
+  $('gl-body').innerHTML = `${head}${scaleCard(r)}<div class="gl-2">${weekCard(r)}${metricsCard(r, m)}</div>${skillsCard(m)}${g ? `<div class="gl-2">${idealCard(r)}${examCard(r, m)}</div>` : ''}${howCard()}`;
+}
+$('gl-body').addEventListener('click', (e) => { if (e.target.closest('[data-gl-edit]')) { go('plan'); $('pl-form').scrollIntoView({ block: 'center' }); $('pl-levels').querySelector('input:checked').focus({ preventScroll: true }); } });
+$('gl-body').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = Math.min(600, Math.round(+$('gl-min').value) || 0);
+  if (v < 1) { $('gl-min').focus(); return; }
+  E.logOffline(S, today(), v); persist(); renderGoal();
+  $('gl-min').focus();
+  toast(`${I('timer')}${tr(`${v} minutos apuntados`, `${v} minutes written down`)}`);
+});
+function hoursOut() { const h = +$('pl-hours').value; $('pl-hours-d').textContent = tr(`${h} h · unos ${perDay(h)} min al día`, `${h} h · about ${perDay(h)} min a day`); }
+$('pl-hours').addEventListener('input', hoursOut);
+
+/* Tiempo de estudio: cada 15 s, si la página está a la vista en un ejercicio, una lectura o «Trabajo» y ha habido actividad
+   en el último minuto y medio (o está sonando o grabando). Una pestaña olvidada no suma. */
+const TICK = 15;
+let lastAct = Date.now();
+for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true });
+function studyTick() {
+  if (document.hidden || !['lesson', 'reader', 'work'].includes(view)) return;
+  if (Date.now() - lastAct > 90000 && !(R && R.playing) && !Mic.on) return;
+  E.addTime(S, today(), TICK); persist();
+}
+setInterval(studyTick, TICK * 1000);
 
 
 /* Gancho solo para las pruebas automáticas (?test): ejercicio en curso y estado. */

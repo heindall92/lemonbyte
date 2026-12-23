@@ -124,6 +124,7 @@ def states_090(page, mobile):
     page.click('[data-wq="0"]'); page.click("[data-wshow]"); yield "trabajo/respuesta"
     for t in ["phrases", "emails", "cv"]:
         page.click(f"[data-wtab={t}]"); yield f"trabajo/{t}"
+    to("goal"); yield "meta/vacía"
     to("plan"); yield "plan/vacío"
     page.click("#pl-form [type=submit]")
     for _ in range(80):
@@ -131,6 +132,10 @@ def states_090(page, mobile):
         page.wait_for_timeout(100)
     yield "plan/guardado"
     page.evaluate("document.querySelectorAll('[name=pl-day]').forEach((i) => { i.checked = false; })"); page.click("#pl-form [type=submit]"); yield "plan/error"
+    page.evaluate("""() => { const L = window.__LEMONBYTE__, E = L.E, S = L.state(), t = E.dayOf(new Date());
+      for (let i = 0; i < 40; i++) S.off[E.addDays(t, -i)] = i < 20 ? 30 : 90;
+      S.skills = { listen: { ok: 12, total: 30 }, read: { ok: 29, total: 30 }, grammar: { ok: 22, total: 30 }, vocab: { ok: 5, total: 6 } }; S.placed = { day: t, reached: 2 }; }""")
+    to("goal"); page.click(".gl-det summary"); yield "meta/con datos"
     to("profile") if mobile else page.click("#profile-btn")
     copy = '{"format":"yrd-ecosistema","origen":{"herramienta":"lemonbyte"},"tipo":"progreso","datos":[{"v":2,"xp":90}]}'
     page.set_input_files("#cp-drop input[type=file]", {"name": "c.json", "mimeType": "application/json", "buffer": b"{"}); page.wait_for_timeout(700); yield "copia/rechazada"
@@ -140,7 +145,7 @@ def states_090(page, mobile):
     page.evaluate("document.getElementById('lang').click()"); yield "en/perfil"
     for g in ["home", "labs"]:
         page.click(f'.bottom [data-go="{g}"]' if mobile else f'.nav [data-go="{g}"]'); yield f"en/{g}"
-    for g in ["reads", "work", "plan"]:
+    for g in ["reads", "work", "goal", "plan"]:
         to(g); yield f"en/{g}"
 
 
@@ -149,9 +154,10 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     for scheme in SCHEMES:
         for w, h in ((1280, 900), (390, 844)):
-            ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, bypass_csp=True)
+            ctx = browser.new_context(viewport={"width": w, "height": h}, bypass_csp=True)
             page = ctx.new_page()
             page.goto(APP)
+            page.evaluate("(t) => localStorage.setItem('lemonbyte-theme', t)", scheme); page.reload()  # la app no sigue al sistema: el tema se elige
             for name in states(page, w < 768):
                 settle(page)
                 page.add_script_tag(content=AXE)

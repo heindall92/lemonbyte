@@ -1,4 +1,5 @@
-"""Pruebas en navegador de las pantallas de la 0.9.0: lecturas, trabajo, plan de estudio, copia del progreso e idioma.
+"""Pruebas en navegador de las pantallas de lecturas, trabajo, plan de estudio, meta, copia del progreso e idioma,
+y el arranque en claro.
 
 Uso:  python3 tests/e2e_pantallas.py
 La voz y el micrófono son de mentira (el contenedor no los tiene): la voz se sustituye por una que «habla» al instante y
@@ -221,6 +222,75 @@ def plan(browser):
     page.close()
 
 
+def meta(browser):
+    print("== Mi meta")
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    watch(page); page.clock.install()
+    page.goto(APP)
+    page.click(".nav [data-go=goal]")
+    check("Ponte una meta" in page.inner_text("#h-goal") and page.locator("#gl-body .kpi").count() == 0, "sin meta: invita a ponerla y no inventa cifras")
+    page.fill("#gl-min", "45"); page.click("#gl-off [type=submit]")
+    check(list(state(page)["off"].values()) == [45] and "45 minutos" in page.inner_text(".gl-week"), "el estudio de fuera se apunta")
+    page.click("[data-gl-edit]")
+    check(page.locator("#v-plan").is_visible() and page.evaluate("document.activeElement.name") == "pl-level", "«Poner mi meta» lleva al formulario, con el foco dentro")
+    page.click('#pl-levels .chip:has([value="B1"])')
+    page.fill("#pl-date", page.evaluate("window.__LEMONBYTE__.E.addDays(window.__LEMONBYTE__.E.dayOf(new Date()), 140)"))
+    page.fill("#pl-hours", "8")
+    check(page.inner_text("#pl-hours-d").startswith("8 h"), "las horas por semana se ven al moverlas")
+    page.click("#pl-form [type=submit]")
+    check(state(page)["goal"]["weekly"] == 8 and state(page)["goal"]["target"] == "B1", "la meta usa el mismo objetivo que el plan")
+    page.click(".nav [data-go=home]"); page.click("#pt-goal")
+    check(page.locator("#v-goal").is_visible() and page.inner_text("#h-goal").startswith("B1 antes del"), "desde Inicio, el objetivo lleva a «Mi meta»")
+    check("Necesitas más horas" in page.inner_text(".gl-hero") and page.locator("#gl-body .kpi").count() == 4, "8 h por semana no bastan para 374 h en 20 semanas, y lo dice")
+    link = page.locator(".gl-exam a")
+    check("B1 Preliminary" in page.inner_text(".gl-exam") and page.locator(".gl-checks li").count() == 5 and link.get_attribute("href").startswith("https://www.cambridgeenglish.org/") and "noopener" in link.get_attribute("rel"), "examen oficial con su lista y los modelos de Cambridge")
+    page.click(".gl-det summary")
+    check("750 horas" in page.inner_text(".gl-det"), "explica cómo se calcula")
+    page.click('.nav [data-go="labs"]'); page.clock.run_for(60000)
+    check(state(page)["time"] == {}, "mirar el mapa de labs no cuenta como estudio")
+    page.click('.lab[data-unit="a0-1"]')
+    kind = page.evaluate("window.__LEMONBYTE__.current().type")
+    page.clock.run_for(60000)
+    check(sum(state(page)["time"].values()) == 60, f"un minuto dentro de un lab cuenta como un minuto {state(page)['time']}")
+    page.clock.run_for(600000)
+    seen = sum(state(page)["time"].values())
+    check(seen <= 105, f"si te levantas de la mesa, deja de contar ({seen} s)")
+    page.evaluate("""() => { const L = window.__LEMONBYTE__, x = L.current(); const b = [...document.querySelectorAll('#ex .opt, #stage .opt, .opt')].filter((o) => o.checkVisibility()); if (b.length) b[0].click(); }""")
+    sk = state(page)["skills"]
+    check(sum(v["total"] for v in sk.values()) == 1, f"la primera respuesta suma en su destreza ({kind}: {sk})")
+    page.evaluate("localStorage.setItem('lemonbyte-progress-v1', JSON.stringify({ v: 2, plan: { target: 'A2', date: '2031-05-01', days: [0, 2] } }))")
+    page.goto(APP + "#meta"); page.reload()
+    check(state(page)["goal"]["target"] == "A2" and page.locator(".gl-hero").is_visible(), "un plan guardado con la 0.9.0 se convierte en meta al abrirla")
+    page.click("#lang")
+    check("by" in page.inner_text("#h-goal") and "Your ideal week" in page.inner_text("#gl-body"), "«Mi meta» también en inglés")
+    page.set_viewport_size({"width": 320, "height": 700})
+    check(overflow(page) == 0, "a 320 px no desborda")
+    page.close()
+
+
+def arranque(browser):
+    print("== Arranque en claro y ventana de ayuda")
+    ctx = browser.new_context(color_scheme="dark", viewport={"width": 1280, "height": 900})
+    page = watch(ctx.new_page())
+    lum = lambda sel: page.evaluate("(s) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = getComputedStyle(document.querySelector(s)).backgroundColor; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data[0]; }", sel)
+    page.goto(APP + "&welcome"); page.wait_for_selector("#welcome-dlg:not([hidden])")
+    check(lum("body") > 200 and lum("#welcome-dlg .dlg") > 200 and lum("#wl-name") > 200, "con el sistema en oscuro, la app y la bienvenida que pide el nombre salen en claro")
+    check(page.get_attribute("#theme", "aria-checked") == "false" and page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light", "el interruptor y los controles del navegador también están en claro")
+    page.keyboard.press("Escape")
+    page.focus("#theme"); page.keyboard.press("Enter"); page.goto(APP)
+    check(lum("body") < 60, "quien elige oscuro lo conserva al volver")
+    for w, h in ((1280, 900), (1280, 420), (390, 700)):
+        page.set_viewport_size({"width": w, "height": h}); page.click("#open-help")
+        for t in ("guia", "metodo", "acerca"):
+            page.click(f"#ht-{t}")
+            page.evaluate("document.querySelector('.help-body').scrollTop = 9999")
+            page.wait_for_timeout(60)
+            cut = page.evaluate("(() => { const l = document.getElementById('help-tabs').getBoundingClientRect(), d = document.querySelector('.dlg.help'), h = document.querySelector('.help-head').getBoundingClientRect(); return [[...document.querySelectorAll('#help-tabs button')].every((b) => { const r = b.getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom + 1; }), d.scrollHeight <= d.clientHeight + 1, h.bottom <= l.top + 1]; })()")
+            check(all(cut), f"ayuda a {w}×{h}, {t}: las pestañas no se cortan al desplazarse {'' if all(cut) else cut}")
+        page.keyboard.press("Escape")
+    ctx.close()
+
+
 def copia(browser):
     print("== Copia del progreso")
     page = watch(browser.new_page(viewport={"width": 1280, "height": 900}))
@@ -335,7 +405,7 @@ def movil(browser):
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
-    for part in (lecturas, trabajo, plan, copia, idioma, movil):
+    for part in (lecturas, trabajo, plan, meta, arranque, copia, idioma, movil):
         if len(sys.argv) > 1 and part.__name__ not in sys.argv[1:]:
             continue
         try:

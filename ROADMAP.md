@@ -49,12 +49,17 @@
 - [x] Exportar e importar el progreso en JSON (formato `yrd-ecosistema`).
 - [x] Grabarse en las preguntas de entrevista y en las frases de trabajo.
 
-## 0.10.0 · Hablar
+## 0.10.0 · Mi meta ✔
+- [x] Horas reales de estudio, nivel estimado de A0 a C2, ritmo necesario y ritmo real.
+- [x] Puntos fuertes y débiles por destreza, semana ideal y lista para el examen oficial.
+- [x] La aplicación empieza siempre en claro.
+
+## 0.11.0 · Hablar
 - [ ] Jefes finales con un caso narrado: una llamada con el cliente o una reunión con el comité.
 - [ ] Modo «shadowing»: escuchar, repetir en voz alta y autoevaluarse.
 - [ ] Simulacro de entrevista de pentester con preguntas y respuestas modelo.
 
-## 0.11.0 · Ecosistema
+## 0.12.0 · Ecosistema
 - [ ] Laboratorios de vocabulario enlazados desde las demás herramientas (por ejemplo, el glosario de Rosetta).
 
 Cada versión sale en su propia rama `version/X.Y.Z` con una PR hacia `main`, con las pruebas y axe en verde.

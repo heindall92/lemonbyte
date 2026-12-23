@@ -49,6 +49,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
 | **Lecturas** | 12 por itinerario, dos por nivel: correos, conversaciones, artículos, un informe, una política. Cuatro preguntas cada una, y la respuesta marcada en el texto. También **solo de oído**, con el texto tapado. |
 | **Inglés para el trabajo** | 20 preguntas de entrevista con respuesta modelo, 50 frases de reuniones, llamadas y soporte, 6 correos y el vocabulario del currículum. Puedes grabarte y compararte: el audio no sale de la página. |
+| **Mi meta** | Con el objetivo de tu plan, compara las horas que estudias con las que necesitas según las medias que publica Cambridge, estima tu nivel de A0 a C2 y te dice si llegas. Mide tus destrezas, propone una semana ideal y trae la lista para presentarte al examen oficial (A2 Key a C1 Advanced). |
 | **Tu plan** | Nivel, fecha y días de estudio: LemonByte reparte los labs, enseña cada día en un calendario y te avisa si el ritmo no es realista. Se exporta como `.ics`. |
 | **Copia del progreso** | Descárgala en JSON y recupérala en otro navegador: combinar, sustituir o deshacer. |
 | **Español o inglés** | Toda la interfaz, con un interruptor. |
@@ -86,6 +87,12 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/plan-dark.png">
     <img src="docs/img/plan-light.png" alt="Tu plan: calendario del mes con lo practicado y lo previsto, objetivo y días de estudio" width="49%">
+  </picture>
+</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/meta-dark.png">
+    <img src="docs/img/meta-light.png" alt="Mi meta: si llegas a tiempo, nivel estimado, horas que faltan, escala de A0 a C2 y seguimiento semanal" width="98%">
   </picture>
 </p>
 <p align="center">
@@ -139,9 +146,9 @@ python3 docs/capturas.py   # regenera las capturas del README
 | Anexo (gramática, vocabulario y práctica) | `app/src/content/anexo.js` |
 | Lecturas e inglés para el trabajo | `app/src/content/lecturas.js`, `trabajo.js` |
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
-| Interfaz | `app/src/ui.js`, `pantallas.js` (lecturas, trabajo, plan, copia), `i18n.js` (inglés), `app/src/body.html`, `app/src/styles.css` |
+| Interfaz | `app/src/ui.js`, `pantallas.js` (lecturas, trabajo, plan, copia), `meta.js` (Mi meta), `i18n.js` (inglés), `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (67), `tests/e2e_app.py` (186 comprobaciones), `tests/e2e_pantallas.py` (93), `tests/a11y_app.py` (unos 210 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (79), `tests/e2e_app.py` (186 comprobaciones), `tests/e2e_pantallas.py` (121), `tests/a11y_app.py` (unos 225 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 

@@ -46,14 +46,19 @@ def nuevas(page, scheme):
     page.click(".nav [data-go=work]"); page.click('[data-wq="6"]'); page.click("[data-wshow]"); snap("trabajo")
     page.click(".nav [data-go=plan]"); page.click('#pl-levels .chip:has([value="A1"])'); page.click("#pl-form [type=submit]")
     page.wait_for_timeout(4500); snap("plan")  # sin el aviso de guardado
+    page.evaluate("""() => { const L = window.__LEMONBYTE__, E = L.E, S = L.state(), t = E.dayOf(new Date()); // datos de muestra
+      for (let i = 1; i < 56; i++) if (i % 4) S.off[E.addDays(t, -i)] = 25 + (i * 37) % 50;
+      S.goal.start = E.addDays(t, -49); S.goal.weekly = 5;
+      S.skills = { listen: { ok: 58, total: 92 }, read: { ok: 24, total: 28 }, grammar: { ok: 70, total: 128 }, vocab: { ok: 190, total: 214 }, write: { ok: 44, total: 60 }, speak: { ok: 3, total: 5 } }; }""")
+    page.click(".nav [data-go=goal]"); page.evaluate("scrollTo(0, 0)"); snap("meta")
     page.click("#lang"); page.click(".nav [data-go=home]"); snap("ingles")
 
 
 with sync_playwright() as p:
     b = p.chromium.launch()
     for scheme in ("light", "dark"):
-        page = b.new_page(viewport={"width": 1440, "height": 900}, color_scheme=scheme, reduced_motion="reduce")
-        page.goto(APP)
+        page = b.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+        page.goto(APP); page.evaluate("(t) => localStorage.setItem('lemonbyte-theme', t)", scheme); page.reload()
         page.click(".nav [data-go=labs]")
         for i, u in enumerate(["a0-1", "a0-2", "a0-3", "a0-4", "a0-5", "a0-6"]):
             play(page, u, wrong_first=1 if i % 3 == 2 else 0)
@@ -74,8 +79,8 @@ with sync_playwright() as p:
             page.click("#cf-ok")
         nuevas(page, scheme)
         page.close()
-    m = b.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", reduced_motion="reduce")
-    m.goto(APP); m.click(".bottom [data-go=labs]"); calm(m); m.screenshot(path=str(IMG / "movil-labs.png"))
+    m = b.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    m.goto(APP); m.evaluate("localStorage.setItem('lemonbyte-theme', 'dark')"); m.reload(); m.click(".bottom [data-go=labs]"); calm(m); m.screenshot(path=str(IMG / "movil-labs.png"))
     m.click('.lab[data-unit="a0-1"]')
     while m.evaluate("window.__LEMONBYTE__.current().type") != "build":
         solve(m); m.click("#s-next")

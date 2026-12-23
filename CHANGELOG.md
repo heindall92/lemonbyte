@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.10.0 · 2026-12-23 · Mi meta, y siempre en claro al empezar
+
+- **Mi meta**: responde a la pregunta de si vas a llegar. Con el nivel y la fecha de «Tu plan» calcula las horas que faltan, las que necesitas por semana y las que estudias de verdad, y te dice cuánto añadir. Trae la escala de A0 a C2, el seguimiento de ocho semanas, cómo aprendes, puntos fuertes y débiles por destreza, una semana ideal y la lista para el examen oficial (A2 Key, B1 Preliminary, B2 First o C1 Advanced), con enlace a los modelos gratuitos de Cambridge.
+- **Horas reales**: el tiempo en labs, lecturas y «Trabajo» se cuenta solo mientras lo usas; una pestaña olvidada no suma. Lo que estudias fuera se apunta a mano.
+- **Estimación prudente**: en cada nivel, la mitad la dan los labs y la otra mitad las horas. Cien labs cortos no equivalen a las 750 horas que Cambridge calcula para un C1. El apartado «¿Cómo se calcula?» lo explica entero.
+- **Siempre en claro al empezar**, aunque el sistema esté en oscuro, también en la bienvenida que pide el nombre. Si eliges oscuro, se recuerda.
+- **Arreglado**: en la ventana de ayuda, las pestañas de arriba salían cortadas cuando el contenido era largo.
+- La copia del progreso incluye la meta, las horas y las destrezas. Al combinar dos copias, las horas de un mismo día no se suman dos veces.
+- **Pruebas**: 79 del motor (12 nuevas), 186 comprobaciones de la app, 121 de las pantallas (28 nuevas, entre ellas el arranque en claro con el sistema en oscuro y las pestañas de la ayuda) y axe en 226 estados sin infracciones.
+
 ## 0.9.0 · 2026-12-23 · Leer, hablar y planificar, en español o en inglés
 
 - **Lecturas**: 18 textos y conversaciones propios (12 por itinerario, dos por nivel, de A0 a C1), con cuatro preguntas cada uno. Al contestar, la prueba de cada respuesta se marca en el texto. Se pueden hacer **solo escuchando**: el texto se tapa hasta el final. En las conversaciones habla una voz distinta por persona si el dispositivo tiene varias.
