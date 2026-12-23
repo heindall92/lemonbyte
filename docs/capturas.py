@@ -17,7 +17,7 @@ def solve(page, right=True):
     ex = page.evaluate("(() => { const e = window.__LEMONBYTE__.current(); return { type: e.type, correct: e.correct }; })()")
     if ex["type"] in ("meaning", "reverse", "listen", "gap"):
         page.evaluate("([c, r]) => [...document.querySelectorAll('#ex .opt')].find(b => (b.dataset.v.toLowerCase() === c.toLowerCase()) === r).click()", [ex["correct"], right])
-    elif ex["type"] == "type":
+    elif ex["type"] in ("type", "dictation"):
         page.fill("#typein", ex["correct"]); page.click("#check")
     else:
         for w in ex["correct"].split(" "):
@@ -34,6 +34,19 @@ def play(page, unit, wrong_first=0):
 
 def calm(page):
     page.wait_for_timeout(600)
+
+
+def nuevas(page, scheme):
+    """Lecturas, trabajo, plan e interfaz en inglés."""
+    snap = lambda n: (calm(page), page.screenshot(path=str(IMG / f"{n}-{scheme}.png")))
+    page.click(".nav [data-go=reads]"); page.click('[data-read="r-a0-2"]')
+    page.evaluate("""() => { for (let i = 0; i < 4; i++) { const right = window.__LEMONBYTE__.reading().x.q[i][1][0];
+      [...document.querySelectorAll(`#rd-q${i} .opt`)].find((b) => b.querySelector('[lang=en]').textContent === right).click(); } scrollTo(0, 0); }""")
+    snap("lectura")
+    page.click(".nav [data-go=work]"); page.click('[data-wq="6"]'); page.click("[data-wshow]"); snap("trabajo")
+    page.click(".nav [data-go=plan]"); page.click('#pl-levels .chip:has([value="A1"])'); page.click("#pl-form [type=submit]")
+    page.wait_for_timeout(4500); snap("plan")  # sin el aviso de guardado
+    page.click("#lang"); page.click(".nav [data-go=home]"); snap("ingles")
 
 
 with sync_playwright() as p:
@@ -56,6 +69,10 @@ with sync_playwright() as p:
         while page.evaluate("window.__LEMONBYTE__.current().type") != "gap":
             solve(page); page.click("#s-next")
         solve(page); calm(page); page.screenshot(path=str(IMG / f"respuesta-{scheme}.png"))
+        page.click("#quit")
+        if page.locator("#cf-ok").is_visible():
+            page.click("#cf-ok")
+        nuevas(page, scheme)
         page.close()
     m = b.new_page(viewport={"width": 390, "height": 844}, color_scheme="dark", reduced_motion="reduce")
     m.goto(APP); m.click(".bottom [data-go=labs]"); calm(m); m.screenshot(path=str(IMG / "movil-labs.png"))

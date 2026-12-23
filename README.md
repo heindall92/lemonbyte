@@ -47,6 +47,11 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 | **Sonido** | Efectos de acierto, fallo, flag y root, sintetizados al momento con Web Audio (sin ficheros). Se apagan con un botón. |
 | **Voz** | Cada palabra y frase se escucha, también despacio, con las voces en inglés del dispositivo. |
 | **Búsqueda Ctrl K** | Encuentra labs y expresiones en inglés o en español, sin importar las tildes. |
+| **Lecturas** | 12 por itinerario, dos por nivel: correos, conversaciones, artículos, un informe, una política. Cuatro preguntas cada una, y la respuesta marcada en el texto. También **solo de oído**, con el texto tapado. |
+| **Inglés para el trabajo** | 20 preguntas de entrevista con respuesta modelo, 50 frases de reuniones, llamadas y soporte, 6 correos y el vocabulario del currículum. Puedes grabarte y compararte: el audio no sale de la página. |
+| **Tu plan** | Nivel, fecha y días de estudio: LemonByte reparte los labs, enseña cada día en un calendario y te avisa si el ritmo no es realista. Se exporta como `.ics`. |
+| **Copia del progreso** | Descárgala en JSON y recupérala en otro navegador: combinar, sustituir o deshacer. |
+| **Español o inglés** | Toda la interfaz, con un interruptor. |
 | **Anexo** | Inglés general en nueve unidades (tecnología, el tiempo, comida, cine, deporte, delitos, familia, viajes y estudios) y los 110 verbos irregulares más útiles en cinco unidades más, agrupados por cómo cambian sus tres formas: chuleta de gramática en español, vocabulario con voz, frases útiles y un lab de práctica por unidad. Contenido propio. |
 | **Tu perfil** | Página con tu avatar, tu nivel, tus cifras, quince semanas de actividad y tus últimas insignias. Desde ahí cambias el nombre y el rol o vacías el perfil sin tocar el progreso. |
 | **Para cualquiera** | Una bienvenida pide tu nombre y tu rol (estudiante, trabajo en IT, busco trabajo, por mi cuenta), te recomienda por dónde empezar y los ejercicios usan tu nombre. Se guarda solo en tu navegador. |
@@ -73,6 +78,27 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
   </picture>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/lectura-dark.png">
+    <img src="docs/img/lectura-light.png" alt="Lectura «Two coffees, please» terminada, con las respuestas marcadas en el texto" width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/plan-dark.png">
+    <img src="docs/img/plan-light.png" alt="Tu plan: calendario del mes con lo practicado y lo previsto, objetivo y días de estudio" width="49%">
+  </picture>
+</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/trabajo-dark.png">
+    <img src="docs/img/trabajo-light.png" alt="Pregunta de entrevista con consejo, grabadora y respuesta modelo" width="49%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/ingles-dark.png">
+    <img src="docs/img/ingles-light.png" alt="La misma aplicación con la interfaz en inglés" width="49%">
+  </picture>
+</p>
+
 ## Cómo usarlo
 
 - **En el navegador:** abre [la app](https://heindall92.github.io/lemonbyte/). El progreso se guarda en tu navegador.
@@ -81,7 +107,7 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 
 | Atajo | Acción |
 |---|---|
-| `Ctrl K` / `⌘K` | Buscar labs y expresiones |
+| `Ctrl K` / `⌘K` | Buscar labs, lecturas y expresiones |
 | `1`–`4` | Elegir una opción |
 | `Enter` | Comprobar o continuar |
 | `Esc` | Cerrar diálogos o salir del lab |
@@ -91,10 +117,11 @@ Las apps de idiomas enseñan a pedir un café. LemonByte empieza por ahí, pero 
 
 ## Privacidad y seguridad
 
-- **Cero peticiones de red.** Fuentes (Mona Sans y JetBrains Mono, de Fontsource), iconos (Lucide) y logo van dentro del HTML. El audio usa la síntesis de voz y Web Audio del sistema.
+- **Cero peticiones de red.** Fuentes (Mona Sans y JetBrains Mono, de Fontsource), iconos (Lucide) y logo van dentro del HTML. El audio usa la síntesis de voz y Web Audio del sistema; se elige primero una voz instalada en el dispositivo, porque algunos navegadores ofrecen otras que sintetizan en sus servidores.
+- **Micrófono, solo si te grabas:** el audio se queda en la memoria de la página y se borra al salir de «Trabajo».
 - **CSP por hashes** generada en el build: solo se ejecuta el código de `app/build.js`; `connect-src 'none'`. Lo único que se carga aparte son los vídeos de la intro, del mismo sitio (`media-src 'self'`) y solo la primera vez.
 - **Tu perfil, solo tuyo:** el nombre y el rol se guardan aparte del progreso, solo en tu navegador; nunca se sincronizan ni salen a la red.
-- **Progreso saneado al cargar:** un almacenamiento manipulado o corrupto se descarta campo a campo sin romper la app ni contaminar prototipos.
+- **Progreso saneado al cargar o importar:** un almacenamiento manipulado o corrupto se descarta campo a campo sin romper la app ni contaminar prototipos.
 
 Detalle en [SECURITY.md](SECURITY.md).
 
@@ -110,10 +137,11 @@ python3 docs/capturas.py   # regenera las capturas del README
 |---|---|
 | Contenido (un fichero por nivel) | `app/src/content/a0.js` … `c1.js` |
 | Anexo (gramática, vocabulario y práctica) | `app/src/content/anexo.js` |
+| Lecturas e inglés para el trabajo | `app/src/content/lecturas.js`, `trabajo.js` |
 | Motor (lógica pura, sin DOM) | `app/src/engine.js` |
-| Interfaz | `app/src/ui.js`, `app/src/body.html`, `app/src/styles.css` |
+| Interfaz | `app/src/ui.js`, `pantallas.js` (lecturas, trabajo, plan, copia), `i18n.js` (inglés), `app/src/body.html`, `app/src/styles.css` |
 | Intro (WebM VP9 y MP4 H.264, horizontal y vertical) | `app/media/` |
-| Pruebas | `tests/engine.test.js` (47), `tests/e2e_app.py` (183 comprobaciones), `tests/a11y_app.py` (unos 134 estados, según los ejercicios que salgan) |
+| Pruebas | `tests/engine.test.js` (67), `tests/e2e_app.py` (186 comprobaciones), `tests/e2e_pantallas.py` (93), `tests/a11y_app.py` (unos 210 estados, según los ejercicios que salgan) |
 
 Las pruebas del contenido (también las del Anexo) comprueban que cada frase de ejemplo contiene su expresión, que no hay expresiones repetidas dentro de un nivel (ni en inglés ni en español) y que cada uno de los ejercicios posibles de las 752 expresiones tiene una sola respuesta correcta.
 
@@ -123,4 +151,4 @@ LemonByte es la herramienta de formación del ecosistema de [Yoandy Ramírez Del
 
 ## Licencia
 
-GPLv2. Fuentes Mona Sans y JetBrains Mono bajo SIL Open Font License 1.1 (`app/vendor/`). Iconos Lucide bajo ISC. El interruptor de tema, el buscador, el plan de hoy (task card) y las pestañas líquidas de la ayuda se adaptan de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur), reescritos sin React. Proyecto independiente: no está afiliado al Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box.
+GPLv2. Fuentes Mona Sans y JetBrains Mono bajo SIL Open Font License 1.1 (`app/vendor/`). Iconos Lucide bajo ISC. El interruptor de tema, el buscador, el plan de hoy (task card), el calendario del plan, la zona para soltar la copia y las pestañas líquidas de la ayuda se adaptan de [Pin UI](https://github.com/shadcn-labs/Pin-UI) (MIT, © Rachit Thakur), reescritos sin React. Proyecto independiente: no está afiliado al Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box.

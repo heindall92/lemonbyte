@@ -581,3 +581,219 @@ test('itinerarios: cambiar de rol no borra el progreso del otro itinerario', () 
   assert.deepEqual(E.sanitize(G).units['b1-1'], { user: true, root: true, best: 100 }, 'y al volver a IT está intacto');
   assert.equal(EG.sanitize({ units: { 'zz-1': { user: true } } }).units['zz-1'], undefined, 'lo desconocido se sigue descartando');
 });
+
+/* ── Lecturas ── */
+const READS = require('../app/src/content/lecturas.js');
+const WORK = require('../app/src/content/trabajo.js');
+const { forReads } = require('../app/src/engine.js');
+const ER = build(forTrack(LEVELS, 'it'), ANNEX, LEVELS, forReads(READS, 'it'), READS);
+const noHtml = (s, where) => assert.doesNotMatch(s, /[<>]/, where);
+
+test('lecturas: 18 en total y 12 por itinerario, dos en cada nivel', () => {
+  assert.equal(READS.length, 18);
+  assert.equal(new Set(READS.map((x) => x.id)).size, 18);
+  for (const tr of ['it', 'general']) {
+    const list = forReads(READS, tr);
+    assert.deepEqual(LEVELS.map((L) => list.filter((x) => x.level === L.id).length), [2, 2, 2, 2, 2, 2], tr);
+  }
+  assert.ok(READS.filter((x) => ['A0', 'A1', 'A2'].includes(x.level)).every((x) => !x.track));
+});
+
+test('lecturas: la prueba de cada respuesta y el vocabulario están literalmente en el texto', () => {
+  for (const x of READS) {
+    const paras = x.p.map(([, t]) => t), all = paras.join('\n');
+    noHtml(JSON.stringify(x), x.id);
+    assert.equal(x.q.length, 4, x.id);
+    for (const [q, opts, ev] of x.q) {
+      assert.ok(q.endsWith('?'), `${x.id}: ${q}`);
+      assert.equal(new Set(opts.map((o) => o.toLowerCase())).size, 3, `${x.id}: ${q}`);
+      assert.ok(paras.some((t) => t.includes(ev)), `${x.id}: «${ev}» no está dentro de un párrafo`);
+    }
+    for (const [en, es] of x.gloss) assert.ok(all.toLowerCase().includes(en.toLowerCase()) && es, `${x.id}: ${en}`);
+  }
+});
+
+test('lecturas: la respuesta correcta no se adivina por ser siempre la más larga', () => {
+  const qs = READS.flatMap((x) => x.q), longest = qs.filter(([, [r, a, b]]) => r.length > a.length && r.length > b.length).length;
+  assert.ok(longest / qs.length < 0.5, `${longest} de ${qs.length}`);
+});
+
+test('lecturas: los textos crecen con el nivel', () => {
+  const words = (id) => { const l = READS.filter((x) => x.level === id); return l.reduce((n, x) => n + x.p.reduce((m, [, t]) => m + t.split(' ').length, 0), 0) / l.length; };
+  const w = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'].map(words);
+  for (let i = 1; i < w.length; i++) assert.ok(w[i] > w[i - 1], w.map(Math.round).join(' < '));
+});
+
+test('lecturas: guarda lo mejor, «de oído» exige la user flag y la bonificación llega una sola vez', () => {
+  const S = ER.fresh();
+  assert.deepEqual(ER.scoreRead(S, 'r-a0-1', 50, true), { record: true, bonus: 0 });
+  assert.equal(ER.readState(S, 'r-a0-1').ear, false);
+  assert.equal(ER.scoreRead(S, 'r-a0-1', 100, false).bonus, ER.XP_ROOT);
+  assert.equal(ER.scoreRead(S, 'r-a0-1', 100, true).bonus, 0);
+  assert.equal(ER.scoreRead(S, 'r-a0-1', 25, false).record, false);
+  assert.deepEqual(ER.readState(S, 'r-a0-1'), { best: 100, runs: 4, ear: true });
+  const other = READS.find((x) => x.track === 'general').id;
+  S.reads[other] = { best: 75, runs: 1, ear: false };
+  assert.deepEqual(ER.sanitize(S).reads[other], { best: 75, runs: 1, ear: false }, 'cambiar de rol no borra las del otro itinerario');
+});
+
+/* ── Inglés para el trabajo ── */
+test('trabajo: 20 preguntas, 50 frases en 6 grupos y 6 correos, completos y sin HTML', () => {
+  noHtml(JSON.stringify(WORK), 'trabajo');
+  assert.equal(WORK.interview.length, 20);
+  for (const q of WORK.interview) for (const f of ['q', 'es', 'a', 'aEs', 'tip']) assert.ok(q[f] && q[f].trim(), `${q.q}: ${f}`);
+  assert.equal(WORK.phrases.length, 6);
+  const ph = WORK.phrases.flatMap((c) => c.items);
+  assert.equal(ph.length, 50);
+  assert.equal(new Set(ph.map(([en]) => en)).size, 50);
+  assert.ok(ph.every(([en, es]) => en && es));
+  assert.equal(WORK.emails.length, 6);
+  for (const m of WORK.emails) assert.ok(m.text.startsWith('Subject: ') && m.text.includes('{name}') && m.notes, m.es);
+  assert.doesNotMatch(JSON.stringify(personalize(WORK, 'Ana')), /\{name\}/);
+});
+
+test('trabajo: la XP de una pregunta cuenta solo la primera vez que sale, y se guarda saneada', () => {
+  const S = ER.fresh();
+  assert.equal(ER.scoreWork(S, 3, false), 0);
+  assert.equal(ER.scoreWork(S, 3, true), ER.XP_OK);
+  assert.equal(ER.scoreWork(S, 3, true), 0);
+  assert.equal(ER.scoreWork(S, 3, false), 0);
+  assert.deepEqual(ER.workState(S, 3), { ok: true, n: 4 });
+  const s = ER.sanitize({ v: 2, work: { q19: { ok: true, n: 2 }, q20: { ok: true }, __proto__x: { ok: true }, q1: 'x', q2: { ok: 'sí', n: -4 } } });
+  assert.deepEqual(s.work, { q19: { ok: true, n: 2 }, q2: { ok: false, n: 0 } });
+});
+
+/* ── Plan de estudio y calendario ── */
+test('siguiente lab: tras la prueba de nivel empieza en el nivel que salió y deja los anteriores para después', () => {
+  const S = E.fresh(); S.unlocked = 3;
+  assert.equal(E.nextUnit(S).level, 'B1');
+  winAll(S, E.UNITS.filter((u) => u.li >= 3));
+  assert.equal(E.nextUnit(S).level, 'A0');
+});
+
+test('plan: reparte todos los labs que faltan, en orden, solo en los días elegidos y sin pasarse del ritmo', () => {
+  const S = E.fresh(); S.plan = { target: 'A1', date: '2026-11-30', days: [0, 2, 4] };
+  const p = E.studyPlan(S, D), all = Object.values(p.by).flat();
+  assert.deepEqual(all, E.UNITS.filter((u) => u.li <= 1).map((u) => u.id));
+  for (const d of Object.keys(p.by)) { assert.ok([1, 3, 5].includes(new Date(d + 'T12:00:00').getDay()), d); assert.ok(d >= D && d <= S.plan.date); }
+  assert.equal(Math.max(...Object.values(p.by).map((x) => x.length)), p.max);
+  assert.equal(p.status, 'ok');
+});
+
+test('plan: ritmo, fecha sugerida, fecha pasada y nivel terminado', () => {
+  const S = E.fresh();
+  assert.equal(E.studyPlan(S, D), null);
+  S.plan = { target: 'C1', date: E.addDays(D, 10), days: [0, 1, 2, 3, 4, 5, 6] };
+  const hard = E.studyPlan(S, D);
+  assert.equal(hard.status, 'hard');
+  S.plan = { ...S.plan, date: hard.suggest };
+  assert.equal(E.studyPlan(S, D).status, 'ok', 'la fecha sugerida sale a dos labs por sesión');
+  S.plan = { target: 'A0', date: E.addDays(D, -1), days: [0] };
+  assert.equal(E.studyPlan(S, D).status, 'late');
+  assert.ok(E.studyPlan(S, D).suggest > D);
+  winAll(S, E.unitsOf(0));
+  assert.equal(E.studyPlan(S, D).status, 'done');
+});
+
+test('plan: el día en que ya has hecho un lab no te vuelve a pedir otro', () => {
+  const S = E.fresh(); S.plan = { target: 'A0', date: E.addDays(D, 20), days: [0, 1, 2, 3, 4, 5, 6] };
+  assert.ok(E.studyPlan(S, D).by[D]);
+  S.daily = { day: D, xp: 50, labs: 1 };
+  assert.equal(E.studyPlan(S, D).by[D], undefined);
+});
+
+test('plan: un plan guardado imposible se descarta', () => {
+  const ok = { target: 'B1', date: '2026-12-01', days: [6, 0, 0, 9, 'x'] };
+  assert.deepEqual(E.sanitize({ v: 2, plan: ok }).plan, { target: 'B1', date: '2026-12-01', days: [0, 6] });
+  for (const bad of [{ ...ok, target: 'Z9' }, { ...ok, date: '2026-02-31' }, { ...ok, date: 'mañana' }, { ...ok, days: [] }, { ...ok, days: 'lunes' }, 'x', 7]) assert.equal(E.sanitize({ v: 2, plan: bad }).plan, null, JSON.stringify(bad));
+});
+
+test('calendario: semanas de lunes a domingo que cubren el mes, con lo hecho, lo previsto y los repasos', () => {
+  const S = E.fresh(); S.plan = { target: 'A0', date: '2026-10-30', days: [0] };
+  S.history['2026-10-12'] = 80;
+  S.items[E.ITEMS[0].key] = { box: 1, due: '2026-10-10' }; S.items[E.ITEMS[1].key] = { box: 1, due: '2026-10-21' };
+  for (const ym of ['2026-10', '2026-02', '2027-02', '2028-02', '2026-12']) {
+    const m = E.monthView(S, D, ym);
+    assert.equal(m.length % 7, 0); assert.equal(new Date(m[0].day + 'T12:00:00').getDay(), 1);
+    assert.equal(m.filter((d) => d.in).length, new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), ym);
+  }
+  const by = Object.fromEntries(E.monthView(S, D, '2026-10').map((d) => [d.day, d]));
+  assert.equal(by['2026-10-12'].xp, 80);
+  assert.equal(by[D].due, 1, 'lo atrasado se repasa hoy');
+  assert.equal(by['2026-10-21'].due, 1);
+  assert.ok(by[D].labs.length && by['2026-10-26'].labs.length && !by['2026-10-20'].labs.length);
+  assert.ok(by['2026-10-30'].end);
+});
+
+test('calendario .ics: líneas CRLF de 75 octetos como mucho, texto escapado y repetición hasta la fecha', () => {
+  const S = E.fresh(); assert.equal(E.planIcs(S, D, { summary: 'x', description: 'y' }), '');
+  S.plan = { target: 'A2', date: '2026-12-01', days: [1, 3] };
+  const ics = E.planIcs(S, D, { summary: 'Inglés; A2, sesión\\diaria', description: 'ñandú '.repeat(40) + '\nfin' });
+  assert.ok(ics.endsWith('END:VCALENDAR\r\n') && !/[^\r]\n/.test(ics));
+  for (const l of ics.split('\r\n')) assert.ok(Buffer.byteLength(l) <= 75, l);
+  const flat = ics.replace(/\r\n /g, '');
+  assert.match(flat, /SUMMARY:Inglés\\; A2\\, sesión\\\\diaria\r\n/);
+  assert.match(flat, /DTSTART;VALUE=DATE:20261020\r\n/);
+  assert.match(flat, /RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20261201\r\n/);
+  assert.match(flat, /\\nfin\r\n/);
+});
+
+/* ── Copia del progreso ── */
+test('copia: se exporta y se recupera igual, sin nombre ni rol', () => {
+  const S = ER.fresh(); winAll(S, ER.unitsOf(0).slice(0, 5)); S.xp = 300; ER.scoreRead(S, 'r-a0-1', 100, true); ER.scoreWork(S, 0, true);
+  S.plan = { target: 'A1', date: '2026-12-01', days: [0] };
+  const b = ER.makeBackup(S, '0.9.0', '2026-10-19T10:00:00.000Z');
+  assert.equal(b.format, 'yrd-ecosistema');
+  assert.doesNotMatch(JSON.stringify(b), /"(name|nombre|role|rol)"/);
+  const r = ER.readBackup('\uFEFF' + JSON.stringify(b));
+  assert.ok(r.ok); assert.equal(r.when, '2026-10-19'); assert.deepEqual(r.state, ER.sanitize(S));
+});
+
+test('copia: lo que no es una copia de LemonByte se rechaza diciendo por qué', () => {
+  const env = (datos, o = {}) => JSON.stringify({ format: 'yrd-ecosistema', version: 1, origen: { herramienta: 'lemonbyte' }, tipo: 'progreso', datos, ...o });
+  const why = (t) => ER.readBackup(t).why;
+  assert.equal(why('x'.repeat(1048577)), 'big');
+  assert.equal(why('{'), 'json');
+  for (const t of ['null', '[]', '"a"', '{}', env([], { origen: { herramienta: 'megalodon' } }), env([], { origen: null })]) assert.equal(why(t), 'other', t);
+  for (const t of [env([]), env(null), env([{ v: 2 }]), env([null])]) assert.equal(why(t), 'empty', t);
+  assert.ok(ER.readBackup(env([{ v: 2, reads: { 'r-a0-1': { best: 0, runs: 1 } } }])).ok, 'una lectura hecha ya es progreso');
+});
+
+test('copia manipulada: ni claves del prototipo, ni textos, ni cifras imposibles', () => {
+  const bad = '{"format":"yrd-ecosistema","version":1,"origen":{"herramienta":"lemonbyte","generado":"<b>"},"tipo":"progreso","datos":[{"v":2,"xp":1e99,"items":{"__proto__":{"box":5,"due":"2026-10-19"},"toString":{"box":1,"due":"2026-10-19"},"constructor":{"box":1,"due":"2026-10-19"}},"units":{"a0-1":{"user":true,"best":"<img src=x onerror=alert(1)>"},"__proto__":{"user":true}},"reads":{"r-a0-1":{"best":9999,"runs":"x","ear":"1"}},"badges":{"first-flag":"<script>"},"history":{"<i>":5}}]}';
+  const r = ER.readBackup(bad);
+  assert.ok(r.ok); assert.equal(r.when, '');
+  const s = r.state;
+  assert.deepEqual(Object.keys(s.items), []); assert.equal({}.box, undefined); assert.equal({}.user, undefined);
+  assert.ok(Number.isFinite(s.xp)); assert.equal(s.units['a0-1'].best, 0);
+  assert.deepEqual(s.reads['r-a0-1'], { best: 100, runs: 0, ear: false });
+  assert.doesNotMatch(JSON.stringify(s), /[<>]/);
+  assert.deepEqual(ER.dueItems(s, '2030-01-01'), []);
+});
+
+test('combinar: se queda con lo mejor de cada lado, da igual el orden y repetirlo no infla nada', () => {
+  const a = ER.fresh(), b = ER.fresh();
+  a.xp = 500; b.xp = 200; a.history[D] = 30; b.history[D] = 50; b.history['2026-10-18'] = 10;
+  a.units['a0-1'] = { user: true, root: false, best: 80 }; b.units['a0-1'] = { user: true, root: true, best: 100 }; b.units['a0-2'] = { user: true, root: false, best: 70 };
+  a.items['a0-1:0'] = { box: 2, due: '2026-10-20' }; b.items['a0-1:0'] = { box: 4, due: '2026-10-30' };
+  a.reads['r-a0-1'] = { best: 50, runs: 3, ear: false }; b.reads['r-a0-1'] = { best: 100, runs: 1, ear: true };
+  a.badges['first-flag'] = '2026-10-10'; b.badges['first-flag'] = '2026-10-02'; b.work.q1 = { ok: true, n: 1 };
+  const m = ER.mergeProgress(a, b);
+  assert.equal(m.xp, 500); assert.equal(m.history[D], 50); assert.equal(m.history['2026-10-18'], 10);
+  assert.deepEqual(m.units['a0-1'], { user: true, root: true, best: 100 }); assert.ok(m.units['a0-2'].user);
+  assert.equal(m.items['a0-1:0'].box, 4); assert.deepEqual(m.reads['r-a0-1'], { best: 100, runs: 3, ear: true });
+  assert.equal(m.badges['first-flag'], '2026-10-02'); assert.ok(m.work.q1.ok);
+  assert.deepEqual(ER.mergeProgress(b, a), m); assert.deepEqual(ER.mergeProgress(m, b), m);
+});
+
+/* ── Interfaz en inglés ── */
+test('idioma: todo lo que el motor enseña en la interfaz tiene su texto en inglés', () => {
+  const { DICT } = require('../app/src/i18n.js');
+  const need = [
+    ...Object.values(E.TIERS).flatMap((t) => [t.t, t.d]), ...Object.values(E.KINDS).flatMap((k) => [k.t, k.d]),
+    ...E.BADGES.flatMap((b) => [b.t, b.d]).filter((t) => !/^(Nivel \w\w superado$|Derrota al jefe final de «)/.test(t)), // esas las compone la interfaz con el nombre del nivel ...Object.values(ROLES).flatMap((r) => [r.t, r.d, r.tip]),
+    ...E.LEVELS.map((L) => L.name), ...EG.LEVELS.map((L) => L.name),
+  ];
+  assert.deepEqual([...new Set(need)].filter((k) => !Object.prototype.hasOwnProperty.call(DICT, k)), []);
+  for (const [k, v] of Object.entries(DICT)) { assert.ok(v && v.trim(), k); assert.equal((v.match(/\{i\}/g) || []).length, (k.match(/\{i\}/g) || []).length, `iconos: ${k}`); assert.equal((v.match(/<(\w+)/g) || []).length, (k.match(/<(\w+)/g) || []).length, `etiquetas: ${k}`); }
+});

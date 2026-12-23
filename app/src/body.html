@@ -6,6 +6,10 @@
   <button class="intro-skip press" id="intro-skip" type="button">Saltar intro{{i:chevron-right}}</button>
 </div>
 <script>
+/* Idioma, tema y acento, antes del primer pintado: la página no parpadea ni asoma en el otro idioma. ui.js quita .i18n-wait. */
+(function () { var d = document.documentElement; try { var g = function (k) { return localStorage.getItem('lemonbyte-' + k); }, t = g('theme'), a = g('accent'), l = g('lang');
+  if (t === 'light' || t === 'dark') d.dataset.theme = t; if (a && /^[a-z]+$/.test(a) && a !== 'azul') d.dataset.accent = a;
+  if (l === 'en') { d.lang = 'en'; d.classList.add('i18n-wait'); } else d.lang = 'es'; } catch (e) { d.lang = 'es'; } })();
 /* La intro solo sale en la primera visita (o con ?intro). Se decide aquí, antes del primer pintado, para que la app no asome detrás. */
 (function () { try { var q = location.search; if (/[?&]intro\b/.test(q) || (!/[?&]test\b/.test(q) && !localStorage.getItem('lemonbyte-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches)) document.getElementById('intro').hidden = false; } catch (e) { /* sin almacenamiento, sin intro */ } })();
 </script>
@@ -24,13 +28,18 @@
     </button>
     <nav class="nav" aria-label="Secciones">
       <span class="nav-pill" aria-hidden="true"></span>
+      <span class="nav-h" aria-hidden="true">Practicar</span>
       <a href="#inicio" data-go="home" class="press">{{i:house}}<span>Inicio</span></a>
       <a href="#labs" data-go="labs" class="press">{{i:flask-conical}}<span>Laboratorios</span><em class="count" id="n-labs"></em></a>
       <a href="#repaso" data-go="review" class="press">{{i:refresh-cw}}<span>Repaso</span><em class="count due" id="n-due" hidden></em></a>
+      <a href="#lecturas" data-go="reads" class="press">{{i:book-text}}<span>Lecturas</span><em class="count" id="n-reads"></em></a>
+      <a href="#trabajo" data-go="work" class="press">{{i:briefcase}}<span>Trabajo</span></a>
+      <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
+      <span class="nav-h" aria-hidden="true">Tu avance</span>
+      <a href="#plan" data-go="plan" class="press">{{i:calendar-check}}<span>Tu plan</span></a>
       <a href="#progreso" data-go="progress" class="press">{{i:chart-column}}<span>Progreso</span></a>
       <a href="#insignias" data-go="badges" class="press">{{i:award}}<span>Insignias</span><em class="count" id="n-badges"></em></a>
       <a href="#prueba" data-go="placement" class="press">{{i:gauge}}<span>Prueba de nivel</span></a>
-      <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
     </nav>
     <div class="side-foot">
       <button class="profile-btn press" id="profile-btn" type="button" data-go="profile">{{i:user-round}}<span><b id="pf-name">Tu perfil</b><small id="pf-role">Nombre y rol</small></span></button>
@@ -52,6 +61,7 @@
         <span class="stat-chip xp" title="Experiencia total">{{i:zap}}<b id="c-xp">0</b><span class="sr"> XP</span></span>
       </div>
       <button class="search-btn press" id="open-search" type="button" aria-label="Buscar labs y expresiones (Ctrl K)">{{i:search}}<span>Buscar</span><kbd id="kbd-k">Ctrl K</kbd></button>
+      <button class="lang-sw press" id="lang" type="button" data-nt><span data-l="es">ES</span><span data-l="en">EN</span></button>
       <button class="icon-btn press" id="sound" type="button" aria-pressed="true" aria-label="Sonido activado">{{i:volume-2}}</button>
       <button class="theme-sw press" id="theme" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro"><span class="ts-moon" aria-hidden="true">{{i:moon}}</span><span class="ts-sun" aria-hidden="true">{{i:sun}}</span></button>
       <button class="icon-btn press" id="open-help" type="button" aria-label="Ayuda y acerca de">{{i:circle-question-mark}}</button>
@@ -91,6 +101,7 @@
               <ul class="pt-list" id="pt-list"></ul>
             </div>
             <div class="week" id="week" role="img" aria-label="XP de los últimos 7 días" hidden></div>
+            <a class="pt-goal" id="pt-goal" href="#plan" data-go="plan"></a>
             <p class="pt-empty" id="pt-empty">Tu semana aparecerá aquí en cuanto ganes tus primeros XP.</p>
           </article>
           <article class="card review-card">
@@ -110,7 +121,7 @@
       <section class="view" id="v-labs" hidden aria-labelledby="h-labs">
         <div class="page-h">
           <div>
-            <div class="eyebrow">{{i:flask-conical}}<span id="labs-k">Laboratorios · A0</span></div>
+            <div class="eyebrow">{{i:flask-conical}}<span id="labs-k" data-nt>Laboratorios · A0</span></div>
             <h1 id="h-labs">Primeros pasos</h1>
             <p class="lede" id="labs-lede">Juega los labs en el orden que quieras. Con el 75 % superados se abre el jefe final.</p>
           </div>
@@ -164,6 +175,98 @@
         <div id="ax-body" role="tabpanel" aria-labelledby="ax-tab"></div>
       </section>
 
+      <!-- LECTURAS -->
+      <section class="view" id="v-reads" hidden aria-labelledby="h-reads">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:book-text}}<span>Lecturas</span></div>
+          <h1 id="h-reads">Lee y escucha</h1>
+          <p class="lede">Un texto y una conversación por nivel, con cuatro preguntas. Léelos, o tapa el texto y contesta solo con lo que oyes. Todas están abiertas desde el primer día.</p>
+        </div></div>
+        <div id="reads-list"></div>
+      </section>
+
+      <!-- UNA LECTURA -->
+      <section class="view" id="v-reader" hidden aria-labelledby="h-reader">
+        <div class="rd-top">
+          <button class="btn sm press" id="rd-back" type="button">{{i:chevron-left}}<span>Lecturas</span></button>
+          <div class="seg" id="rd-mode" role="group" aria-label="Cómo quieres hacerla">
+            <button type="button" class="press" data-m="read" aria-pressed="true">{{i:book-text}}<span>Leer</span></button>
+            <button type="button" class="press" data-m="ear" aria-pressed="false">{{i:ear}}<span>Solo escuchar</span></button>
+          </div>
+        </div>
+        <div class="rd-h"><div class="nc-top" id="rd-tags"></div><h1 id="h-reader" lang="en"></h1><p class="lede" id="rd-es"></p></div>
+        <div class="rd-grid">
+          <div class="rd-col">
+            <article class="card rd-text" aria-label="Texto">
+              <div class="rd-audio" id="rd-audio">
+                <button class="btn primary press" id="rd-play" type="button"></button>
+                <button class="btn press" id="rd-slow" type="button" aria-pressed="false">{{i:turtle}}<span>Despacio</span></button>
+                <span class="rd-pos" id="rd-pos" aria-live="off"></span>
+              </div>
+              <div id="rd-body"></div>
+            </article>
+            <article class="card rd-gloss"><h2>{{i:book-a}}<span>Vocabulario</span></h2><ul class="ax-words" id="rd-gloss"></ul></article>
+          </div>
+          <div class="rd-col">
+            <div id="rd-qs"></div>
+            <div class="card rd-end" id="rd-end" hidden></div>
+            <p class="sr" id="rd-live" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRABAJO -->
+      <section class="view" id="v-work" hidden aria-labelledby="h-work">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:briefcase}}<span>Trabajo</span></div>
+          <h1 id="h-work">Inglés para el trabajo</h1>
+          <p class="lede">Veinte preguntas de entrevista con respuesta modelo, cincuenta frases para reuniones y llamadas, seis correos listos para adaptar y el vocabulario del currículum.</p>
+        </div></div>
+        <div class="seg wk-tabs" id="wk-tabs" role="group" aria-label="Apartados"></div>
+        <div id="wk-body"></div>
+      </section>
+
+      <!-- PLAN -->
+      <section class="view" id="v-plan" hidden aria-labelledby="h-plan2">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:calendar-check}}<span>Tu plan</span></div>
+          <h1 id="h-plan2">Tu plan de estudio</h1>
+          <p class="lede">Elige hasta dónde quieres llegar, cuándo y qué días estudias. LemonByte reparte los laboratorios que te faltan y te enseña los repasos que vencen cada día.</p>
+        </div></div>
+        <div class="pl-grid">
+          <!-- Calendario: calendar card de Pin UI (MIT), en vanilla -->
+          <article class="card cal-card" aria-labelledby="cal-m">
+            <div class="cal-head">
+              <div><b class="cal-day" id="cal-day" aria-hidden="true"></b><h2 id="cal-m" aria-live="polite"></h2></div>
+              <div class="cal-nav">
+                <button class="btn sm press" id="cal-today" type="button">Hoy</button>
+                <button class="icon-btn press" id="cal-prev" type="button" aria-label="Mes anterior">{{i:chevron-left}}</button>
+                <button class="icon-btn press" id="cal-next" type="button" aria-label="Mes siguiente">{{i:chevron-right}}</button>
+              </div>
+            </div>
+            <div class="cal-wd" id="cal-wd" aria-hidden="true"></div>
+            <div class="cal-grid" id="cal-grid" role="group" aria-labelledby="cal-m"></div>
+            <div class="legend-row cal-leg" aria-hidden="true"><span><i class="cm todo"></i>Labs</span><span><i class="cm due"></i>Repasos</span><span><i class="cm xp"></i>Practicado</span><span><i class="cm end"></i>Tu fecha</span></div>
+            <div class="cal-detail" id="cal-detail" role="status" aria-live="polite"></div>
+          </article>
+          <div class="pf-side">
+            <article class="card pl-sum" id="pl-sum" aria-label="Resumen del plan" hidden></article>
+            <form class="card pl-form" id="pl-form" novalidate aria-labelledby="pl-form-h">
+              <h2 id="pl-form-h">{{i:target}}<span>Tu objetivo</span></h2>
+              <fieldset class="wl-roles"><legend class="wl-label">Quiero terminar el nivel</legend><div class="pl-chips" id="pl-levels"></div></fieldset>
+              <label class="wl-label" for="pl-date">Para el día</label>
+              <input class="type-in pl-date" id="pl-date" type="date" required>
+              <fieldset class="wl-roles"><legend class="wl-label">Días que estudio</legend><div class="pl-chips" id="pl-days"></div></fieldset>
+              <p class="pl-err" id="pl-err" role="alert" hidden></p>
+              <div class="pf-actions">
+                <button class="btn press" type="button" id="pl-clear">{{i:trash-2}}<span>Quitar el plan</span></button>
+                <button class="btn primary press" type="submit">{{i:save}}<span>Guardar plan</span></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- PERFIL -->
       <section class="view" id="v-profile" hidden aria-labelledby="h-profile">
         <div class="page-h"><div>
@@ -201,6 +304,13 @@
                 <button class="btn primary press" type="submit" id="pf-save">{{i:save}}Guardar</button>
               </div>
             </form>
+            <article class="card pf-copy" aria-labelledby="pf-copy-h">
+              <h2 id="pf-copy-h">{{i:save}}<span>Copia de tu progreso</span></h2>
+              <p>Guárdala en un fichero para llevar tu progreso a otro navegador o por si borras los datos de este. No incluye tu nombre ni tu rol.</p>
+              <div class="cp-btns"><button class="btn sm press" type="button" id="cp-save">{{i:download}}<span>Descargar copia</span></button><button class="btn sm press" type="button" id="cp-copy">{{i:copy}}<span>Copiar como texto</span></button></div>
+              <div id="cp-drop"></div>
+              <div class="cp-prev" id="cp-prev" role="group" aria-label="Copia leída" hidden></div>
+            </article>
             <article class="card pf-priv" aria-labelledby="pf-priv-h">
               <h2 id="pf-priv-h">{{i:lock}}Tus datos</h2>
               <p>Sin cuenta, sin servidor y sin analítica. Tu nombre y tu rol se quedan en este navegador y nunca se sincronizan. El progreso también vive aquí; si abres LemonByte como artifact de Claude, además se guarda en tu cuenta de claude.ai.</p>
@@ -254,11 +364,15 @@
     <a href="#progreso" data-go="progress" class="press" data-ai="chart-column">{{i:chart-column}}<span>Progreso</span></a>
     <button type="button" class="press" id="more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="more-pop" data-ai="ellipsis">{{i:ellipsis}}<span>Más</span></button>
     <div class="more-pop" id="more-pop" hidden>
+      <button type="button" class="press" data-go="reads">{{i:book-text}}Lecturas</button>
+      <button type="button" class="press" data-go="work">{{i:briefcase}}Trabajo</button>
+      <button type="button" class="press" data-go="plan">{{i:calendar-check}}Tu plan</button>
       <button type="button" class="press" data-go="badges">{{i:award}}Insignias</button>
       <button type="button" class="press" data-go="placement">{{i:gauge}}Prueba de nivel</button>
       <button type="button" class="press" data-go="annex">{{i:book-open}}Anexo</button>
       <button type="button" class="press" data-go="profile">{{i:user-round}}Tu perfil</button>
       <button type="button" class="press" data-help="guia">{{i:circle-question-mark}}Ayuda</button>
+      <button type="button" class="press more-lang" id="lang-m" data-nt>{{i:globe}}<span></span></button>
       <div class="more-acc" role="group" aria-labelledby="acc-k-m">
         <span class="acc-k" id="acc-k-m">{{i:palette}}<span>Acento</span></span>
         <div class="acc-dots" id="acc-dots-m"></div>
@@ -353,7 +467,10 @@
           <li><b>Consigue las flags.</b> La <em>user flag</em> llega con un <span data-const="USER_FLAG"></span> % de acierto a la primera; la <em>root flag</em>, sin ningún fallo.</li>
           <li><b>Derrota al jefe.</b> Con el <span data-const="BOSS_GATE"></span> % de los labs del nivel superados se abre el jefe final: doce retos de todo el nivel. Vencerlo abre el nivel siguiente.</li>
           <li><b>Repasa.</b> Lo que aprendes vuelve en el repaso justo antes de que se te olvide.</li>
-          <li><b>Refuerza con el Anexo.</b> Nueve unidades de inglés general, cada una con su chuleta de gramática, vocabulario con voz y un lab de práctica.</li>
+          <li><b>Refuerza con el Anexo.</b> Catorce unidades: nueve de inglés general y cinco de verbos irregulares, cada una con su chuleta de gramática, vocabulario con voz y un lab de práctica.</li>
+          <li><b>Lee y escucha textos enteros.</b> En <em>Lecturas</em> hay correos, llamadas, informes y artículos con preguntas. Con «Solo escuchar», el texto queda tapado hasta que terminas.</li>
+          <li><b>Prepara la entrevista.</b> En <em>Trabajo</em> contestas en voz alta, te grabas y te comparas con una respuesta modelo. También hay frases para reuniones, correos y currículum.</li>
+          <li><b>Ponte una fecha.</b> En <em>Tu plan</em> eliges un nivel, un día y cuándo estudias; el calendario reparte los labs y te enseña los repasos que vienen.</li>
           <li><b>Entrena el oído.</b> En el dictado escuchas una frase y la escribes; en «Ordena lo que oyes» la montas con fichas. Si fallas, se marca la palabra exacta.</li>
         </ol>
         <p class="note">{{i:volume-2}}Escucha cada palabra con el altavoz, o despacio con la tortuga. Los efectos de acierto y fallo se apagan desde la barra superior.</p>
@@ -386,7 +503,10 @@
           <dt>Combo</dt><dd>Aciertos seguidos. Desde el tercero, cada acierto da XP extra.</dd>
           <dt>Repaso espaciado</dt><dd>Técnica que repasa cada expresión a intervalos crecientes; aquí, con cinco cajas al estilo Leitner.</dd>
           <dt>Phrasal verb</dt><dd>Verbo con partícula que cambia su significado: <span lang="en">set up</span>, <span lang="en">roll out</span>, <span lang="en">look into</span>.</dd>
-          <dt>Racha</dt><dd>Días seguidos con al menos un lab o repaso terminado.</dd>
+          <dt>Lectura</dt><dd>Un texto o una conversación con cuatro preguntas. Se puede hacer leyendo o solo escuchando.</dd>
+          <dt>Plan de estudio</dt><dd>Reparto de los labs que te faltan para un nivel entre los días que estudias, hasta la fecha que elijas.</dd>
+          <dt>Copia de tu progreso</dt><dd>Fichero con tus labs, flags, XP, repaso, lecturas y plan. Se descarga y se importa desde «Tu perfil»; al combinar dos copias se queda lo mejor de cada una.</dd>
+          <dt>Racha</dt><dd>Días seguidos con al menos un lab, un repaso o una lectura terminados.</dd>
         </dl>
       </div>
       <div role="tabpanel" id="hp-perfil" aria-labelledby="ht-perfil" class="hp" hidden>
@@ -395,7 +515,7 @@
         <dl class="glossary">
           <dt>Nombre</dt><dd>Sale en los ejercicios en lugar de un nombre inventado («My name is…», la firma de un correo) y forma las iniciales de tu avatar. Solo admite letras, espacios, guiones y apóstrofos, hasta 24. En blanco, los ejercicios usan «Alex».</dd>
           <dt>Rol</dt><dd>Estudiante, trabajo en IT, busco trabajo o aprendo por mi cuenta. Decide por dónde te propone empezar la primera vez: el Anexo, la prueba de nivel, los laboratorios o el inicio.</dd>
-          <dt>Tarjeta</dt><dd>Tu nivel abierto, XP, racha, labs con user flag y root flag, insignias, unidades dominadas del Anexo y expresiones vistas.</dd>
+          <dt>Tarjeta</dt><dd>Tu nivel abierto, XP, racha, labs con user flag y root flag, insignias, unidades dominadas del Anexo, lecturas y expresiones vistas.</dd>
           <dt>Actividad</dt><dd>Quince semanas de XP por día. Cuanto más intenso el color, más cerca o más allá de la meta diaria de <span data-const="DAILY_GOAL"></span> XP.</dd>
         </dl>
         <h3>Privacidad</h3>
@@ -422,13 +542,13 @@
         <p><button class="btn sm press" type="button" id="replay-intro">{{i:play}}Ver la intro</button></p>
         <p class="note">{{i:info}}Proyecto independiente. No está afiliado ni respaldado por el Consejo de Europa (MCER), Cambridge English, INE ni Hack The Box. Las flags y las máquinas son un guiño a las plataformas de pentesting.</p>
         <h3>Privacidad</h3>
-        <p>Sin servidor, sin analítica y sin cookies. Tu progreso, tu perfil y tus ajustes viven en el almacenamiento de este navegador. La voz la pone tu dispositivo: ningún audio sale de él.</p>
+        <p>Sin servidor, sin analítica y sin cookies. Tu progreso, tu perfil y tus ajustes viven en el almacenamiento de este navegador. La voz la pone tu dispositivo; si no tiene ninguna en inglés, el navegador puede usar una suya por internet, que recibe la frase del curso y nada más. Lo que grabas en «Trabajo» se queda en la memoria de la página y se borra al salir.</p>
         <h3>Licencias</h3>
         <ul class="ab-list">
           <li>Código y contenido de LemonByte: © Yoandy Ramírez Delgado, bajo GPLv2.</li>
           <li>Iconos <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC) y animaciones de iconos de AnimateIcons (MIT).</li>
           <li>Fuentes Mona Sans y JetBrains Mono, bajo SIL Open Font License 1.1.</li>
-          <li>Interruptor de tema, buscador, plan de hoy y pestañas de la ayuda adaptados de <a href="https://github.com/shadcn-labs/Pin-UI" target="_blank" rel="noopener noreferrer">Pin UI</a> (MIT, © Rachit Thakur), sin React.</li>
+          <li>Interruptor de tema, buscador, plan de hoy, pestañas de la ayuda, calendario y zona para soltar ficheros adaptados de <a href="https://github.com/shadcn-labs/Pin-UI" target="_blank" rel="noopener noreferrer">Pin UI</a> (MIT, © Rachit Thakur), sin React.</li>
         </ul>
         <h3>Laboratorios del autor</h3>
         <div class="eco" id="eco-labs"></div>

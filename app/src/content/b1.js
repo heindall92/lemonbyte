@@ -9,7 +9,7 @@ const LEVEL = { id: 'B1', name: 'Tecnología y equipo', nameGeneral: 'Defenderse
     ['issue', 'incidencia', 'We found an issue in the server.', 'Encontramos una incidencia en el servidor.'],
     ['it seems that', 'parece que', 'It seems that the service is down.', 'Parece que el servicio está caído.'],
     ['down', 'caído', 'The website is down.', 'La web está caída.'],
-    ['restart', 'reiniciar', 'Try to restart the router.', 'Prueba a reiniciar el router.'],
+    ['restart', 'reiniciar', 'You need to restart the router.', 'Tienes que reiniciar el router.'],
     ['because', 'porque', 'It failed because the disk was full.', 'Falló porque el disco estaba lleno.'],
     ['fix', 'arreglar', 'We need to fix this today.', 'Tenemos que arreglar esto hoy.'],
     ['workaround', 'solución temporal', 'This is only a workaround.', 'Esto es solo una solución temporal.'],

@@ -146,7 +146,7 @@ const LEVEL = { id: 'B2', name: 'Pentest y cliente', nameGeneral: 'Opinar y cont
     ['urgency', 'urgencia', 'Attackers create a sense of urgency.', 'Los atacantes crean sensación de urgencia.'],
   ] },
   { id: 'b2-g8', track: 'general', es: 'Naturaleza y animales', en: 'Nature and wildlife', items: [
-    ['endangered species', 'especie en peligro de extinción', 'The lynx is an endangered species.', 'El lince es una especie en peligro de extinción.'],
+    ['endangered species', 'especie en peligro de extinción', 'The blue whale is an endangered species.', 'La ballena azul es una especie en peligro de extinción.'],
     ['wildlife', 'fauna', 'The park is full of wildlife.', 'El parque está lleno de fauna.'],
     ['habitat', 'hábitat', 'Farming is destroying their natural habitat.', 'La agricultura está destruyendo su hábitat natural.'],
     ['a heatwave', 'una ola de calor', 'We had a heatwave in June.', 'Tuvimos una ola de calor en junio.'],

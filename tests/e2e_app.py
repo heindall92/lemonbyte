@@ -511,7 +511,7 @@ with sync_playwright() as p:
     wp.wait_for_selector("#v-profile:not([hidden])")
     check(wp.evaluate("location.hash") == "#perfil" and wp.title().startswith("Tu perfil") and wp.locator("#h-profile").inner_text() == "Hola, Ana María b", "«Tu perfil» abre su página (#perfil) y saluda")
     check(wp.locator("#pf-hero .pf-av").inner_text() == "AM" and "Estudiante" in wp.locator("#pf-hero").inner_text() and "Nivel A0" in wp.locator("#pf-hero").inner_text(), "la tarjeta lleva iniciales, rol y nivel")
-    check(wp.locator("#pf-stats > div").count() == 7 and wp.locator("#pf-heat .heat i").count() == 105, "siete cifras y 15 semanas de actividad")
+    check(wp.locator("#pf-stats > div").count() == 8 and wp.locator("#pf-heat .heat i").count() == 105, "ocho cifras y 15 semanas de actividad")
     check(wp.input_value("#pf-in-name") == "Ana María b" and wp.locator('#pf-roles input[value="estudiante"]').is_checked(), "el formulario trae sus datos")
     wp.evaluate("""(() => { const k = window.__LEMONBYTE__.E.dayOf(new Date()); const s = JSON.parse(localStorage.getItem('lemonbyte-progress-v1') || '{}'); s.v = 2; s.xp = 140; s.history = { [k]: 120 }; s.badges = { 'first-flag': k }; localStorage.setItem('lemonbyte-progress-v1', JSON.stringify(s)); })()""")
     wp.goto(APP + "#perfil"); wp.wait_for_selector("#v-profile:not([hidden])")

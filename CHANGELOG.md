@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.9.0 · 2026-12-23 · Leer, hablar y planificar, en español o en inglés
+
+- **Lecturas**: 18 textos y conversaciones propios (12 por itinerario, dos por nivel, de A0 a C1), con cuatro preguntas cada uno. Al contestar, la prueba de cada respuesta se marca en el texto. Se pueden hacer **solo escuchando**: el texto se tapa hasta el final. En las conversaciones habla una voz distinta por persona si el dispositivo tiene varias.
+- **Inglés para el trabajo**: 20 preguntas de entrevista con consejo y respuesta modelo, 50 frases para reuniones, llamadas y soporte, 6 correos listos para copiar (con tu nombre) y el vocabulario del currículum. Puedes **grabarte y oírte** en las preguntas y las frases: el audio se queda en la memoria de la página y se borra al salir.
+- **Tu plan**: eliges nivel, fecha y días, y LemonByte reparte los labs que faltan. El calendario enseña lo hecho, lo que toca y los repasos que vencen; avisa si el ritmo es poco realista y propone una fecha; y se lleva a tu calendario como `.ics`. Adaptado de la Calendar Card de [Pin UI](https://www.pinui.xyz) (MIT).
+- **Copia del progreso**: se descarga en JSON (sobre `yrd-ecosistema`), sin tu nombre ni tu rol. Al recuperarla se compara con lo que hay antes de tocar nada, y se puede combinar, sustituir y deshacer. La zona para soltar el fichero se adapta de la Dynamic Drop Zone de Pin UI (MIT).
+- **Interfaz en español y en inglés**, con un interruptor en la barra (en el móvil, en «Más»). Se recuerda, y cambiarla a mitad de un ejercicio no borra lo escrito.
+- **Arreglado**: tras la prueba de nivel, el siguiente lab propuesto es del nivel que te salió, no del A0. Un progreso manipulado ya no puede colar claves heredadas como `toString` en el repaso. Tres expresiones del curso, corregidas.
+- **Menú lateral** en dos grupos. En ventanas bajas, la sección actual queda siempre a la vista.
+- **Pruebas**: 67 del motor (19 nuevas), 186 comprobaciones de la app y 93 de las pantallas nuevas (`tests/e2e_pantallas.py`), y axe en unos 210 estados sin infracciones. `run_tests.sh` lanza las del navegador a la vez.
+
 ## 0.8.3 · 2026-12-14 · Los 110 verbos irregulares
 
 - **Cinco unidades nuevas en el Anexo (10 a 14)** con los 110 verbos irregulares de tu lista, agrupados por cómo cambian sus tres formas:

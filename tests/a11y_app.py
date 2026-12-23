@@ -1,7 +1,7 @@
 """Accesibilidad de LemonByte con axe-core (WCAG 2.2 A/AA): todas las vistas, cada tipo de ejercicio, la hoja de
 respuesta, la intro, la búsqueda, cada pestaña de la ayuda y el menú móvil; en tema claro y oscuro, escritorio y móvil.
 
-Uso:  python3 tests/a11y_app.py     (falla si hay alguna infracción; detalle en tests/artifacts/a11y.json)
+Uso:  python3 tests/a11y_app.py [light|dark]   (falla si hay alguna infracción; detalle en tests/artifacts/a11y-*.json)
 axe-core se inyecta con la CSP desactivada solo en este contexto de prueba; la CSP se prueba en e2e_app.py.
 """
 import json
@@ -15,6 +15,7 @@ APP = (ROOT / "dist" / "index.html").as_uri() + "?test"
 AXE = (ROOT / "tests" / "vendor" / "axe.min.js").read_text()
 OUT = ROOT / "tests" / "artifacts"
 OUT.mkdir(parents=True, exist_ok=True)
+SCHEMES = sys.argv[1:] or ["light", "dark"]
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 
 
@@ -104,12 +105,49 @@ def states(page, mobile):
     for t in ["guia", "metodo", "labs", "atajos", "glosario", "perfil", "acerca"]:
         page.click(f"#ht-{t}"); page.wait_for_timeout(350); yield f"ayuda/{t}"  # el panel entra con un fundido breve
     page.keyboard.press("Escape")
+    yield from states_090(page, mobile)
+
+
+def states_090(page, mobile):
+    """Lecturas, trabajo, plan, copia del progreso y la interfaz en inglés."""
+    def to(g):
+        if mobile:
+            page.click("#more-btn"); page.click(f'#more-pop [data-go="{g}"]')
+        else:
+            page.click(f'.nav [data-go="{g}"]')
+    to("reads"); yield "lecturas"
+    page.click('[data-read="r-a0-2"]'); yield "lectura/sin contestar"
+    page.evaluate("""() => { for (let i = 0; i < 4; i++) { const right = window.__LEMONBYTE__.reading().x.q[i][1][0];
+      [...document.querySelectorAll(`#rd-q${i} .opt`)].find((b) => (b.querySelector('[lang=en]').textContent === right) === (i !== 1)).click(); } }""")
+    yield "lectura/terminada"
+    to("work"); yield "trabajo/entrevista"
+    page.click('[data-wq="0"]'); page.click("[data-wshow]"); yield "trabajo/respuesta"
+    for t in ["phrases", "emails", "cv"]:
+        page.click(f"[data-wtab={t}]"); yield f"trabajo/{t}"
+    to("plan"); yield "plan/vacío"
+    page.click("#pl-form [type=submit]")
+    for _ in range(80):
+        if page.evaluate("!document.querySelector('.toast')"): break
+        page.wait_for_timeout(100)
+    yield "plan/guardado"
+    page.evaluate("document.querySelectorAll('[name=pl-day]').forEach((i) => { i.checked = false; })"); page.click("#pl-form [type=submit]"); yield "plan/error"
+    to("profile") if mobile else page.click("#profile-btn")
+    copy = '{"format":"yrd-ecosistema","origen":{"herramienta":"lemonbyte"},"tipo":"progreso","datos":[{"v":2,"xp":90}]}'
+    page.set_input_files("#cp-drop input[type=file]", {"name": "c.json", "mimeType": "application/json", "buffer": b"{"}); page.wait_for_timeout(700); yield "copia/rechazada"
+    page.wait_for_timeout(3600)
+    page.set_input_files("#cp-drop input[type=file]", {"name": "c.json", "mimeType": "application/json", "buffer": copy.encode()})
+    page.wait_for_selector("#cp-prev:not([hidden])"); page.wait_for_timeout(300); yield "copia/comparar"
+    page.evaluate("document.getElementById('lang').click()"); yield "en/perfil"
+    for g in ["home", "labs"]:
+        page.click(f'.bottom [data-go="{g}"]' if mobile else f'.nav [data-go="{g}"]'); yield f"en/{g}"
+    for g in ["reads", "work", "plan"]:
+        to(g); yield f"en/{g}"
 
 
 results, total = {}, 0
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    for scheme in ("light", "dark"):
+    for scheme in SCHEMES:
         for w, h in ((1280, 900), (390, 844)):
             ctx = browser.new_context(viewport={"width": w, "height": h}, color_scheme=scheme, bypass_csp=True)
             page = ctx.new_page()
@@ -125,7 +163,7 @@ with sync_playwright() as p:
             ctx.close()
     browser.close()
 
-(OUT / "a11y.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+(OUT / f"a11y-{'-'.join(SCHEMES)}.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
 if total:
     print(f"\n{total} infracciones de accesibilidad")
     sys.exit(1)
