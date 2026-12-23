@@ -24,7 +24,7 @@ const icon = (n) => {
 };
 // Los iconos que pide ui.js con I('...') también tienen que existir
 for (const m of read('src', 'ui.js').matchAll(/I\('([a-z0-9-]+)'\)/g)) icon(m[1]);
-const screens = read('src', 'pantallas.js');
+const screens = read('src', 'pantallas.js') + read('src', 'meta.js');
 for (const m of (screens + read('src', 'content', 'trabajo.js')).matchAll(/(?:I\(|icon: |^\s*[a-z]+: \[)'([a-z0-9-]+)'/gm)) icon(m[1]);
 
 const css = read('src', 'styles.css')
@@ -58,7 +58,7 @@ const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => sha(
 // Solo se ejecuta el código de este build; sin conexiones salientes ni recursos externos.
 const CSP = `default-src 'none'; script-src ${scripts.join(' ')}; style-src ${styles.join(' ')}; style-src-attr 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'`;
 const favicon = LOGO;
-const head = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="no-referrer">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="color-scheme" content="light dark">\n<meta name="description" content="LemonByte · Cyber English: 100 laboratorios de inglés del A0 al C1 con user y root flags, jefes finales, XP, rachas, insignias y repaso espaciado.">\n<link rel="icon" href="${favicon}">\n`;
+const head = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="no-referrer">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="color-scheme" content="light">\n<meta name="description" content="LemonByte · Cyber English: 100 laboratorios de inglés del A0 al C1 con user y root flags, jefes finales, XP, rachas, insignias y repaso espaciado.">\n<link rel="icon" href="${favicon}">\n`;
 const standalone = head + page.replace('<a class="skip"', '</head>\n<body>\n<a class="skip"') + '</body>\n</html>\n';
 fs.writeFileSync(path.join(DIST, 'index.html'), standalone);
 // Vídeos de la intro: ficheros aparte para que solo se descarguen la primera vez que se ven

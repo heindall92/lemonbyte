@@ -797,3 +797,123 @@ test('idioma: todo lo que el motor enseña en la interfaz tiene su texto en ingl
   assert.deepEqual([...new Set(need)].filter((k) => !Object.prototype.hasOwnProperty.call(DICT, k)), []);
   for (const [k, v] of Object.entries(DICT)) { assert.ok(v && v.trim(), k); assert.equal((v.match(/\{i\}/g) || []).length, (k.match(/\{i\}/g) || []).length, `iconos: ${k}`); assert.equal((v.match(/<(\w+)/g) || []).length, (k.match(/<(\w+)/g) || []).length, `etiquetas: ${k}`); }
 });
+
+/* ── Mi meta ── */
+const goalState = (target = 'A2', date = E.addDays(D, 140), weekly = 5) => { const S = E.fresh(); E.setPlan(S, D, { target, date, days: [0, 1, 2, 3, 4] }, weekly); return S; };
+
+test('meta: la escala va de A0 a C2 y sitúa cada nivel en sus horas', () => {
+  assert.equal(E.cefrAt(0).cefr, 'A0');
+  assert.equal(E.cefrAt(94.9).cefr, 'A0');
+  assert.equal(E.cefrAt(95).cefr, 'A1');
+  assert.deepEqual([E.cefrAt(282.5).cefr, E.cefrAt(282.5).next, E.cefrAt(282.5).frac], ['A2', 'B1', 0.5]);
+  assert.deepEqual([E.cefrAt(2000).cefr, E.cefrAt(2000).next], ['C2', null]);
+});
+
+test('meta: los labs solos no completan un nivel; labs y horas juntos, sí', () => {
+  const S = E.fresh();
+  assert.equal(E.scalePos(S), 0);
+  winAll(S, E.unitsOf(0));
+  assert.equal(E.scalePos(S), 22.5, 'todos los labs del A0 dan la mitad de sus 45 horas');
+  E.logOffline(S, D, 600); E.logOffline(S, E.addDays(D, 1), 750);
+  assert.equal(E.scalePos(S), 45);
+  E.UNITS.forEach((u) => E.scoreUnit(S, u.id, 100));
+  assert.ok(E.cefrAt(E.scalePos(S)).cefr !== 'C1', 'los 100 labs y 22 horas no son un C1');
+});
+
+test('meta: la prueba de nivel da por hechos los niveles anteriores', () => {
+  const S = E.fresh(); S.placed = { day: D, reached: 3 };
+  assert.equal(E.scalePos(S), 190);
+  assert.equal(E.cefrAt(E.scalePos(S)).cefr, 'A2');
+});
+
+test('meta: la primera semana mira el propósito y después el ritmo real', () => {
+  const S = goalState('A2', E.addDays(D, 140), 10); // 190 h en 20 semanas: 9,5 por semana
+  let r = E.goalReport(S, D);
+  assert.deepEqual([r.required, r.enough, r.basis, r.status], [9.5, false, 10, 'ontrack']);
+  for (let i = 0; i < 28; i++) E.logOffline(S, E.addDays(D, i), 30);
+  r = E.goalReport(S, E.addDays(D, 27));
+  assert.ok(r.enough && Math.abs(r.pace - 3.5) < 1e-9 && r.status === 'behind' && r.extra > 5, JSON.stringify(r));
+  assert.equal(r.days, 28);
+});
+
+test('meta: por delante, plazo vencido y conseguida', () => {
+  assert.equal(E.goalReport(goalState('A1', E.addDays(D, 140), 10), D).status, 'ahead');
+  const late = goalState('A1', E.addDays(D, 5));
+  assert.equal(E.goalReport(late, E.addDays(D, 6)).status, 'late');
+  const done = goalState('A1'); done.placed = { day: D, reached: 2 };
+  const r = E.goalReport(done, D);
+  assert.deepEqual([r.status, r.left, r.need], ['done', 0, 0]);
+});
+
+test('meta: cambiar la fecha conserva lo andado; cambiar de nivel empieza de nuevo; quitar el plan la quita', () => {
+  const S = goalState('A2'), later = E.addDays(D, 30);
+  E.logOffline(S, D, 600);
+  E.setPlan(S, later, { ...S.plan, date: E.addDays(D, 200) });
+  assert.deepEqual([S.goal.start, S.goal.pos0, S.goal.weekly], [D, 0, 5]);
+  E.setPlan(S, later, { ...S.plan, target: 'B1' }, 8);
+  assert.deepEqual([S.goal.start, S.goal.pos0, S.goal.weekly], [later, 10, 8]);
+  E.setPlan(S, later, null);
+  assert.deepEqual([S.plan, S.goal], [null, null]);
+});
+
+test('meta: la velocidad aparece con cinco horas y está acotada', () => {
+  const S = goalState('B1');
+  E.logOffline(S, D, 240); assert.equal(E.goalReport(S, D).ratio, 1);
+  E.logOffline(S, D, 1200);
+  for (let i = 1; i < 60; i++) E.logOffline(S, E.addDays(D, i), 600);
+  const r = E.goalReport(S, E.addDays(D, 60));
+  assert.ok(r.measured && r.ratio > 1 && r.ratio <= 3);
+});
+
+test('meta: horas por semana, de lunes a domingo, con lo de dentro y lo de fuera', () => {
+  const S = E.fresh(); // D es lunes
+  E.addTime(S, D, 1800); E.logOffline(S, E.addDays(D, 6), 30); E.logOffline(S, E.addDays(D, -1), 60);
+  const w = E.weekHours(S, E.addDays(D, 2), 8);
+  assert.deepEqual([w.length, w[7].from, w[7].hours, w[7].now, w[6].hours], [8, D, 1, true, 1]);
+});
+
+test('meta: destrezas, puntos fuertes y débiles, y reparto de la semana', () => {
+  const S = E.fresh();
+  E.recordSkill(S, 'vocab', true, 0); S.skills = {};
+  for (let i = 0; i < 20; i++) { E.recordSkill(S, 'vocab', true); E.recordSkill(S, 'listen', i < 10); }
+  E.recordSkill(S, 'inventada', true); E.recordSkill(S, '__proto__', true);
+  assert.deepEqual(S.skills, { vocab: { ok: 20, total: 20 }, listen: { ok: 10, total: 20 } });
+  const m = E.learnMetrics(S);
+  assert.deepEqual([m.strong.map((k) => k.id), m.weak.map((k) => k.id), m.untested.length, m.accuracy], [['vocab'], ['listen'], 4, 75]);
+  const w = E.weeklySplit(S, 6), of = (id) => w.find((x) => x.id === id).min;
+  assert.ok(of('listen') > of('vocab') && Math.abs(w.reduce((n, x) => n + x.min, 0) - 360) <= 15);
+  for (const t of ['meaning', 'reverse', 'listen', 'gap', 'build', 'type', 'dictation', 'listenbuild']) assert.ok(E.SKILL_OF[t], t);
+});
+
+test('meta: la lista del examen oficial solo existe del A2 al C1 y se completa entera', () => {
+  assert.equal(E.examReady(E.fresh(), D, 'A0'), null);
+  assert.equal(E.examReady(E.fresh(), D, 'A1'), null);
+  const S = E.fresh();
+  assert.deepEqual([E.examReady(S, D, 'B2').name, E.examReady(S, D, 'B2').done], ['B2 First', 0]);
+  E.UNITS.forEach((u) => E.scoreUnit(S, u.id, 100));
+  S.placed = { day: E.addDays(D, -30), reached: 3 };
+  for (const id of ['listen', 'read', 'grammar', 'vocab', 'write', 'speak']) S.skills[id] = { ok: 24, total: 30 };
+  for (let i = 0; i < 16; i++) E.logOffline(S, E.addDays(D, -i), 60);
+  const x = E.examReady(S, D, 'A2');
+  assert.ok(x.ready, JSON.stringify(x.checks));
+  S.placed.day = E.addDays(D, -31);
+  assert.deepEqual(E.examReady(S, D, 'A2').checks.filter((c) => !c.ok).map((c) => c.id), ['placement']);
+});
+
+test('meta: sobrevive a guardar y recargar, y a datos manipulados', () => {
+  const S = goalState('B1'); E.addTime(S, D, 90); E.logOffline(S, D, 45); E.recordSkill(S, 'read', true); S.placed = { day: D, reached: 2 };
+  const back = E.sanitize(JSON.parse(JSON.stringify(S)));
+  for (const k of ['plan', 'goal', 'time', 'off', 'skills', 'placed']) assert.deepEqual(back[k], S[k], k);
+  const bad = E.sanitize({ plan: S.plan, goal: { target: 'B1', start: '<img>', weekly: 9999 }, time: { [D]: 1e12, x: 5, '2026-01-01': '<b>' }, off: { [D]: -4 }, skills: { read: { ok: 90, total: 3 }, __proto__: { x: 1 }, raro: { ok: 1, total: 1 } }, placed: { day: 'ayer' } });
+  assert.deepEqual([bad.goal, bad.time, bad.off, bad.skills, bad.placed], [null, { [D]: 86400 }, {}, { read: { ok: 3, total: 3 } }, null]);
+  assert.equal(E.sanitize({ goal: S.goal }).goal, null, 'sin plan no hay meta');
+});
+
+test('meta: al combinar copias no se suman dos veces las mismas horas', () => {
+  const a = goalState('B1'), b = E.fresh();
+  E.logOffline(a, D, 30); E.logOffline(b, D, 50); E.logOffline(b, E.addDays(D, 1), 20);
+  E.recordSkill(a, 'read', true); E.recordSkill(b, 'read', false); E.recordSkill(b, 'read', false); b.placed = { day: D, reached: 1 };
+  const m = E.mergeProgress(a, b);
+  assert.deepEqual([m.off, m.skills.read, m.placed, m.goal], [{ [D]: 50, [E.addDays(D, 1)]: 20 }, { ok: 0, total: 2 }, b.placed, a.goal]);
+  assert.deepEqual(E.mergeProgress(E.fresh(), a).goal, a.goal);
+});

@@ -157,6 +157,7 @@ $('rd-qs').addEventListener('click', (e) => {
   if (R.ans[i] !== null) return;
   const right = R.x.q[i][1][0], ok = R.opts[i][k] === right;
   R.ans[i] = R.opts[i][k];
+  E.recordSkill(S, R.ear ? 'listen' : 'read', ok);
   if (ok) { Sound.ok(); xpPop(E.XP_OK, b); } else Sound.ko();
   if (finished()) endRead();
   renderQ(i);
@@ -289,7 +290,7 @@ function renderPlanSum() {
 }
 $('pl-sum').addEventListener('click', (e) => {
   const s = e.target.closest('[data-suggest]');
-  if (s) { S.plan = { ...S.plan, date: s.dataset.suggest }; planSaved(); return; }
+  if (s) { E.setPlan(S, today(), { ...S.plan, date: s.dataset.suggest }); planSaved(); return; }
   if (e.target.closest('[data-ics]')) {
     const ics = E.planIcs(S, today(), { summary: tr(`LemonByte: inglés ${S.plan.target}`, `LemonByte: ${S.plan.target} English`), description: tr('Tu sesión de inglés. Abre LemonByte y mira «Tu plan» para ver qué labs tocan.', 'Your English session. Open LemonByte and check “Your plan” to see which labs to do.') });
     download('lemonbyte-plan.ics', ics, 'text/calendar');
@@ -304,6 +305,7 @@ function fillPlanForm(force) {
   planChips(p.target, p.days);
   $('pl-date').value = p.date;
   $('pl-date').min = today(); $('pl-date').max = E.addDays(today(), 1095);
+  $('pl-hours').value = S.goal ? S.goal.weekly : 5; hoursOut();
   $('pl-clear').disabled = !S.plan;
   $('pl-err').hidden = true;
 }
@@ -321,11 +323,11 @@ $('pl-form').addEventListener('submit', (e) => {
   err.hidden = !bad;
   $('pl-date').toggleAttribute('aria-invalid', !!bad && bad[1] === $('pl-date'));
   if (bad) { err.textContent = bad[0]; bad[1].focus(); return; }
-  S.plan = p;
+  E.setPlan(S, today(), p, Math.min(40, Math.max(1, Math.round(+$('pl-hours').value) || 5)));
   planSaved();
   toast(`${I('calendar-check')}${tr('Plan guardado', 'Plan saved')}`);
 });
-$('pl-clear').addEventListener('click', () => confirmDo({ title: tr('¿Quitar el plan?', 'Remove the plan?'), text: tr('Se borran el objetivo, la fecha y los días. Tu progreso no cambia.', 'The goal, the date and the days are deleted. Your progress does not change.'), ok: tr('Sí, quitar', 'Yes, remove it'), icon: 'trash-2' }, () => { S.plan = null; planSaved(); $('pl-levels').querySelector('input').focus(); }));
+$('pl-clear').addEventListener('click', () => confirmDo({ title: tr('¿Quitar el plan?', 'Remove the plan?'), text: tr('Se borran el objetivo, la fecha y los días. Tu progreso no cambia.', 'The goal, the date and the days are deleted. Your progress does not change.'), ok: tr('Sí, quitar', 'Yes, remove it'), icon: 'trash-2' }, () => { E.setPlan(S, today(), null); planSaved(); $('pl-levels').querySelector('input').focus(); }));
 
 /* ═══ Copia del progreso ═══ */
 function download(name, text, type) {
@@ -570,6 +572,7 @@ $('wk-body').addEventListener('click', async (e) => {
   if ('wshow' in d) { wShown = true; renderWork(); $('wk-body').querySelector('.wk-model button').focus({ preventScroll: true }); return; }
   if (d.wrate) {
     const xp = E.scoreWork(S, wQ, d.wrate === '1'), t = today();
+    E.recordSkill(S, 'speak', d.wrate === '1');
     if (xp) { E.grantXp(S, xp, t); xpPop(xp, b); Sound.ok(); }
     E.touchStreak(S, t);
     const nb = E.award(S, t, [], {});

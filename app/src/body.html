@@ -36,6 +36,7 @@
       <a href="#trabajo" data-go="work" class="press">{{i:briefcase}}<span>Trabajo</span></a>
       <a href="#anexo" data-go="annex" class="press">{{i:book-open}}<span>Anexo</span><em class="count" id="n-annex"></em></a>
       <span class="nav-h" aria-hidden="true">Tu avance</span>
+      <a href="#meta" data-go="goal" class="press">{{i:target}}<span>Mi meta</span></a>
       <a href="#plan" data-go="plan" class="press">{{i:calendar-check}}<span>Tu plan</span></a>
       <a href="#progreso" data-go="progress" class="press">{{i:chart-column}}<span>Progreso</span></a>
       <a href="#insignias" data-go="badges" class="press">{{i:award}}<span>Insignias</span><em class="count" id="n-badges"></em></a>
@@ -257,6 +258,8 @@
               <label class="wl-label" for="pl-date">Para el día</label>
               <input class="type-in pl-date" id="pl-date" type="date" required>
               <fieldset class="wl-roles"><legend class="wl-label">Días que estudio</legend><div class="pl-chips" id="pl-days"></div></fieldset>
+              <label class="wl-label" for="pl-hours">Horas que puedo estudiar por semana</label>
+              <div class="pl-hours"><input id="pl-hours" type="range" min="1" max="40" step="1" value="5" aria-describedby="pl-hours-d"><output id="pl-hours-d" for="pl-hours"></output></div>
               <p class="pl-err" id="pl-err" role="alert" hidden></p>
               <div class="pf-actions">
                 <button class="btn press" type="button" id="pl-clear">{{i:trash-2}}<span>Quitar el plan</span></button>
@@ -265,6 +268,16 @@
             </form>
           </div>
         </div>
+      </section>
+
+      <!-- MI META -->
+      <section class="view" id="v-goal" hidden aria-labelledby="h-goal">
+        <div class="page-h"><div>
+          <div class="eyebrow">{{i:target}}<span>Mi meta</span></div>
+          <h1 id="h-goal"></h1>
+          <p class="lede" id="gl-lede"></p>
+        </div></div>
+        <div id="gl-body"></div>
       </section>
 
       <!-- PERFIL -->
@@ -366,6 +379,7 @@
     <div class="more-pop" id="more-pop" hidden>
       <button type="button" class="press" data-go="reads">{{i:book-text}}Lecturas</button>
       <button type="button" class="press" data-go="work">{{i:briefcase}}Trabajo</button>
+      <button type="button" class="press" data-go="goal">{{i:target}}Mi meta</button>
       <button type="button" class="press" data-go="plan">{{i:calendar-check}}Tu plan</button>
       <button type="button" class="press" data-go="badges">{{i:award}}Insignias</button>
       <button type="button" class="press" data-go="placement">{{i:gauge}}Prueba de nivel</button>
@@ -471,6 +485,7 @@
           <li><b>Lee y escucha textos enteros.</b> En <em>Lecturas</em> hay correos, llamadas, informes y artículos con preguntas. Con «Solo escuchar», el texto queda tapado hasta que terminas.</li>
           <li><b>Prepara la entrevista.</b> En <em>Trabajo</em> contestas en voz alta, te grabas y te comparas con una respuesta modelo. También hay frases para reuniones, correos y currículum.</li>
           <li><b>Ponte una fecha.</b> En <em>Tu plan</em> eliges un nivel, un día y cuándo estudias; el calendario reparte los labs y te enseña los repasos que vienen.</li>
+          <li><b>Mira si llegas.</b> <em>Mi meta</em> compara las horas que estudias con las que necesitas, estima tu nivel y te dice qué destreza reforzar.</li>
           <li><b>Entrena el oído.</b> En el dictado escuchas una frase y la escribes; en «Ordena lo que oyes» la montas con fichas. Si fallas, se marca la palabra exacta.</li>
         </ol>
         <p class="note">{{i:volume-2}}Escucha cada palabra con el altavoz, o despacio con la tortuga. Los efectos de acierto y fallo se apagan desde la barra superior.</p>

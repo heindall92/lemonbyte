@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 echo "== Construcción de la app"; node app/build.js
 echo "== Motor y contenido · node --test"; node --test tests/engine.test.js
-echo "== Navegador · app, pantallas de la 0.9.0 y accesibilidad (axe-core, WCAG 2.2 AA), a la vez"
+echo "== Navegador · app, pantallas y accesibilidad (axe-core, WCAG 2.2 AA), a la vez"
 logs=$(mktemp -d); trap 'rm -rf "$logs"' EXIT
 run() { local name=$1; shift; "$@" >"$logs/$name" 2>&1 & pids+=("$!:$name"); }
 pids=(); bad=0

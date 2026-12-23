@@ -166,9 +166,9 @@ function playTabIcon(el) {
 })();
 
 /* ═══ Navegación ═══ */
-const VIEWS = ['home', 'labs', 'reads', 'reader', 'work', 'plan', 'progress', 'badges', 'annex', 'profile', 'lesson', 'done'];
-const HASH = { home: 'inicio', labs: 'labs', reads: 'lecturas', work: 'trabajo', plan: 'plan', progress: 'progreso', badges: 'insignias', annex: 'anexo', profile: 'perfil' };
-const TITLE = { home: 'Inicio', labs: 'Laboratorios', reads: 'Lecturas', reader: 'Lectura', work: 'Trabajo', plan: 'Tu plan', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', profile: 'Tu perfil', lesson: 'Laboratorio', done: 'Resultado' };
+const VIEWS = ['home', 'labs', 'reads', 'reader', 'work', 'goal', 'plan', 'progress', 'badges', 'annex', 'profile', 'lesson', 'done'];
+const HASH = { home: 'inicio', labs: 'labs', reads: 'lecturas', work: 'trabajo', goal: 'meta', plan: 'plan', progress: 'progreso', badges: 'insignias', annex: 'anexo', profile: 'perfil' };
+const TITLE = { home: 'Inicio', labs: 'Laboratorios', reads: 'Lecturas', reader: 'Lectura', work: 'Trabajo', goal: 'Mi meta', plan: 'Tu plan', progress: 'Progreso', badges: 'Insignias', annex: 'Anexo', profile: 'Tu perfil', lesson: 'Laboratorio', done: 'Resultado' };
 let view = 'home', viewLevel = null;
 function show(v, { focus = true } = {}) {
   view = v;
@@ -212,6 +212,7 @@ function render(v = view) {
   if (v === 'reads') renderReads();
   if (v === 'work') renderWork();
   if (v === 'plan') renderPlanView();
+  if (v === 'goal') renderGoal();
   if (v === 'profile') renderProfile();
 }
 
@@ -310,6 +311,7 @@ function renderPlan() {
   $('pt-bar').dataset.done = p.status === 'done';
   const st = $('pt-status'); st.dataset.s = p.status; st.textContent = { todo: tr('Por hacer', 'To do'), doing: tr('En curso', 'In progress'), done: tr('Hecho', 'Done') }[p.status];
   $('goal-t').textContent = p.xp >= E.DAILY_GOAL ? `${p.xp} XP · ${tr('meta cumplida', 'goal reached')}` : `${p.xp} / ${E.DAILY_GOAL} XP`;
+  $('pt-goal').dataset.go = S.plan ? 'goal' : 'plan'; $('pt-goal').setAttribute('href', S.plan ? '#meta' : '#plan');
   $('pt-goal').innerHTML = `${I('calendar-check')}<span>${esc(planLine())}</span>${I('chevron-right')}`;
   // Lo recién hecho se marca un instante después de pintar, para que se vea el relleno y la marca
   const news = [...$('pt-list').querySelectorAll('.pt-row[data-done="false"]')].filter((b) => planSeen[b.dataset.task]);
@@ -534,6 +536,7 @@ function answer(value, btn) {
   const ex = L.queue[L.i];
   const ok = E.isCorrect(ex, value);
   const first = !ex.retried;
+  if (first && L.mode !== 'placement') E.recordSkill(S, E.SKILL_OF[ex.type], ok);
   const t = today();
   $('ex').querySelectorAll('.opt').forEach((b) => { b.disabled = true; if (E.norm(b.dataset.v) === E.norm(ex.correct)) b.classList.add('right'); });
   if (btn && !ok) btn.classList.add('wrong');
@@ -648,6 +651,7 @@ function finishPlacement() {
   const t = today();
   const { reached, open } = E.placementLevel(L.results);
   S.unlocked = Math.max(S.unlocked || 0, open);
+  S.placed = { day: t, reached };
   const nb = E.award(S, t, ['placement'], { hour: new Date().getHours() });
   persist();
   $('trophy').className = 'trophy'; $('trophy').innerHTML = I('gauge');
@@ -700,7 +704,7 @@ document.querySelectorAll('.dlg-wrap').forEach((w) => {
 const RECENT_KEY = 'lemonbyte-recent', RECENT_MAX = 6;
 const recents = () => { try { const v = JSON.parse(pref.get(RECENT_KEY, '[]')); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch { return []; } };
 const setRecents = (a) => pref.set(RECENT_KEY, JSON.stringify(a.slice(0, RECENT_MAX)));
-const QUICK = { home: ['house', 'Inicio'], labs: ['flask-conical', 'Laboratorios'], reads: ['book-text', 'Lecturas'], work: ['briefcase', 'Trabajo'], plan: ['calendar-check', 'Tu plan'], review: ['refresh-cw', 'Repaso'], progress: ['chart-column', 'Progreso'], badges: ['award', 'Insignias'], placement: ['gauge', 'Prueba de nivel'], annex: ['book-open', 'Anexo'], profile: ['user-round', 'Tu perfil'] };
+const QUICK = { home: ['house', 'Inicio'], labs: ['flask-conical', 'Laboratorios'], reads: ['book-text', 'Lecturas'], work: ['briefcase', 'Trabajo'], goal: ['target', 'Mi meta'], plan: ['calendar-check', 'Tu plan'], review: ['refresh-cw', 'Repaso'], progress: ['chart-column', 'Progreso'], badges: ['award', 'Insignias'], placement: ['gauge', 'Prueba de nivel'], annex: ['book-open', 'Anexo'], profile: ['user-round', 'Tu perfil'] };
 /** Cada resultado es un objeto con su id estable (para los recientes), su baldosa y su destino. */
 function sEntry(id) {
   const [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
@@ -1012,8 +1016,7 @@ if (pref.get('lemonbyte-side', 'o') === 'c') app.classList.add('collapsed');
 $('toggle-side').addEventListener('click', toggleSide);
 
 const themeBtn = $('theme');
-const sysDark = matchMedia('(prefers-color-scheme: dark)');
-const isDark = () => (document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : sysDark.matches);
+const isDark = () => document.documentElement.dataset.theme === 'dark'; // sin elegir nada, claro
 { const t = pref.get('lemonbyte-theme', ''); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; }
 const themeUI = () => { themeBtn.setAttribute('aria-checked', isDark()); };
 /* El tema cambia con un solo fundido: la clase .theme-anim da a todos los elementos la misma transición de
@@ -1065,7 +1068,6 @@ themeBtn.addEventListener('click', (e) => {
   if (!byKeyboard && !reduce.matches && document.startViewTransition) themeDrop(apply);
   else switchTheme(apply);
 });
-if (sysDark.addEventListener) sysDark.addEventListener('change', () => switchTheme(() => {}));
 
 const ACCENTS = [['azul', 'Azul eléctrico', '#3f7bff'], ['rosa', 'Rosa', '#e3478f'], ['solar', 'Solar', '#e79a12'], ['glaciar', 'Glaciar', '#1fb8cc'], ['orquidea', 'Orquídea', '#8a68ff'], ['verde', 'Verde bosque', '#3d9152'], ['rojo', 'Rojo', '#e04848']];
 // La misma paleta en el lateral (escritorio) y en el menú «Más» (móvil, donde no hay lateral)

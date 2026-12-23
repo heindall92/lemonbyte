@@ -14,6 +14,21 @@ const BACKUP = { format: 'yrd-ecosistema', tool: 'lemonbyte', type: 'progreso', 
 /** Propiedad propia: las claves de un progreso importado («__proto__», «toString»…) no pueden colarse por el prototipo. */
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
+/* Meta: horas de estudio acumuladas, de media, para alcanzar cada nivel. Son las «guided learning hours» que publica
+   Cambridge English (A1 90-100, A2 180-200, B1 350-400, B2 500-600, C1 700-800, C2 1000-1200), por su punto medio.
+   https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours · Es una media, no una regla. */
+const CEFR = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const CEFR_HOURS = { A0: 0, A1: 95, A2: 190, B1: 375, B2: 550, C1: 750, C2: 1100 };
+/** Hora de la escala a la que se termina cada nivel de la app. El A0 es la primera mitad del camino al A1. */
+const LEVEL_END = { A0: 45, A1: 95, A2: 190, B1: 375, B2: 550, C1: 750 };
+const TIME_DAYS = 800, TIME_MAX = 86400;
+/** Las seis destrezas de los exámenes, con su peso en la semana ideal. */
+const SKILLS = { listen: 0.2, read: 0.15, grammar: 0.2, vocab: 0.2, write: 0.1, speak: 0.15 };
+const SKILL_OF = { meaning: 'vocab', reverse: 'vocab', listen: 'listen', listenbuild: 'listen', dictation: 'write', type: 'write', gap: 'grammar', build: 'grammar' };
+const SKILL_MIN = 15;                // respuestas que hacen falta para valorar una destreza
+/** Examen de Cambridge de cada nivel objetivo; `page` es su página oficial de preparación, con modelos gratuitos. */
+const EXAMS = { A2: { name: 'A2 Key', page: 'key', use: false }, B1: { name: 'B1 Preliminary', page: 'preliminary', use: false }, B2: { name: 'B2 First', page: 'first', use: true }, C1: { name: 'C1 Advanced', page: 'advanced', use: true } };
+
 /** Dificultad dentro de cada nivel: el primer tercio es fácil, el segundo medio, el resto difícil; el jefe, insane. */
 const TIERS = {
   facil: { t: 'Fácil', d: 'Para entrar en calor' },
@@ -99,15 +114,15 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
   /* ── Fechas (día local, AAAA-MM-DD) ── */
   const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return dayOf(d); };
+  const num = (v, max = 1e9) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
   const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   /* ── Estado ── */
-  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, reads: {}, work: {}, plan: null, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
+  const fresh = () => ({ v: 2, updatedAt: 0, xp: 0, daily: { day: '', xp: 0, labs: 0 }, streak: { count: 0, last: '' }, history: {}, items: {}, units: {}, badges: {}, annex: {}, reads: {}, work: {}, plan: null, goal: null, time: {}, off: {}, skills: {}, placed: null, unlocked: 0, stats: { listen: 0, build: 0, type: 0, lessons: 0, bestCombo: 0 } });
   /** Acepta lo que venga del almacenamiento o de la cuenta y devuelve un estado válido (lo desconocido se descarta). */
   function sanitize(raw) {
     const s = fresh();
     if (!raw || typeof raw !== 'object') return s;
-    const num = (v, max = 1e9) => (Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), max) : 0);
     s.updatedAt = num(raw.updatedAt, 8.64e15);
     s.xp = num(raw.xp);
     if (raw.daily && isDay(raw.daily.day)) s.daily = { day: raw.daily.day, xp: num(raw.daily.xp), labs: num(raw.daily.labs, 1000) };
@@ -120,6 +135,10 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     for (const id of KEEP_READS) { const v = raw.reads && raw.reads[id]; if (v && typeof v === 'object') s.reads[id] = { best: Math.min(100, num(v.best)), runs: num(v.runs, 100000), ear: v.ear === true }; }
     for (const [k, v] of Object.entries(raw.work || {})) if (/^q1?\d$/.test(k) && v && typeof v === 'object') s.work[k] = { ok: v.ok === true, n: num(v.n, 100000) };
     s.plan = cleanPlan(raw.plan);
+    s.goal = s.plan && cleanGoal(raw.goal, s.plan.target);
+    for (const [k, max] of [['time', TIME_MAX], ['off', 1440]]) for (const d of Object.keys(raw[k] && typeof raw[k] === 'object' ? raw[k] : {}).filter(isDay).sort().slice(-TIME_DAYS)) { const v = num(raw[k][d], max); if (v) s[k][d] = v; }
+    for (const id of Object.keys(SKILLS)) { const v = raw.skills && raw.skills[id]; if (v && typeof v === 'object') { const total = num(v.total); if (total) s.skills[id] = { ok: Math.min(total, num(v.ok)), total }; } }
+    if (raw.placed && isDay(raw.placed.day)) s.placed = { day: raw.placed.day, reached: num(raw.placed.reached, LEVELS.length) };
     for (const id of KEEP_BADGES) { const v = raw.badges && raw.badges[id]; if (isDay(v)) s.badges[id] = v; }
     s.unlocked = Math.min(num(raw.unlocked), LEVELS.length - 1);
     for (const k of Object.keys(s.stats)) s.stats[k] = num(raw.stats && raw.stats[k]);
@@ -132,6 +151,12 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     const target = ALL.findIndex((L) => L.id === p.target);
     const days = [...new Set(p.days.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
     return target < 0 || !days.length ? null : { target: ALL[target].id, date: p.date, days };
+  }
+
+  /** Desde cuándo cuenta la meta, dónde estabas y cuántas horas por semana te propones. Va siempre con un plan. */
+  function cleanGoal(g, target) {
+    if (!g || typeof g !== 'object' || g.target !== target || !isDay(g.start) || addDays(g.start, 0) !== g.start) return null;
+    return { target, start: g.start, pos0: num(g.pos0, 2000), weekly: Math.min(40, Math.max(1, num(g.weekly) || 5)) };
   }
 
   /* ── Progreso y desbloqueo ── */
@@ -430,6 +455,84 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
       `RRULE:FREQ=WEEKLY;BYDAY=${S.plan.days.map((d) => BY[d]).join(',')};UNTIL=${flat(S.plan.date)}`, `SUMMARY:${txt(summary)}`, `DESCRIPTION:${txt(description)}`, 'TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
   }
 
+  /* ── Mi meta: horas de estudio, nivel estimado, ritmo y destrezas. Todo sale de datos medidos, con reglas que se pueden explicar ── */
+  const diffDays = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  const weekOf = (d) => addDays(d, -weekday(d));
+  const addTime = (S, today, secs) => { S.time[today] = Math.min(TIME_MAX, (S.time[today] || 0) + Math.round(secs)); };
+  const logOffline = (S, today, min) => { if (min > 0) S.off[today] = Math.min(1440, (S.off[today] || 0) + Math.round(min)); };
+  function recordSkill(S, id, ok, total = 1) {
+    if (!has(SKILLS, id)) return;
+    const t = S.skills[id] || { ok: 0, total: 0 };
+    S.skills[id] = { ok: t.ok + (ok === true ? 1 : +ok), total: t.total + total };
+  }
+  const dayMinutes = (S, d) => (S.time[d] || 0) / 60 + (S.off[d] || 0);
+  const hoursBetween = (S, from, to) => [...new Set([...Object.keys(S.time), ...Object.keys(S.off)])].filter((d) => d >= from && d <= to).reduce((n, d) => n + dayMinutes(S, d), 0) / 60;
+  const studiedDays = (S, today, n = 28) => Array.from({ length: n }, (_, i) => addDays(today, -i)).filter((d) => dayMinutes(S, d) >= 5).length;
+  /** Las últimas n semanas, de lunes a domingo; la última es la actual. */
+  const weekHours = (S, today, n = 8) => Array.from({ length: n }, (_, i) => { const from = addDays(weekOf(today), (i - n + 1) * 7); return { from, hours: hoursBetween(S, from, addDays(from, 6)), now: i === n - 1 }; });
+  /** Posición en la escala de horas. Los niveles que saltó la prueba cuentan enteros. En los demás, la mitad la dan los labs
+   *  (sin vencer al jefe, como mucho nueve décimas partes de esa mitad) y la otra mitad, las horas estudiadas: cien labs
+   *  cortos no equivalen por sí solos a cientos de horas de inglés. */
+  function scalePos(S) {
+    const base = Math.max(S.unlocked || 0, S.placed ? S.placed.reached : 0);
+    let hours = hoursBetween(S, '0000-00-00', '9999-99-99'), pos = 0, from = 0;
+    LEVELS.forEach((L, li) => {
+      const span = LEVEL_END[L.id] - from; from = LEVEL_END[L.id];
+      if (li < base) { pos += span; return; }
+      const list = contentOf(li), labs = levelDone(S, li) ? 1 : 0.9 * (userCount(S, list) / list.length), used = Math.min(span / 2, hours);
+      hours -= used;
+      pos += (span / 2) * labs + used;
+    });
+    return Math.round(pos * 10) / 10;
+  }
+  function cefrAt(pos) {
+    let i = 0;
+    CEFR.forEach((c, k) => { if (pos >= CEFR_HOURS[c]) i = k; });
+    const next = CEFR[i + 1] || null, a = CEFR_HOURS[CEFR[i]];
+    return { cefr: CEFR[i], next, frac: next ? (pos - a) / (CEFR_HOURS[next] - a) : 1, toNext: next ? CEFR_HOURS[next] - pos : 0 };
+  }
+  /** Guarda el plan. La meta empieza hoy si es nueva o cambia el nivel; cambiar solo la fecha o los días no borra lo andado. */
+  function setPlan(S, today, plan, weekly) {
+    S.plan = plan;
+    if (!plan) { S.goal = null; return; }
+    const same = S.goal && S.goal.target === plan.target;
+    S.goal = { target: plan.target, start: same ? S.goal.start : today, pos0: same ? S.goal.pos0 : scalePos(S), weekly: weekly || (S.goal ? S.goal.weekly : 5) };
+  }
+  /** Informe de la meta. `ratio` es lo que te cuesta cada hora de la escala, suavizado con 30 h «de media» para que no salte. */
+  function goalReport(S, today) {
+    const pos = scalePos(S), cur = cefrAt(pos);
+    const days = studiedDays(S, today);
+    if (!S.plan || !S.goal) return { pos, cur, days, goal: null };
+    const g = { ...S.goal, date: S.plan.date }, target = LEVEL_END[g.target], left = Math.max(0, target - pos);
+    const studied = hoursBetween(S, g.start, today), gained = Math.max(0, pos - g.pos0), measured = studied >= 5;
+    const ratio = measured ? Math.min(3, Math.max(0.5, (studied + 30) / (gained + 30))) : 1;
+    const need = left * ratio, daysLeft = diffDays(today, g.date), required = need / Math.max(1, daysLeft / 7);
+    const since = diffDays(g.start, today) + 1, win = Math.min(28, Math.max(1, since)), enough = since >= 7;
+    const pace = (hoursBetween(S, addDays(today, 1 - win), today) / win) * 7, basis = enough ? pace : g.weekly; // la primera semana se valora tu propósito
+    const weeks = basis > 0 ? need / basis : Infinity, finish = weeks < 520 ? addDays(today, Math.ceil(weeks * 7)) : '';
+    const status = !left ? 'done' : daysLeft < 0 ? 'late' : basis >= required * 1.15 ? 'ahead' : basis >= required * 0.9 ? 'ontrack' : 'behind';
+    return { pos, cur, goal: g, target, left, studied, gained, measured, ratio, need, daysLeft, required, enough, pace, basis, finish, status, extra: Math.max(0, required - basis), days, hard: required > 25 };
+  }
+  function learnMetrics(S) {
+    const skills = Object.keys(SKILLS).map((id) => { const v = S.skills[id] || { ok: 0, total: 0 }; return { id, ...v, pct: v.total ? Math.round((v.ok / v.total) * 100) : null }; });
+    const all = skills.reduce((a, k) => [a[0] + k.ok, a[1] + k.total], [0, 0]), boxes = Object.entries(S.items).filter(([k]) => has(ITEM_BY_KEY, k)).map(([, v]) => v.box);
+    const rated = skills.filter((k) => k.total >= SKILL_MIN);
+    return { skills, accuracy: all[1] >= 20 ? Math.round((all[0] / all[1]) * 100) : null, retention: boxes.length >= 10 ? Math.round((boxes.filter((b) => b >= 3).length / boxes.length) * 100) : null, shaky: boxes.filter((b) => b <= 1).length, seen: boxes.length,
+      strong: rated.filter((k) => k.pct >= 80).sort((a, b) => b.pct - a.pct), weak: rated.filter((k) => k.pct < 70).sort((a, b) => a.pct - b.pct), untested: skills.filter((k) => k.total < SKILL_MIN) };
+  }
+  /** Minutos por destreza para una semana: más para lo flojo, menos para lo dominado. */
+  function weeklySplit(S, hours) {
+    const w = learnMetrics(S).skills.map((k) => [k.id, SKILLS[k.id] * (k.total < SKILL_MIN ? 1 : k.pct < 60 ? 1.6 : k.pct < 70 ? 1.3 : k.pct >= 85 ? 0.8 : 1)]), sum = w.reduce((n, x) => n + x[1], 0);
+    return w.map(([id, x]) => ({ id, min: Math.round(((x / sum) * hours * 60) / 5) * 5 }));
+  }
+  /** Lista de comprobación antes del examen oficial del nivel objetivo (null si ese nivel no tiene). */
+  function examReady(S, today, target) {
+    if (!has(EXAMS, target)) return null;
+    const m = learnMetrics(S), li = LEVELS.findIndex((L) => L.id === target), days = studiedDays(S, today);
+    const checks = [['level', scalePos(S) >= CEFR_HOURS[target]], ['boss', levelDone(S, li)], ['placement', !!S.placed && diffDays(S.placed.day, today) <= 30], ['skills', m.skills.every((k) => k.total >= 30 && k.pct >= 75)], ['days', days >= 16]].map(([id, ok]) => ({ id, ok }));
+    return { ...EXAMS[target], target, li, checks, done: checks.filter((c) => c.ok).length, ready: checks.every((c) => c.ok) };
+  }
+
   /* ── Copia de seguridad ── */
   /** El sobre lleva solo el progreso: el nombre y el rol no salen del navegador ni siquiera aquí. */
   const makeBackup = (S, version, now) => ({ format: BACKUP.format, version: 1, origen: { herramienta: BACKUP.tool, version, generado: now }, tipo: BACKUP.type, proyecto: 'LemonByte', datos: [JSON.parse(JSON.stringify(S))] });
@@ -440,7 +543,7 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     try { raw = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch { return { ok: false, why: 'json' }; }
     if (!raw || typeof raw !== 'object' || raw.format !== BACKUP.format || !raw.origen || raw.origen.herramienta !== BACKUP.tool || raw.tipo !== BACKUP.type) return { ok: false, why: 'other' };
     const state = sanitize(Array.isArray(raw.datos) ? raw.datos[0] : null);
-    if (!state.xp && !state.plan && !state.unlocked && !['items', 'units', 'annex', 'reads', 'work'].some((k) => Object.keys(state[k]).length)) return { ok: false, why: 'empty' };
+    if (!state.xp && !state.plan && !state.unlocked && !['items', 'units', 'annex', 'reads', 'work', 'time', 'off'].some((k) => Object.keys(state[k]).length)) return { ok: false, why: 'empty' };
     const when = String(raw.origen.generado || '').slice(0, 10);
     return { ok: true, state, when: isDay(when) ? when : '' };
   }
@@ -459,7 +562,10 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     for (const [k, v] of Object.entries(o.work)) { const c = s.work[k] || { ok: false, n: 0 }; s.work[k] = { ok: c.ok || v.ok, n: max(c.n, v.n) }; }
     for (const [k, d] of Object.entries(o.badges)) if (!s.badges[k] || d < s.badges[k]) s.badges[k] = d;
     for (const k of Object.keys(s.stats)) s.stats[k] = max(s.stats[k], o.stats[k]);
-    s.plan = s.plan || o.plan;
+    if (!s.plan) { s.plan = o.plan; s.goal = o.goal; }
+    for (const k of ['time', 'off']) for (const [d, v] of Object.entries(o[k])) s[k][d] = max(s[k][d] || 0, v);
+    for (const [k, v] of Object.entries(o.skills)) if (!s.skills[k] || v.total > s.skills[k].total) s.skills[k] = v;
+    if (o.placed && (!s.placed || o.placed.day > s.placed.day)) s.placed = o.placed;
     return sanitize(s);
   }
 
@@ -479,6 +585,7 @@ function build(LEVELS, ANNEX = { units: [] }, ALL = LEVELS, READS = [], ALL_READ
     dayOf, addDays, fresh, sanitize, unitState, unitsOf, contentOf, bossOf, bossNeed, bossOpen, canPlay, levelDone, maxOpenLevel, dueItems, nextUnit,
     grantXp, touchStreak, liveStreak, lastDays, srs, boxCounts, scoreUnit, award, placementLevel,
     norm, fold, gapOf, search, shuffle, distractors, makeEx, lessonPlan, reviewPlan, placementPlan, optionsFor, tilesFor, isCorrect, wordDiff, xpFor, activity, summary, dayPlan,
+    CEFR, CEFR_HOURS, LEVEL_END, SKILL_OF, SKILL_MIN, EXAMS, diffDays, addTime, logOffline, recordSkill, dayMinutes, weekHours, scalePos, cefrAt, setPlan, goalReport, learnMetrics, weeklySplit, examReady,
     studyPlan, monthView, planIcs, makeBackup, readBackup, mergeProgress };
 }
 
